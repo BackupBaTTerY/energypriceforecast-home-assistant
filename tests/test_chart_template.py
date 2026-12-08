@@ -73,3 +73,22 @@ def test_the_card_bands_the_evenings_marked_as_possible_spikes():
     assert "raw_forecast" in spike["data_generator"]
     # The caption owns up to what it is.
     assert "often a false alarm" in example
+
+
+def test_the_plotly_chart_is_valid_yaml_with_the_dashboard_series():
+    """apexcharts-card is archived (December 2026); this is its replacement."""
+    example = (ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8")
+    chart = yaml.safe_load(example)
+    assert chart["type"] == "custom:plotly-graph"
+    names = [entity["name"] for entity in chart["entities"]]
+    card = yaml.safe_load((ROOT / "examples/price-card.yaml").read_text(encoding="utf-8"))
+    apex = card["sections"][3]["cards"][1]
+    # The same series as the dashboard card's chart, plus the Now marker.
+    assert names == [series["name"] for series in apex["series"]] + ["Now"]
+    # YAML 1.1 reads a bare y as true; plotly needs the axis name.
+    axes = {entity["yaxis"] for entity in chart["entities"]}
+    assert axes == {"y", "y2"}
+    assert chart["entities"][-1]["y"] == [0, 1]
+    assert chart["layout"]["yaxis2"]["overlaying"] == "y"
+    for entity in chart["entities"][:-1]:
+        assert entity["filters"][0]["fn"].startswith("({ meta }) =>")

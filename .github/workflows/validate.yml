@@ -55,5 +55,5 @@ jobs:
         if: matrix.python == '3.14'
         with:
           node-version: "22"
-      - run: node --test tests/price_chart.test.cjs
+      - run: node --test tests/price_chart.test.cjs tests/price_chart_plotly.test.cjs
         if: matrix.python == '3.14'

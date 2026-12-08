@@ -34,6 +34,7 @@ entities:
     fillcolor: 'rgba(30, 136, 229, 0.15)'
     line:
       width: 0
+      shape: hv
       color: '#1e88e5'
     filters:
       - fn: |-
@@ -62,6 +63,7 @@ entities:
     fillcolor: 'rgba(229, 57, 53, 0.15)'
     line:
       width: 0
+      shape: hv
       color: '#e53935'
     filters:
       - fn: |-
@@ -96,6 +98,7 @@ entities:
       (meta.unit_of_measurement ?? '')
     line:
       width: 2
+      shape: hv
       color: '#43a047'
     filters:
       - fn: |-
@@ -106,16 +109,20 @@ entities:
               .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
                 && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
               .sort((a, b) => a.start - b.start);
-            // Every slot is drawn to its real end; a missing slot stays a gap.
+            // One point per slot start; plotly holds it as a step until the next
+            // point. The run's real end closes it, and a missing slot stays a gap.
             const points = [];
             let previousEnd = null;
+            let previousValue = null;
             for (const slot of slots) {
               if (previousEnd !== null && slot.start > previousEnd) {
-                points.push([previousEnd, null], [slot.start - 1, null]);
+                points.push([previousEnd, previousValue], [previousEnd, null]);
               }
-              points.push([slot.start, slot.value * f], [slot.end - 1, slot.value * f]);
+              points.push([slot.start, slot.value * f]);
               previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
             }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
             return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
                      states: [], statistics: [] };
           }
@@ -127,6 +134,7 @@ entities:
       (meta.unit_of_measurement ?? '')
     line:
       width: 2
+      shape: hv
       color: '#fb8c00'
     filters:
       - fn: |-
@@ -146,13 +154,16 @@ entities:
             // otherwise hold the last value flat across the whole published day.
             const points = [];
             let previousEnd = null;
+            let previousValue = null;
             for (const slot of slots) {
               if (previousEnd !== null && slot.start > previousEnd) {
-                points.push([previousEnd, null], [slot.start - 1, null]);
+                points.push([previousEnd, previousValue], [previousEnd, null]);
               }
-              points.push([slot.start, slot.value * f], [slot.end - 1, slot.value * f]);
+              points.push([slot.start, slot.value * f]);
               previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
             }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
             return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
                      states: [], statistics: [] };
           }
@@ -164,6 +175,7 @@ entities:
       (meta.unit_of_measurement ?? '')
     line:
       width: 2
+      shape: hv
       dash: dash
       color: '#1e88e5'
     filters:
@@ -184,13 +196,16 @@ entities:
               .sort((a, b) => a.start - b.start);
             const points = [];
             let previousEnd = null;
+            let previousValue = null;
             for (const slot of slots) {
               if (previousEnd !== null && slot.start > previousEnd) {
-                points.push([previousEnd, null], [slot.start - 1, null]);
+                points.push([previousEnd, previousValue], [previousEnd, null]);
               }
-              points.push([slot.start, slot.value * f], [slot.end - 1, slot.value * f]);
+              points.push([slot.start, slot.value * f]);
               previousEnd = slot.end;
+              previousValue = slot.value * f;
             }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
             return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
                      states: [], statistics: [] };
           }

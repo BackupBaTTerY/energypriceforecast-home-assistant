@@ -36,12 +36,12 @@ def test_the_card_draws_the_comparable_forecast_and_no_fixed_currency():
     example = (ROOT / "examples/price-card.yaml").read_text(encoding="utf-8")
     card = yaml.safe_load(example)
     chart = card["sections"][3]["cards"][1]
-    by_name = {series["name"]: series for series in chart["series"]}
+    by_name = {entity["name"]: entity for entity in chart["entities"]}
     reference = by_name["Forecast before publication"]
 
     # The line that is held against the published quality figures.
-    assert reference["name"] == "Forecast before publication"
-    assert "final_value" in reference["data_generator"]
+    assert "final_value" in reference["filters"][0]["fn"]
+    assert reference["line"]["dash"] == "dash"
     # Cents only where the market settles in euro; everyone else keeps theirs.
     assert "unit_of_measurement" in example
     assert example.count("u[:3] == 'EUR'") >= 5
@@ -64,27 +64,36 @@ def test_the_card_offers_the_longer_horizon_only_to_who_lacks_it():
 def test_the_card_bands_the_evenings_marked_as_possible_spikes():
     example = (ROOT / "examples/price-card.yaml").read_text(encoding="utf-8")
     chart = yaml.safe_load(example)["sections"][3]["cards"][1]
-    spike = {series["name"]: series for series in chart["series"]}["Price spike possible"]
+    spike = {entity["name"]: entity for entity in chart["entities"]}["Price spike possible"]
 
     # A band on the hidden 0..1 axis, like the cheap hours - never a price.
-    assert spike["yaxis_id"] == "plan"
-    assert spike["type"] == "area"
-    assert "spike_possible === true" in spike["data_generator"]
-    assert "raw_forecast" in spike["data_generator"]
+    assert spike["yaxis"] == "y2"
+    assert spike["fill"] == "tozeroy"
+    assert "spike_possible === true" in spike["filters"][0]["fn"]
+    assert "raw_forecast" in spike["filters"][0]["fn"]
     # The caption owns up to what it is.
     assert "often a false alarm" in example
 
 
+def test_the_card_charts_with_the_plotly_file_and_keeps_the_apexcharts_one():
+    """apexcharts-card is archived (December 2026); plotly-graph-card replaces it."""
+    plotly = yaml.safe_load((ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8"))
+    apex = yaml.safe_load((ROOT / "examples/price-chart-apexcharts.yaml").read_text(encoding="utf-8"))
+    card = yaml.safe_load((ROOT / "examples/price-card.yaml").read_text(encoding="utf-8"))
+    chart = dict(card["sections"][3]["cards"][1])
+    assert chart.pop("grid_options") == {"columns": "full"}
+    # One chart, kept in one place: the card embeds the file as it is.
+    assert chart == plotly
+    assert apex["type"] == "custom:apexcharts-card"
+    # The same series as the apexcharts chart, plus the Now marker.
+    names = [entity["name"] for entity in plotly["entities"]]
+    assert names == [series["name"] for series in apex["series"]] + ["Now"]
+
+
 def test_the_plotly_chart_is_valid_yaml_with_the_dashboard_series():
-    """apexcharts-card is archived (December 2026); this is its replacement."""
     example = (ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8")
     chart = yaml.safe_load(example)
     assert chart["type"] == "custom:plotly-graph"
-    names = [entity["name"] for entity in chart["entities"]]
-    card = yaml.safe_load((ROOT / "examples/price-card.yaml").read_text(encoding="utf-8"))
-    apex = card["sections"][3]["cards"][1]
-    # The same series as the dashboard card's chart, plus the Now marker.
-    assert names == [series["name"] for series in apex["series"]] + ["Now"]
     # YAML 1.1 reads a bare y as true; plotly needs the axis name.
     axes = {entity["yaxis"] for entity in chart["entities"]}
     assert axes == {"y", "y2"}
@@ -92,3 +101,26 @@ def test_the_plotly_chart_is_valid_yaml_with_the_dashboard_series():
     assert chart["layout"]["yaxis2"]["overlaying"] == "y"
     for entity in chart["entities"][:-1]:
         assert entity["filters"][0]["fn"].startswith("({ meta }) =>")
+
+
+def test_the_docs_paste_the_plotly_chart_and_keep_the_apexcharts_one():
+    readme = (ROOT / "docs" / "dashboard.md").read_text(encoding="utf-8")
+    cards = [yaml.safe_load(block) for block in re.findall(r"```yaml\n(.*?)```", readme, re.S)]
+    plotly = yaml.safe_load((ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8"))
+    assert plotly in cards
+    # The archived card's version of the dashboard chart stays one link away.
+    assert "(../examples/price-chart-apexcharts.yaml)" in readme
+    # The recommended card comes first; the archived one is the fallback.
+    assert readme.index("custom:plotly-graph") < readme.index("custom:apexcharts-card")
+
+
+def test_the_score_chart_is_plotly_and_draws_the_outlook():
+    text = (ROOT / "docs" / "entities.md").read_text(encoding="utf-8")
+    blocks = [yaml.safe_load(block) for block in re.findall(r"```yaml\n(.*?)```", text, re.S)]
+    charts = [b for b in blocks if isinstance(b, dict) and b.get("type") == "custom:plotly-graph"]
+    assert len(charts) == 1
+    chart = charts[0]
+    outlook = {entity["name"]: entity for entity in chart["entities"]}["Outlook"]
+    assert "score_series" in outlook["filters"][0]["fn"]
+    assert chart["layout"]["yaxis"]["range"] == [0, 100]
+    assert "apexcharts" not in text

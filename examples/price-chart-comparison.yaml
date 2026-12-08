@@ -1,3 +1,6 @@
+# A three-line price chart for apexcharts-card. Its author archived
+# apexcharts-card in December 2026: it keeps working where it is installed,
+# but gets no more fixes. For new setups use price-chart-plotly.yaml.
 type: custom:apexcharts-card
 header:
   show: true

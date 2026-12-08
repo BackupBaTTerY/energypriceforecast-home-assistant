@@ -1,16 +1,21 @@
 # Dashboard and charts
 
-A ready-to-paste dashboard, a chart that marks the planned hours, and a
+A ready-to-paste dashboard, a price chart that marks the planned hours, and a
 prompt that lets an AI assistant build a card for your own setup. Back to
 the [README](../README.md).
 
+> **Which chart card?** The charts here use the community card
+> [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
+> (in HACS as *Plotly Graph Card*). Until December 2026 they used
+> [apexcharts-card](https://github.com/RomRider/apexcharts-card), which its
+> author has since archived: it keeps working where it is installed, but gets
+> no more fixes. If your dashboard already runs on it, nothing breaks - the
+> apexcharts version stays [further down](#still-on-apexcharts-card).
 
 Two sensors carry `raw_today` / `raw_tomorrow` attributes - a list of price
-time slots, made for charting with the community card
-[apexcharts-card](https://github.com/RomRider/apexcharts-card) (installed
-separately via HACS): the always-on price series sensor (day-ahead/spot price)
-and, if you enabled retail pricing during setup, the current retail price
-sensor (the all-in price, estimated or from your own formula). Both also
+time slots, made for charting: the always-on price series sensor (day-ahead/spot
+price) and, if you enabled retail pricing during setup, the current retail
+price sensor (the all-in price, estimated or from your own formula). Both also
 carry a third attribute,
 `raw_forecast`: the entries beyond the published day-ahead window - the actual
 ML/weather-based forecast, richer with a longer configured horizon.
@@ -22,11 +27,346 @@ either - just point it at the right entity.
 
 ### Ready-to-paste card
 
-Install **apexcharts-card 2.1.0 or newer** through HACS first.
-Replace all three `sensor.CHANGE_ME` lines with your own entity (see
-[Finding your entity IDs](../README.md#finding-your-entity-ids-first) - on a German
-instance it is likely `sensor..._preisreihe` or `sensor..._aktueller_endkundenpreis`).
-Add the card via **Dashboard > Edit > Add card > Manual**.
+Install **Plotly Graph Card 4.0 or newer** through HACS first. The card is the
+chart of the [dashboard below](#a-card-that-answers-what-to-do-now-1130) on
+its own: today from midnight through the next four days, with
+
+- a **green line** for the published day-ahead prices,
+- an **orange line** for the current forecast after them,
+- a **dashed blue line** over the green one: the last forecast before each
+  price was published,
+- **blue bands** for the planned cheap hours,
+- **red bands** for evenings where a price spike is possible - a warning,
+  often a false alarm,
+
+and a dotted line at the present moment.
+
+The card uses the English entity IDs of a German market entry
+(`sensor.energy_price_forecast_eu_de_...`). Look yours up under **Developer
+Tools > States**, filter for `energypriceforecast`, and replace the prefix
+everywhere (see
+[Finding your entity IDs](../README.md#finding-your-entity-ids-first) - on a
+German instance the retail sensor is likely `sensor..._aktueller_endkundenpreis`).
+**Without retail pricing**, replace `_current_retail_price` with
+`_price_forecast_series` (German: `sensor..._preisreihe`), the sensor that
+carries the exchange price slots. Add the card via
+**Dashboard > Edit > Add card > Manual**.
+
+```yaml
+type: custom:plotly-graph
+# Today from midnight through the next four days: the window ends at
+# midnight five days on, so the offset is the time left until then.
+hours_to_show: 5d
+time_offset: >-
+  $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 5); return Math.round((end - Date.now()) /
+  1000) + 's'; }
+# A chart to read, not to explore: neither the mouse wheel nor dragging
+# zooms or moves it, since there is no button to put the view back.
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  height: 340
+  dragmode: false
+  margin:
+    r: 30
+  xaxis:
+    hoverformat: '%a %d %b %H:%M'
+    fixedrange: true
+  yaxis:
+    fixedrange: true
+  # The hidden 0..1 axis behind the price lines: the bands span its full height.
+  yaxis2:
+    overlaying: 'y'
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+    showgrid: false
+entities:
+  - entity: sensor.energy_price_forecast_eu_de_next_cheapest_hour
+    name: Cheapest hours
+    yaxis: y2
+    unit_of_measurement: ''
+    hoverinfo: skip
+    fill: tozeroy
+    fillcolor: 'rgba(30, 136, 229, 0.15)'
+    line:
+      width: 0
+      shape: hv
+      color: '#1e88e5'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const raw = (meta.hours ?? []).map(h => ({
+              start: new Date(h.start).getTime(),
+              end: new Date(h.end).getTime(),
+            })).filter(h => Number.isFinite(h.start) && Number.isFinite(h.end))
+              .sort((a, b) => a.start - b.start);
+            const runs = [];
+            for (const hour of raw) {
+              const last = runs[runs.length - 1];
+              if (last && hour.start <= last.end) last.end = Math.max(last.end, hour.end);
+              else runs.push({ ...hour });
+            }
+            const points = runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.energy_price_forecast_eu_de_current_retail_price
+    name: Price spike possible
+    yaxis: y2
+    unit_of_measurement: ''
+    hoverinfo: skip
+    fill: tozeroy
+    fillcolor: 'rgba(229, 57, 53, 0.15)'
+    line:
+      width: 0
+      shape: hv
+      color: '#e53935'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            // Evenings the forecast marks as a possible price spike
+            // (AT BE CZ DE DK1 DK2 FR NL, 1.18.0) - a warning, often a
+            // false alarm; elsewhere this band simply stays empty.
+            const raw = (meta.raw_forecast ?? [])
+              .filter(e => e.spike_possible === true)
+              .map(e => ({
+                start: new Date(e.start).getTime(),
+                end: new Date(e.end).getTime(),
+              })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end))
+              .sort((a, b) => a.start - b.start);
+            const runs = [];
+            for (const slot of raw) {
+              const last = runs[runs.length - 1];
+              if (last && slot.start <= last.end) last.end = Math.max(last.end, slot.end);
+              else runs.push({ ...slot });
+            }
+            const points = runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.energy_price_forecast_eu_de_current_retail_price
+    name: Published
+    yaxis: 'y'
+    # Euro markets read better in cents; everyone else keeps the market's
+    # own unit, so the axis never claims the wrong currency.
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    # One decimal in cents, three in a currency per kWh, as on the axis.
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      color: '#43a047'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])]
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+              .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            // One point per slot start; plotly holds it as a step until the next
+            // point. The run's real end closes it, and a missing slot stays a gap.
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.energy_price_forecast_eu_de_current_retail_price
+    name: Forecast
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      color: '#fb8c00'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const known = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])];
+            // The last published slot joins the line onto the forecast that follows it.
+            const join = known.reduce((last, e) =>
+              !last || Date.parse(e.start) > Date.parse(last.start) ? e : last, null);
+            const slots = [...(join ? [join] : []), ...(meta.raw_forecast ?? [])]
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+              .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            // A forecast can sit on both sides of the published prices - the running
+            // hour, when its price is late. Break the line there: a step line would
+            // otherwise hold the last value flat across the whole published day.
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.energy_price_forecast_eu_de_current_retail_price
+    name: Forecast before publication
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      dash: dash
+      color: '#1e88e5'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const raw = meta.raw_forecast_reference ?? [];
+            // Only where the price is already published: before that,
+            // final_value follows every update and would lie on the forecast
+            // line anyway.
+            const known = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])];
+            const knownEnd = known.reduce((m, e) => Math.max(m, Date.parse(e.end) || 0), 0);
+            const slots = raw.filter(e => Date.parse(e.start) < knownEnd).map(e => ({
+              start: Date.parse(e.start), end: Date.parse(e.end),
+              value: e.final_value ?? e.value
+            })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+              && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = slot.end;
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  # The Now marker: a dotted line across the full height of the hidden axis.
+  - entity: ''
+    name: Now
+    yaxis: y2
+    showlegend: false
+    hoverinfo: skip
+    line:
+      width: 1
+      dash: dot
+      color: '#9e9e9e'
+    x: $ex [new Date(), new Date()]
+    'y': [0, 1]
+```
+
+The known-price line includes the elapsed part of today on the left of the
+Now marker; tomorrow follows as soon as its day-ahead prices are published.
+Every line ends where its data ends: the card never stretches the last price
+to the edge of the chart or fills a gap with a price that was never forecast.
+Euro markets are drawn in cents; every other market keeps the unit of its
+entity, so the chart never claims the wrong currency. Hovering shows the start
+of the slot and its price. The chart neither zooms nor pans, so the mouse wheel
+and a swipe scroll the page as usual.
+
+The **dashed blue line** is the last forecast Home Assistant saved for each
+slot before its official price arrived (`final_value`, or the first forecast
+seen, `value`, where that is missing) - the same moment the published quality
+figures measure. It is drawn only where the price is already published:
+before that it would lie on the orange line anyway. The **orange line** is
+the current forecast and may change. When official prices arrive, the orange
+line is replaced by the **green day-ahead line** for those slots, while the
+saved blue forecast remains for comparison. It is not a fixed-lead-time
+quality measurement: a slot might first have been captured 48 or 120 hours
+ahead, depending on your horizon and when HA was running.
+
+Snapshots accumulate only after installing this improvement; an initially
+empty blue line is normal. They stay visible throughout the target day, then
+are pruned at market midnight. There is no multi-day historical archive here.
+Retail snapshots contain the all-in value calculated when captured, not a
+later recalculation. An API retail estimate is still an estimate, not your
+supplier's billed rate. For the full 120-hour horizon show six days instead of
+five: set `hours_to_show: 6d` and change the `+ 5` in `time_offset` to `+ 6`.
+The chart never creates data beyond what your API access supplies.
+
+Slots include their real end time, gaps remain gaps, and zero and negative
+prices are valid. Official points are never copied into the forecast line.
+The ready-to-paste YAML is also in
+[examples/price-chart-plotly.yaml](../examples/price-chart-plotly.yaml).
+The comparison idea was inspired by
+[Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
+
+### Showing the planned cheap hours in the chart
+
+The card above already does this: its first entry, *Cheapest hours*, marks
+the hours the plan actually picked, so you can see at a glance whether the
+plan lines up with the price valleys. It reads the `hours` attribute of your
+*Next cheapest hour* sensor (German: `sensor..._naechste_guenstige_stunde`);
+point it at the *Next weekend cheapest hour* sensor to show the weekend plan
+instead. **Without a cheapest-hours plan**, delete that entry - it would stay
+empty anyway.
+
+The bands sit on a second, hidden axis (`yaxis2`, from 0 to 1), so each spans
+the full height of the chart without distorting the price scale, and the entry
+comes first so the bands lie behind the price lines. Back-to-back planned hours
+are merged into one band; otherwise every boundary between two adjacent hours
+would show as a dip. Each band is drawn from the hour's real start and end, so
+it keeps its true width at any span, and a run of consecutive hours becomes one
+wide band rather than several touching bars. The red spike bands work the same
+way; outside the markets that get the spike hint (AT BE CZ DE DK1 DK2 FR NL)
+they simply stay empty.
+
+### Still on apexcharts-card?
+
+<details>
+<summary>The earlier charts for apexcharts-card (archived December 2026)</summary>
+
+These are the charts as they were before the switch. They keep working with
+an installed apexcharts-card 2.1.0 or newer, but the card itself gets no more
+fixes, so new setups should use the plotly card above.
+
+The dashboard's chart for apexcharts-card - the same five series - is in
+[examples/price-chart-apexcharts.yaml](../examples/price-chart-apexcharts.yaml).
+A smaller three-line chart follows. Replace all three `sensor.CHANGE_ME` lines
+with your own entity:
 
 ```yaml
 type: custom:apexcharts-card
@@ -121,46 +461,16 @@ series:
       return points;
 ```
 
-The known-price line includes the elapsed part of today on the left of the
-Now marker; tomorrow follows as soon as its day-ahead prices are published.
 All series are `extend_to: false` on purpose: without it, apexcharts-card
 stretches the last value to the edge of the graph, inventing prices that were
-never forecast.
-
-The **blue dashed line** is the first forecast Home Assistant saved for each
-slot. The **orange line** is the current forecast and may change. When official
-prices arrive, the orange line is replaced by the **green day-ahead line** for
-those slots, while the saved blue forecast remains for comparison. It is not
-a fixed-lead-time quality measurement: a slot might first have been captured
-48 or 120 hours ahead, depending on your horizon and when HA was running.
-
-Snapshots accumulate only after installing this improvement; an initially
-empty blue line is normal. They stay visible throughout the target day, then
-are pruned at market midnight. There is no multi-day historical archive here.
-Retail snapshots contain the all-in value calculated when captured, not a
-later recalculation. An API retail estimate is still an estimate, not your
-supplier's billed rate. For markets outside EUR, change the axis title to the
-sensor's actual unit. For the full 120-hour horizon use `graph_span: 6d`;
-the chart never creates data beyond what your API access supplies.
-
-Slots include their real end time, gaps remain gaps, and zero and negative
-prices are valid. Official points are never copied into the forecast line.
-The ready-to-paste YAML is also in
+never forecast. For markets outside EUR, change the axis title to the sensor's
+actual unit; for the full 120-hour horizon use `graph_span: 6d`. The YAML is
+also in
 [examples/price-chart-comparison.yaml](../examples/price-chart-comparison.yaml).
-The comparison idea was inspired by
-[Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
 
-### Showing the planned cheap hours in the chart
-
-If you configured a cheapest-hours count, add this series to mark the hours the
-plan actually picked, so you can see at a glance whether the plan lines up with
-the price valleys. Point it at your *Next cheapest hour* sensor (German:
-`sensor..._naechste_guenstige_stunde`), and use the *Next weekend cheapest
-hour* sensor for the weekend plan.
-
-Add it as the **first** entry under `series:`, before the three price series -
-apexcharts draws series in order, so listing it first keeps the bands behind
-the price lines instead of on top of them.
+To mark the planned cheap hours, add this series as the **first** entry under
+`series:` - apexcharts draws series in order, so listing it first keeps the
+bands behind the price lines:
 
 ```yaml
   - entity: sensor.CHANGE_ME_cheapest_hours
@@ -190,9 +500,8 @@ the price lines instead of on top of them.
       return runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
 ```
 
-It needs a second, hidden axis so the bands do not distort the price scale.
-Add this under the existing `yaxis:` list - `max: 1` against a plotted value of
-1 makes each band span the full height of the chart:
+and this hidden axis under the existing `yaxis:` list - `max: 1` against a
+plotted value of 1 makes each band span the full height of the chart:
 
 ```yaml
   - id: plan
@@ -201,12 +510,7 @@ Add this under the existing `yaxis:` list - `max: 1` against a plotted value of
     max: 1
 ```
 
-A stepped area is used rather than columns on purpose. A column series plots
-one point per planned hour and lets the card derive the bar width from the
-spacing between points, which makes scattered hours render as hairlines over a
-multi-day span. Emitting a start and an end point per hour instead draws a band
-of the hour's real width, at any zoom level, and a run of consecutive planned
-hours becomes one wide band rather than several touching bars.
+</details>
 
 ### A card that answers what to do now *(1.13.0)*
 
@@ -214,7 +518,7 @@ The chart above shows the prices; this one shows the decision. It is a whole
 dashboard view - current price against today's average, today's range, the best
 window, the cheapest-hours plan, the chart, and underneath the three measured
 quality figures, so the numbers and the evidence for them sit on one screen.
-It needs `apexcharts-card` for the chart; everything else is built in.
+It needs Plotly Graph Card for the chart; everything else is built in.
 
 Add it under **Settings > Dashboards > your dashboard > Edit > Raw configuration
 editor** as a new view, or copy
@@ -228,9 +532,11 @@ Three things to adapt:
   Tools > States**, filter for `energypriceforecast`, and replace the prefix
   everywhere.
 - **Without retail pricing**, replace `_current_retail_price` with
-  `_current_price` and drop the `_retail` suffix on the window entities. The
-  card then shows the exchange price throughout.
-- **Without a cheapest-hours plan**, remove the "Cheapest hours" series from the
+  `_current_price` in the tiles and with `_price_forecast_series` in the
+  chart (only that sensor carries the price slots), and drop the `_retail`
+  suffix on the window entities. The card then shows the exchange price
+  throughout.
+- **Without a cheapest-hours plan**, remove the "Cheapest hours" entry from the
   chart; the plan tile already says what to do and needs no change.
 
 The tiles read the unit from the entity, so a market in DKK, NOK, SEK, CZK or
@@ -473,185 +779,249 @@ sections:
         heading: Price over the coming days
         heading_style: title
         icon: mdi:chart-line
-      - type: custom:apexcharts-card
-        header:
-          show: false
-        graph_span: 5d
-        span:
-          start: day
-        now:
-          show: true
-          label: Now
-        apex_config:
-          chart:
-            height: 340
-            toolbar:
-              show: false
-            zoom:
-              enabled: false
-          legend:
-            position: bottom
-            horizontalAlign: left
-            fontSize: 13px
-          grid:
-            strokeDashArray: 3
+      - type: custom:plotly-graph
+        # Today from midnight through the next four days: the window ends at
+        # midnight five days on, so the offset is the time left until then.
+        hours_to_show: 5d
+        time_offset: >-
+          $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
+          end.setDate(end.getDate() + 5); return Math.round((end - Date.now()) /
+          1000) + 's'; }
+        # A chart to read, not to explore: neither the mouse wheel nor dragging
+        # zooms or moves it, since there is no button to put the view back.
+        config:
+          displayModeBar: false
+          scrollZoom: false
+        extended_touch_support:
+          pinch_to_zoom: false
+          double_tap_drag_to_zoom: false
+        layout:
+          height: 340
+          dragmode: false
+          margin:
+            r: 30
           xaxis:
-            labels:
-              datetimeFormatter:
-                day: ddd dd MMM
-                hour: HH:mm
-          tooltip:
-            x:
-              format: ddd dd MMM HH:mm
-        yaxis:
-          - id: price
-            decimals: 0
-            apex_config:
-              tickAmount: 5
-          - id: plan
-            show: false
-            min: 0
-            max: 1
-        series:
+            hoverformat: '%a %d %b %H:%M'
+            fixedrange: true
+          yaxis:
+            fixedrange: true
+          # The hidden 0..1 axis behind the price lines: the bands span its full height.
+          yaxis2:
+            overlaying: 'y'
+            range: [0, 1]
+            visible: false
+            fixedrange: true
+            showgrid: false
+        entities:
           - entity: sensor.energy_price_forecast_eu_de_next_cheapest_hour
             name: Cheapest hours
-            yaxis_id: plan
-            type: area
-            curve: stepline
-            color: '#1e88e5'
-            opacity: 0.15
-            stroke_width: 0
-            extend_to: false
-            show:
-              legend_value: false
-            data_generator: |
-              const raw = (entity.attributes.hours ?? []).map(h => ({
-                start: new Date(h.start).getTime(),
-                end: new Date(h.end).getTime(),
-              })).sort((a, b) => a.start - b.start);
-              const runs = [];
-              for (const hour of raw) {
-                const last = runs[runs.length - 1];
-                if (last && hour.start <= last.end) last.end = Math.max(last.end, hour.end);
-                else runs.push({ ...hour });
-              }
-              return runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+            yaxis: y2
+            unit_of_measurement: ''
+            hoverinfo: skip
+            fill: tozeroy
+            fillcolor: 'rgba(30, 136, 229, 0.15)'
+            line:
+              width: 0
+              shape: hv
+              color: '#1e88e5'
+            filters:
+              - fn: |-
+                  ({ meta }) => {
+                    const raw = (meta.hours ?? []).map(h => ({
+                      start: new Date(h.start).getTime(),
+                      end: new Date(h.end).getTime(),
+                    })).filter(h => Number.isFinite(h.start) && Number.isFinite(h.end))
+                      .sort((a, b) => a.start - b.start);
+                    const runs = [];
+                    for (const hour of raw) {
+                      const last = runs[runs.length - 1];
+                      if (last && hour.start <= last.end) last.end = Math.max(last.end, hour.end);
+                      else runs.push({ ...hour });
+                    }
+                    const points = runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+                    return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                             states: [], statistics: [] };
+                  }
           - entity: sensor.energy_price_forecast_eu_de_current_retail_price
             name: Price spike possible
-            yaxis_id: plan
-            type: area
-            curve: stepline
-            color: '#e53935'
-            opacity: 0.15
-            stroke_width: 0
-            extend_to: false
-            show:
-              legend_value: false
-            data_generator: |
-              // Evenings the forecast marks as a possible price spike
-              // (AT BE CZ DE DK1 DK2 FR NL, 1.18.0) - a warning, often a
-              // false alarm; elsewhere this band simply stays empty.
-              const raw = (entity.attributes.raw_forecast ?? [])
-                .filter(e => e.spike_possible === true)
-                .map(e => ({
-                  start: new Date(e.start).getTime(),
-                  end: new Date(e.end).getTime(),
-                })).sort((a, b) => a.start - b.start);
-              const runs = [];
-              for (const slot of raw) {
-                const last = runs[runs.length - 1];
-                if (last && slot.start <= last.end) last.end = Math.max(last.end, slot.end);
-                else runs.push({ ...slot });
-              }
-              return runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+            yaxis: y2
+            unit_of_measurement: ''
+            hoverinfo: skip
+            fill: tozeroy
+            fillcolor: 'rgba(229, 57, 53, 0.15)'
+            line:
+              width: 0
+              shape: hv
+              color: '#e53935'
+            filters:
+              - fn: |-
+                  ({ meta }) => {
+                    // Evenings the forecast marks as a possible price spike
+                    // (AT BE CZ DE DK1 DK2 FR NL, 1.18.0) - a warning, often a
+                    // false alarm; elsewhere this band simply stays empty.
+                    const raw = (meta.raw_forecast ?? [])
+                      .filter(e => e.spike_possible === true)
+                      .map(e => ({
+                        start: new Date(e.start).getTime(),
+                        end: new Date(e.end).getTime(),
+                      })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end))
+                      .sort((a, b) => a.start - b.start);
+                    const runs = [];
+                    for (const slot of raw) {
+                      const last = runs[runs.length - 1];
+                      if (last && slot.start <= last.end) last.end = Math.max(last.end, slot.end);
+                      else runs.push({ ...slot });
+                    }
+                    const points = runs.flatMap(run => [[run.start, 1], [run.end, 0]]);
+                    return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                             states: [], statistics: [] };
+                  }
           - entity: sensor.energy_price_forecast_eu_de_current_retail_price
             name: Published
-            yaxis_id: price
-            type: line
-            curve: stepline
-            color: '#43a047'
-            stroke_width: 2
-            extend_to: false
-            show:
-              legend_value: false
-            data_generator: |
-              // Euro markets read better in cents; everyone else keeps the
-              // market's own unit, so the axis never claims the wrong currency.
-              const f = (entity.attributes.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
-              const known = [...(entity.attributes.raw_today ?? []),
-                             ...(entity.attributes.raw_tomorrow ?? [])];
-              return known.map(e => [new Date(e.start).getTime(), e.value * f]);
+            yaxis: 'y'
+            # Euro markets read better in cents; everyone else keeps the market's
+            # own unit, so the axis never claims the wrong currency.
+            unit_of_measurement: >-
+              $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+              (meta.unit_of_measurement ?? '')
+            # One decimal in cents, three in a currency per kWh, as on the axis.
+            hovertemplate: >-
+              $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+              ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+              get('.unit_of_measurement') + '<extra></extra>'
+            line:
+              width: 2
+              shape: hv
+              color: '#43a047'
+            filters:
+              - fn: |-
+                  ({ meta }) => {
+                    const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+                    const slots = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])]
+                      .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+                      .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                        && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+                      .sort((a, b) => a.start - b.start);
+                    // One point per slot start; plotly holds it as a step until the next
+                    // point. The run's real end closes it, and a missing slot stays a gap.
+                    const points = [];
+                    let previousEnd = null;
+                    let previousValue = null;
+                    for (const slot of slots) {
+                      if (previousEnd !== null && slot.start > previousEnd) {
+                        points.push([previousEnd, previousValue], [previousEnd, null]);
+                      }
+                      points.push([slot.start, slot.value * f]);
+                      previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+                      previousValue = slot.value * f;
+                    }
+                    if (previousEnd !== null) points.push([previousEnd, previousValue]);
+                    return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                             states: [], statistics: [] };
+                  }
           - entity: sensor.energy_price_forecast_eu_de_current_retail_price
             name: Forecast
-            yaxis_id: price
-            type: line
-            curve: stepline
-            color: '#fb8c00'
-            stroke_width: 2
-            extend_to: false
-            show:
-              legend_value: false
-            data_generator: |
-              const f = (entity.attributes.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
-              const known = [...(entity.attributes.raw_today ?? []),
-                             ...(entity.attributes.raw_tomorrow ?? [])];
-              // The last published slot joins the line onto the forecast that follows it.
-              const join = known.reduce((last, e) =>
-                !last || Date.parse(e.start) > Date.parse(last.start) ? e : last, null);
-              const slots = [...(join ? [join] : []), ...(entity.attributes.raw_forecast ?? [])]
-                .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
-                .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
-                  && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
-                .sort((a, b) => a.start - b.start);
-              // A forecast can sit on both sides of the published prices - the running
-              // hour, when its price is late. Break the line there: a step line would
-              // otherwise hold the last value flat across the whole published day.
-              const points = [];
-              let previousEnd = null;
-              for (const slot of slots) {
-                if (previousEnd !== null && slot.start > previousEnd) {
-                  points.push([previousEnd, null], [slot.start - 1, null]);
-                }
-                points.push([slot.start, slot.value * f], [slot.end - 1, slot.value * f]);
-                previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
-              }
-              return points;
+            yaxis: 'y'
+            unit_of_measurement: >-
+              $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+              (meta.unit_of_measurement ?? '')
+            hovertemplate: >-
+              $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+              ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+              get('.unit_of_measurement') + '<extra></extra>'
+            line:
+              width: 2
+              shape: hv
+              color: '#fb8c00'
+            filters:
+              - fn: |-
+                  ({ meta }) => {
+                    const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+                    const known = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])];
+                    // The last published slot joins the line onto the forecast that follows it.
+                    const join = known.reduce((last, e) =>
+                      !last || Date.parse(e.start) > Date.parse(last.start) ? e : last, null);
+                    const slots = [...(join ? [join] : []), ...(meta.raw_forecast ?? [])]
+                      .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+                      .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                        && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+                      .sort((a, b) => a.start - b.start);
+                    // A forecast can sit on both sides of the published prices - the running
+                    // hour, when its price is late. Break the line there: a step line would
+                    // otherwise hold the last value flat across the whole published day.
+                    const points = [];
+                    let previousEnd = null;
+                    let previousValue = null;
+                    for (const slot of slots) {
+                      if (previousEnd !== null && slot.start > previousEnd) {
+                        points.push([previousEnd, previousValue], [previousEnd, null]);
+                      }
+                      points.push([slot.start, slot.value * f]);
+                      previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+                      previousValue = slot.value * f;
+                    }
+                    if (previousEnd !== null) points.push([previousEnd, previousValue]);
+                    return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                             states: [], statistics: [] };
+                  }
           - entity: sensor.energy_price_forecast_eu_de_current_retail_price
             name: Forecast before publication
-            yaxis_id: price
-            type: line
-            curve: stepline
-            color: '#1e88e5'
-            stroke_width: 2
-            extend_to: false
-            show:
-              legend_value: false
-            data_generator: |
-              const f = (entity.attributes.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
-              const raw = entity.attributes.raw_forecast_reference ?? [];
-              // Only where the price is already published: before that,
-              // final_value follows every update and would lie on the forecast
-              // line anyway.
-              const known = [...(entity.attributes.raw_today ?? []),
-                             ...(entity.attributes.raw_tomorrow ?? [])];
-              const knownEnd = known.reduce((m, e) => Math.max(m, Date.parse(e.end) || 0), 0);
-              const slots = raw.filter(e => Date.parse(e.start) < knownEnd).map(e => ({
-                start: Date.parse(e.start), end: Date.parse(e.end),
-                value: e.final_value ?? e.value
-              })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
-                && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
-                .sort((a, b) => a.start - b.start);
-              const points = [];
-              let previousEnd = null;
-              for (const slot of slots) {
-                if (previousEnd !== null && slot.start > previousEnd) {
-                  points.push([previousEnd, null], [slot.start - 1, null]);
-                }
-                points.push([slot.start, slot.value * f], [slot.end - 1, slot.value * f]);
-                previousEnd = slot.end;
-              }
-              return points;
-            stroke_dash: 5
+            yaxis: 'y'
+            unit_of_measurement: >-
+              $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+              (meta.unit_of_measurement ?? '')
+            hovertemplate: >-
+              $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+              ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+              get('.unit_of_measurement') + '<extra></extra>'
+            line:
+              width: 2
+              shape: hv
+              dash: dash
+              color: '#1e88e5'
+            filters:
+              - fn: |-
+                  ({ meta }) => {
+                    const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+                    const raw = meta.raw_forecast_reference ?? [];
+                    // Only where the price is already published: before that,
+                    // final_value follows every update and would lie on the forecast
+                    // line anyway.
+                    const known = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])];
+                    const knownEnd = known.reduce((m, e) => Math.max(m, Date.parse(e.end) || 0), 0);
+                    const slots = raw.filter(e => Date.parse(e.start) < knownEnd).map(e => ({
+                      start: Date.parse(e.start), end: Date.parse(e.end),
+                      value: e.final_value ?? e.value
+                    })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                      && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+                      .sort((a, b) => a.start - b.start);
+                    const points = [];
+                    let previousEnd = null;
+                    let previousValue = null;
+                    for (const slot of slots) {
+                      if (previousEnd !== null && slot.start > previousEnd) {
+                        points.push([previousEnd, previousValue], [previousEnd, null]);
+                      }
+                      points.push([slot.start, slot.value * f]);
+                      previousEnd = slot.end;
+                      previousValue = slot.value * f;
+                    }
+                    if (previousEnd !== null) points.push([previousEnd, previousValue]);
+                    return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                             states: [], statistics: [] };
+                  }
+          # The Now marker: a dotted line across the full height of the hidden axis.
+          - entity: ''
+            name: Now
+            yaxis: y2
+            showlegend: false
+            hoverinfo: skip
+            line:
+              width: 1
+              dash: dot
+              color: '#9e9e9e'
+            x: $ex [new Date(), new Date()]
+            'y': [0, 1]
         grid_options:
           columns: full
       - type: markdown
@@ -751,7 +1121,7 @@ CO2 alongside the price.
 <summary>Show the copyable prompt</summary>
 
 ```
-Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the apexcharts-card custom card.
+Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the plotly-graph-card custom card (in HACS as "Plotly Graph Card", version 4.0 or newer). apexcharts-card was archived by its author in December 2026; use it only if I say my dashboard already runs on it.
 
 The integration creates a sensor whose entity_id ends in "_price_series" (day-ahead/spot price, the exact name depends on my chosen market, for example sensor.energy_price_forecast_eu_de_price_forecast_series) and, if I enabled retail pricing, a second sensor ending in "_retail_current_price" (all-in price, either the integration's estimate or my own formula) with the same attribute shape. Each sensor's state is its current price; its attributes raw_today, raw_tomorrow and raw_forecast are each a list of objects shaped like {"start": ISO8601 timestamp, "end": ISO8601 timestamp, "value": number}. raw_today retains the published slots it has seen since local midnight so a chart keeps its history left of the Now marker; raw_tomorrow contains tomorrow's published prices once available. Both contain known prices, never estimates. raw_forecast holds only the entries beyond the published day-ahead window - the actual ML/weather-based forecast. The value's unit matches the market's currency (for example EUR/kWh).
 
@@ -762,22 +1132,25 @@ My actual entity_id is: <PASTE YOUR ENTITY ID HERE - find it under Settings > De
 If you build tiles rather than a chart, five rules keep the card honest. Read the unit from the entity (state_attr(entity, 'unit_of_measurement')) instead of assuming cents - markets settle in EUR, DKK, NOK, SEK, CZK or PLN. Derive the best-window length from the start and end sensors rather than writing "4-hour" into the text, because the duration is configurable in quarter hours. Derive the number of cheapest hours from the "hours" attribute of the next-cheapest-hour sensor instead of writing a number. For raw_forecast_reference use final_value and fall back to value - final_value is the last forecast before the official price arrived, which is the moment the published quality figures measure, while value is whatever this installation happened to see first. And give every tile a visible state for "no number yet": cheaper_day_decision stays unknown until 30 day pairs are scored, price_percent_to_average is empty when the day's average is zero or negative, and the CO2 entities are empty whenever the API has no CO2 for the market at that moment.
 
 Before writing YAML, ask me:
-1. Do I already have HACS and the apexcharts-card custom card installed? If not, tell me to install apexcharts-card via HACS first (category: Frontend/Plugin).
+1. Do I already have HACS and Plotly Graph Card installed? If not, tell me to install Plotly Graph Card via HACS first (category: Dashboard/Frontend).
 2. Did I enable retail pricing? If I did, chart the retail all-in price rather than the spot price unless I explicitly say otherwise - the spot price is not what I pay, so a chart built on it will disagree with my bill. Ask me which entity that is instead of guessing the ID.
 3. Should the chart show today only, today and tomorrow together, or the known prices plus the forecast (raw_today + raw_tomorrow + raw_forecast) as two visually distinct series (e.g. solid vs dashed, different colors)?
 4. Did I configure a cheapest-hours count or a weekend plan? If so, offer to mark the planned hours in the chart, using the "hours" attribute of the corresponding sensor (a list of {"start", "end", "average_value"}). Seeing the plan against the price curve is usually the point of the chart.
 5. Do I want a bar chart per hour or a line/area chart?
 6. Do I want to use this to actually switch a device (heat pump, water heater, car charger), rather than only look at it? If so, say that a chart alone will not do that, and offer to write a matching automation triggered on the binary sensor that is on during the planned hours.
-7. Do I have a load that can wait for days, such as an electric car or a home battery? If so, ask me for the state of the "Allowed horizon" diagnostic sensor (unit h). If it is below 120, tell me that Private Pro extends the forecast to 120 hours (14 days free), that the section "What does a longer horizon add compared with 48 hours?" on https://energypriceforecast.eu/en/forecast-quality/?market=<MY ZONE> shows what the extra days were worth in my zone, and that a 120-hour chart needs graph_span: 6d. Quote those figures if you can open the page; do not promise a saving beyond them.
+7. Do I have a load that can wait for days, such as an electric car or a home battery? If so, ask me for the state of the "Allowed horizon" diagnostic sensor (unit h). If it is below 120, tell me that Private Pro extends the forecast to 120 hours (14 days free), that the section "What does a longer horizon add compared with 48 hours?" on https://energypriceforecast.eu/en/forecast-quality/?market=<MY ZONE> shows what the extra days were worth in my zone, and that a 120-hour chart needs a six-day window (hours_to_show: 6d). Quote those figures if you can open the page; do not promise a saving beyond them.
 
 Rules for your result:
 - The same two price sensors also expose raw_forecast_reference: {start, end, value, captured_at, final_value, final_captured_at} slots. value is the first forecast received for each future slot; final_value is the last forecast before the official price arrived and is the value to draw, because the published quality figures measure that same moment. These survive restarts and official publication and are removed after the target market day ends. captured_at and final_captured_at are HA observation times, not model creation times. Offer an optional dashed reference line to compare that saved prediction against official prices; no predictions can be recovered from before the integration began saving them.
 - Use only raw_today / raw_tomorrow / raw_forecast / raw_forecast_reference. Do not invent other attributes or a different data shape.
-- Use apexcharts-card's data_generator to turn the attribute list into a chart series - do not assume the card accepts the attribute directly as a series.
-- If I asked for known prices and forecast as separate series, use two series against the same entity (one summing raw_today+raw_tomorrow, one for raw_forecast), each with its own data_generator, and set extend_to: false on both - otherwise apexcharts-card visually extends the last value to the edge of the graph, which is misleading here. raw_forecast can also hold slots before the published prices - the running hour, when its official price is late - so wherever one slot's end is earlier than the next slot's start, insert a null point to break the line; a step line would otherwise hold the last value flat across the whole published day.
-- Draw each slot from start through end (ending one millisecond before end avoids duplicate timestamps). Preserve real gaps using null points. Do not prepend official prices to a forecast series or hide zero/negative prices. Use the sensor's unit consistently.
+- Turn the attribute list into a trace with a filter function on the entity: filters: - fn: |- followed by an arrow function ({ meta }) => { ... }, where meta holds the entity's attributes. Return { xs, ys, states: [], statistics: [] }, with xs as Date objects; that replaces the recorded history the card would otherwise draw. Do not assume the card reads the attribute directly.
+- If I asked for known prices and forecast as separate series, use two entries against the same entity (one joining raw_today+raw_tomorrow, one for raw_forecast), each with its own filter function. Draw them as step lines (line: shape: hv): each point holds until the next one. raw_forecast can also hold slots before the published prices - the running hour, when its official price is late - so wherever one slot's end is earlier than the next slot's start, add a point at that end with the slot's value and then a null point to break the line; a step line would otherwise hold the last value flat across the whole published day.
+- Emit one point per slot start and close the last slot with a point at its end holding its value, so the tooltip names the slot's start and the last slot keeps its width. Preserve real gaps using null points. Do not prepend official prices to a forecast series or hide zero/negative prices. Use the sensor's unit consistently.
+- The visible window is hours_to_show long and ends at now plus time_offset, so a chart of the coming days needs a positive time_offset (for example hours_to_show: 3d with time_offset: 2d shows the last 24 hours and the next 48).
+- Unless I want to zoom, set config: scrollZoom: false and layout: dragmode: false - otherwise the mouse wheel over the chart zooms it instead of scrolling the page.
+- Quote the key 'y' and the axis name 'y' wherever they appear: YAML 1.1 reads a bare y as true.
 - Quote any string value (title, name, tooltip format) that itself contains a colon, like "Known: forecast" or "dd.MM. HH:mm" - an unquoted colon inside a YAML value breaks parsing.
-- Produce a complete, correctly indented YAML block for a manual Lovelace card (type: custom:apexcharts-card).
+- Produce a complete, correctly indented YAML block for a manual Lovelace card (type: custom:plotly-graph).
 - Tell me exactly where to paste it (Dashboard > Edit > Add card > Manual).
 - If information is missing, ask - do not guess my entity_id or market.
 ```

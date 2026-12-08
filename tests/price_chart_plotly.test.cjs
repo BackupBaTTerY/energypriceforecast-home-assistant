@@ -1,5 +1,6 @@
-// The plotly chart must draw what the apexcharts chart of the dashboard
-// card draws. Both are exercised with their actual JavaScript, not a rewrite.
+// The plotly chart, now the dashboard card's, must draw what the archived
+// apexcharts chart draws. Both are exercised with their actual JavaScript,
+// not a rewrite.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,13 +8,13 @@ const { test } = require('node:test');
 
 const read = name => fs.readFileSync(path.join(__dirname, '../examples', name), 'utf8');
 const plotlyYaml = read('price-chart-plotly.yaml');
-const cardYaml = read('price-card.yaml');
+const apexYaml = read('price-chart-apexcharts.yaml');
 
 // plotly-graph-card evaluates a filter's `fn` as one arrow function.
 const plotly = [...plotlyYaml.matchAll(/      - fn: \|-\r?\n((?:          .*(?:\r?\n|$))+)/g)]
   .map(match => (0, eval)(`(${match[1]})`));
 // apexcharts-card runs a data_generator as a function body over `entity`.
-const apex = [...cardYaml.matchAll(/            data_generator: \|\r?\n((?:              .*\r?\n)+)/g)]
+const apex = [...apexYaml.matchAll(/    data_generator: \|\r?\n((?:      .*\r?\n)+)/g)]
   .map(match => new Function('entity', match[1]));
 const [plotlyCheap, plotlySpike, plotlyPublished, plotlyForecast, plotlyReference] = plotly;
 const [apexCheap, apexSpike, , apexForecast, apexReference] = apex;
@@ -58,7 +59,7 @@ const meta = {
   ],
 };
 
-test('the file holds the five drawn series, in the order of the dashboard card', () => {
+test('the file holds the five drawn series, in the order of the apexcharts chart', () => {
   assert.equal(plotly.length, 5);
   assert.equal(apex.length, 5);
   plotly.forEach(fn => assert.equal(typeof fn, 'function'));

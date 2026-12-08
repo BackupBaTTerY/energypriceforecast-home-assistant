@@ -1,7 +1,6 @@
 type: custom:plotly-graph
-# Today from midnight through the next four days, like the apexcharts
-# version's `graph_span: 5d` from `start: day`. The window ends at midnight
-# five days on, so the offset is the time left until then.
+# Today from midnight through the next four days: the window ends at
+# midnight five days on, so the offset is the time left until then.
 hours_to_show: 5d
 time_offset: >-
   $ex { const end = new Date(); end.setHours(0, 0, 0, 0);

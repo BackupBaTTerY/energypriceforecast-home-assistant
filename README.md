@@ -118,7 +118,8 @@ integration shows the figures for yours as entities.
 - **Combined score outlook** *(1.10.0)*: the same ranking for every upcoming
   published slot on one shared scale, for charts and advance planning
 - Raw price-series sensor with `raw_today` / `raw_tomorrow` / `raw_forecast`
-  attributes (compatible with `apexcharts-card` and custom templates), plus
+  attributes (for chart cards such as `plotly-graph-card` and for custom
+  templates), plus
   Nordpool-style `average` / `min` / `max` / `price_percent_to_average`.
   Published values already seen today remain available across updates and
   restarts, and the current price moves at each exact quarter hour *(1.9.0)*
@@ -922,8 +923,11 @@ that - up to five days with Private Pro.
 
 The price series sensor - and, with retail pricing, the current retail
 price sensor - carry the price slots in `raw_today`, `raw_tomorrow` and
-`raw_forecast`, made for the community card
-[apexcharts-card](https://github.com/RomRider/apexcharts-card). Ready to use:
+`raw_forecast`, made for chart cards. The examples use the community card
+[plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
+(HACS: *Plotly Graph Card*); apexcharts-card, which they used before, was
+archived by its author in December 2026 and keeps working where it is
+installed - its versions are still in the guide. Ready to use:
 
 - [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-card-that-answers-what-to-do-now-1130) - the view in the
   screenshot at the top, as one paste

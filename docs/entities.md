@@ -63,47 +63,75 @@ locked plan: values can move when new data arrives and as the shared reference
 rolls forward. Loads that require a guaranteed number of daily runtime slots
 still need one of the locked plans.
 
-This ApexCharts card draws the recorded score for the previous six hours and
-the current outlook on the same 0-100 axis. Replace `sensor.CHANGE_ME` twice
-with your **Combined score now** entity:
+This card for [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
+(HACS: *Plotly Graph Card*) draws the recorded score for the previous six
+hours and the current outlook on the same 0-100 axis. Replace
+`sensor.CHANGE_ME` twice with your **Combined score now** entity:
 
 ```yaml
-type: custom:apexcharts-card
-header:
-  show: true
-  title: Combined price / CO2 score
-graph_span: 30h
-span:
-  start: hour
-  offset: -6h
-now:
-  show: true
-  label: Now
-yaxis:
-  - min: 0
-    max: 100
-    decimals: 0
-series:
+type: custom:plotly-graph
+title: Combined price / CO2 score
+# Six hours back, 24 hours ahead.
+hours_to_show: 30h
+time_offset: 24h
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  dragmode: false
+  xaxis:
+    fixedrange: true
+  yaxis:
+    range: [0, 100]
+    fixedrange: true
+  yaxis2:
+    overlaying: 'y'
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+    showgrid: false
+entities:
   - entity: sensor.CHANGE_ME
     name: Recorded
-    type: line
-    curve: stepline
-    color: "#78909c"
-    extend_to: false
-    group_by:
-      duration: 15min
-      func: last
+    yaxis: 'y'
+    line:
+      shape: hv
+      color: '#78909c'
   - entity: sensor.CHANGE_ME
     name: Outlook
-    type: line
-    curve: stepline
-    color: "#43a047"
-    extend_to: false
-    stroke_width: 2
-    data_generator: |
-      return (entity.attributes.score_series ?? [])
-        .map(e => [new Date(e.start).getTime(), e.value])
-        .sort((a, b) => a[0] - b[0]);
+    yaxis: 'y'
+    line:
+      width: 2
+      shape: hv
+      color: '#43a047'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const slots = (meta.score_series ?? []).map(e => ({
+              start: Date.parse(e.start), end: Date.parse(e.end), value: e.value
+            })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+              && e.end > e.start && typeof e.value === 'number')
+              .sort((a, b) => a.start - b.start);
+            // One point per slot start; the last slot is held to its end.
+            const points = slots.map(e => [e.start, e.value]);
+            if (slots.length) points.push([slots.at(-1).end, slots.at(-1).value]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: ''
+    name: Now
+    yaxis: y2
+    showlegend: false
+    hoverinfo: skip
+    line:
+      width: 1
+      dash: dot
+      color: '#9e9e9e'
+    x: $ex [new Date(), new Date()]
+    'y': [0, 1]
 ```
 
 **Use it for loads that can wait**, with a threshold: "start the dishwasher

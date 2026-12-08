@@ -1,0 +1,167 @@
+type: custom:plotly-graph
+title: Energy Price Forecast EU
+# Today, tomorrow and the day after: the window ends at midnight three days
+# on, so the offset is the time left until then.
+hours_to_show: 3d
+time_offset: >-
+  $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 3); return Math.round((end - Date.now()) /
+  1000) + 's'; }
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  dragmode: false
+  margin:
+    r: 30
+  xaxis:
+    hoverformat: '%a %d %b %H:%M'
+    fixedrange: true
+  yaxis:
+    fixedrange: true
+  yaxis2:
+    overlaying: 'y'
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+    showgrid: false
+entities:
+  # Replace ALL three placeholders with the SAME price or retail sensor.
+  - entity: sensor.CHANGE_ME
+    name: Known (day-ahead)
+    yaxis: 'y'
+    # Euro markets read better in cents; everyone else keeps the market's
+    # own unit, so the axis never claims the wrong currency.
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      color: '#43a047'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])]
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+              .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            // One point per slot start; plotly holds it as a step until the next
+            // point. The run's real end closes it, and a missing slot stays a gap.
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.CHANGE_ME
+    name: Current forecast
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      color: '#fb8c00'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = (meta.raw_forecast ?? [])
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value }))
+              .filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+                && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            // A forecast can sit on both sides of the published prices - the running
+            // hour, when its price is late. Break the line there: a step line would
+            // otherwise hold the last value flat across the whole published day.
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = Math.max(previousEnd ?? slot.end, slot.end);
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.CHANGE_ME
+    name: Saved forecast (first seen)
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
+    line:
+      width: 2
+      shape: hv
+      dash: dash
+      color: '#1e88e5'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = (meta.raw_forecast_reference ?? []).map(e => ({
+              start: Date.parse(e.start), end: Date.parse(e.end),
+              value: typeof e.final_value === 'number' ? e.final_value : e.value
+            })).filter(e => Number.isFinite(e.start) && Number.isFinite(e.end)
+              && e.end > e.start && typeof e.value === 'number' && Number.isFinite(e.value))
+              .sort((a, b) => a.start - b.start);
+            const points = [];
+            let previousEnd = null;
+            let previousValue = null;
+            for (const slot of slots) {
+              if (previousEnd !== null && slot.start > previousEnd) {
+                points.push([previousEnd, previousValue], [previousEnd, null]);
+              }
+              points.push([slot.start, slot.value * f]);
+              previousEnd = slot.end;
+              previousValue = slot.value * f;
+            }
+            if (previousEnd !== null) points.push([previousEnd, previousValue]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  # The Now marker: a dotted line across the full height of the hidden axis.
+  - entity: ''
+    name: Now
+    yaxis: y2
+    showlegend: false
+    hoverinfo: skip
+    line:
+      width: 1
+      dash: dot
+      color: '#9e9e9e'
+    x: $ex [new Date(), new Date()]
+    'y': [0, 1]

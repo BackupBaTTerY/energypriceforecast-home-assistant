@@ -110,8 +110,18 @@ def test_the_docs_paste_the_plotly_chart_and_keep_the_apexcharts_one():
     assert plotly in cards
     # The archived card's version of the dashboard chart stays one link away.
     assert "(../examples/price-chart-apexcharts.yaml)" in readme
+    assert "(../examples/price-chart-comparison-plotly.yaml)" in readme
     # The recommended card comes first; the archived one is the fallback.
     assert readme.index("custom:plotly-graph") < readme.index("custom:apexcharts-card")
+
+
+def test_the_three_line_plotly_chart_matches_the_apexcharts_one():
+    plotly = yaml.safe_load((ROOT / "examples/price-chart-comparison-plotly.yaml").read_text(encoding="utf-8"))
+    apex = yaml.safe_load((ROOT / "examples/price-chart-comparison.yaml").read_text(encoding="utf-8"))
+    names = [entity["name"] for entity in plotly["entities"]]
+    assert names == [series["name"] for series in apex["series"]] + ["Now"]
+    assert [e["entity"] for e in plotly["entities"][:-1]] == ["sensor.CHANGE_ME"] * 3
+    assert {entity["yaxis"] for entity in plotly["entities"]} == {"y", "y2"}
 
 
 def test_the_score_chart_is_plotly_and_draws_the_outlook():

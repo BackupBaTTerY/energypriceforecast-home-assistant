@@ -331,6 +331,9 @@ Slots include their real end time, gaps remain gaps, and zero and negative
 prices are valid. Official points are never copied into the forecast line.
 The ready-to-paste YAML is also in
 [examples/price-chart-plotly.yaml](../examples/price-chart-plotly.yaml).
+A smaller version with only the three price lines, for three days and with
+`sensor.CHANGE_ME` placeholders, is in
+[examples/price-chart-comparison-plotly.yaml](../examples/price-chart-comparison-plotly.yaml).
 The comparison idea was inspired by
 [Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
 

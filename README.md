@@ -950,7 +950,7 @@ it writes before you save it, and never paste your API key.
 <summary>Facts for the AI assistant (copy this first)</summary>
 
 ```
-Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.22.0)
+Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.23.1)
 
 What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
 Horizon: 48 hours free, up to 120 hours with a Private Pro API key.

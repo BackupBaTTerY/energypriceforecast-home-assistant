@@ -6,15 +6,23 @@ hours_to_show: 5d
 time_offset: >-
   $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
   end.setDate(end.getDate() + 5); return Math.round((end - Date.now()) /
-  60000) + 'm'; }
+  1000) + 's'; }
+# A chart to read, not to explore: neither the mouse wheel nor dragging
+# zooms or moves it, since there is no button to put the view back.
 config:
   displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
 layout:
   height: 340
+  dragmode: false
   margin:
     r: 30
   xaxis:
     hoverformat: '%a %d %b %H:%M'
+    fixedrange: true
   yaxis:
     fixedrange: true
   # The hidden 0..1 axis behind the price lines: the bands span its full height.
@@ -96,6 +104,11 @@ entities:
     unit_of_measurement: >-
       $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
       (meta.unit_of_measurement ?? '')
+    # One decimal in cents, three in a currency per kWh, as on the axis.
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
     line:
       width: 2
       shape: hv
@@ -132,6 +145,10 @@ entities:
     unit_of_measurement: >-
       $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
       (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
     line:
       width: 2
       shape: hv
@@ -173,6 +190,10 @@ entities:
     unit_of_measurement: >-
       $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
       (meta.unit_of_measurement ?? '')
+    hovertemplate: >-
+      $ex '<b>' + get('.name') + '</b><br><i>%{x}</i><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<extra></extra>'
     line:
       width: 2
       shape: hv

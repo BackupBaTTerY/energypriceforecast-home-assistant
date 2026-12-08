@@ -144,9 +144,21 @@ test('the window runs from midnight today to midnight five days on', () => {
   assert.ok(block.startsWith('$ex '));
   // as plotly-graph-card turns `$ex` into a function
   const offset = (0, eval)(`(({ hass, vars }) => ${block.slice(3)})`)({});
-  // the card's own duration syntax: whole minutes
-  assert.match(offset, /^\d+m$/);
+  // the card's own duration syntax: whole seconds
+  assert.match(offset, /^\d+s$/);
   const end = new Date(); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 5);
-  const shownUntil = Date.now() + parseInt(offset, 10) * 60000;
-  assert.ok(Math.abs(shownUntil - end.getTime()) <= 60000);
+  const shownUntil = Date.now() + parseInt(offset, 10) * 1000;
+  assert.ok(Math.abs(shownUntil - end.getTime()) <= 2000);
+});
+
+test('the tooltip rounds like the axis: one decimal in cents, three otherwise', () => {
+  const templates = [...plotlyYaml.matchAll(/    hovertemplate: >-\r?\n((?:      .*\r?\n)+)/g)]
+    .map(m => m[1].split(/\r?\n/).map(l => l.trim()).filter(Boolean).join(' '));
+  assert.equal(templates.length, 3);
+  for (const block of templates) {
+    const fn = (0, eval)(`(({ get, meta }) => ${block.slice(3)})`);
+    const get = path => ({ '.name': 'Forecast', '.unit_of_measurement': 'X' })[path];
+    assert.match(fn({ get, meta: { unit_of_measurement: 'EUR/kWh' } }), /%\{y:\.1f\} X/);
+    assert.match(fn({ get, meta: { unit_of_measurement: 'DKK/kWh' } }), /%\{y:\.3f\} X/);
+  }
 });

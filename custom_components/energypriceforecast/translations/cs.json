@@ -300,7 +300,8 @@
       "weekend_hours_saving": {"name": "Úspora víkendového plánu"},
       "forecast_quality": {"name": "Kvalita předpovědi"},
       "forecast_accuracy": {"name": "Přesnost předpovědi"},
-      "cheaper_day_decision": {"name": "Volba levnějšího dne"}
+      "cheaper_day_decision": {"name": "Volba levnějšího dne"},
+      "news": {"name": "Novinky"}
     },
     "binary_sensor": {
       "cheapest_window_active": {"name": "Nejlevnější okno aktivní"},

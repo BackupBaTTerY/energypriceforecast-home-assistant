@@ -59,6 +59,7 @@ async def _setup_entry(
     retail_summary_payload: dict | None = None,
     summary_extra: dict | None = None,
     price_series_source: dict | None = None,
+    before_setup=None,
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -74,6 +75,8 @@ async def _setup_entry(
         },
     )
     entry.add_to_hass(hass)
+    if before_setup is not None:
+        before_setup(entry)
 
     prices_payload = {
         "format": "home-assistant-prices",

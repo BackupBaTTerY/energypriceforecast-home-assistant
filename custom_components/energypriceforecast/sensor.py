@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -16,12 +17,25 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
-from .const import COMBINED_SCORE_SCALE, RETAIL_SOURCE_FORMULA
+from .const import COMBINED_SCORE_SCALE, DOMAIN, RETAIL_SOURCE_FORMULA
 from .coordinator import EnergyPriceForecastCoordinator
 from .entity import EnergyPriceForecastEntity, QuarterHourStateRefreshMixin
+from .news import (
+    NEWS_INTERVAL,
+    NewsError,
+    NewsFeed,
+    async_fetch_feed,
+    attributes_of,
+    feed_language,
+    parse_feed,
+    state_of,
+)
 from .planning import duration_weighted_mean
 from .scoring import (
     CombinedScore,
@@ -29,6 +43,9 @@ from .scoring import (
     combined_score_now,
     combined_score_series,
 )
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _path(data: dict[str, Any], *parts: str) -> Any:
@@ -567,6 +584,7 @@ async def async_setup_entry(
     entities.append(EnergyPriceForecastQualitySensor(coordinator, entry))
     entities.append(EnergyPriceForecastAccuracySensor(coordinator, entry))
     entities.append(EnergyPriceForecastCheaperDaySensor(coordinator, entry))
+    entities.append(EnergyPriceForecastNewsSensor(coordinator, entry))
     if coordinator.retail_pricing:
         entities.append(EnergyPriceForecastRetailPriceSensor(coordinator, entry))
         entities.extend(
@@ -1639,3 +1657,92 @@ class EnergyPriceForecastGreenestPlanSavingSensor(
     _hours_attribute = "greenest_hours"
     _window_average_attribute = "greenest_hours_window_average"
     _series_attribute = "co2_series"
+
+
+class EnergyPriceForecastNewsSensor(
+    EnergyPriceForecastEntity, RestoreEntity, SensorEntity
+):
+    """The newest message of the Energy Price Forecast EU news (1.24.0).
+
+    New models and markets, larger outages and their repair: the same notes
+    the website shows under Updates, in the language of this Home Assistant
+    instance (English where a note has no translation). The state is the
+    title of the newest note; the attributes carry its text, its link and the
+    five notes before it, so a Markdown card can show them.
+
+    The feed is a static file on the website, read every three hours and
+    only re-downloaded when it changed. It has nothing to do with the
+    market, so the sensor ignores the forecast's own polling, and it is off
+    until someone turns it on: nobody gets messages they did not ask for.
+    The last note is restored after a restart, so an automation that sends
+    new notes to a phone does not fire again for an old one.
+    """
+
+    _attr_translation_key = "news"
+    _attr_icon = "mdi:newspaper-variant-outline"
+    _attr_entity_registry_enabled_default = False
+    # Texts and the list of earlier notes are for cards, not for history.
+    _unrecorded_attributes = frozenset(
+        {"tag", "summary", "details", "url", "url_label", "language", "source", "items"}
+    )
+
+    def __init__(
+        self, coordinator: EnergyPriceForecastCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry, "news")
+        self._entry = entry
+        self._feed: NewsFeed | None = None
+        self._etag: str | None = None
+        self._etag_language: str | None = None
+        self._restored: tuple[str, dict[str, Any]] | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is not None and last.attributes.get("news_id"):
+            self._restored = (last.state, dict(last.attributes))
+        self.async_on_remove(
+            async_track_time_interval(
+                self.hass, self._async_scheduled_refresh, NEWS_INTERVAL
+            )
+        )
+        self._entry.async_create_background_task(
+            self.hass, self.async_refresh_news(), f"{DOMAIN} news feed"
+        )
+
+    async def _async_scheduled_refresh(self, _now: datetime) -> None:
+        await self.async_refresh_news()
+
+    async def async_refresh_news(self) -> None:
+        """Read the feed; on any failure keep the note shown so far."""
+        language = feed_language(self.hass.config.language)
+        etag = self._etag if language == self._etag_language else None
+        try:
+            payload, etag = await async_fetch_feed(
+                async_get_clientsession(self.hass), language, etag
+            )
+            if payload is not None:
+                self._feed = parse_feed(payload)
+        except NewsError as err:
+            _LOGGER.debug("News feed not updated: %s", err)
+            return
+        self._etag, self._etag_language = etag, language
+        self.async_write_ha_state()
+
+    @property
+    def available(self) -> bool:
+        if self._feed is not None and self._feed.latest is not None:
+            return True
+        return self._restored is not None
+
+    @property
+    def native_value(self) -> str | None:
+        if self._feed is not None and self._feed.latest is not None:
+            return state_of(self._feed)
+        return self._restored[0] if self._restored else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._feed is not None and self._feed.latest is not None:
+            return attributes_of(self._feed)
+        return dict(self._restored[1]) if self._restored else {}

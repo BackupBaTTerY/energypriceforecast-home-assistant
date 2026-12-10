@@ -356,6 +356,7 @@ always has the final word (see
 | Forecast quality | sensor | `_forecast_quality` | `_prognosegute` |
 | Forecast accuracy | sensor | `_forecast_accuracy` | `_prognosegenauigkeit` |
 | Cheaper day decision | sensor | `_cheaper_day_decision` | `_entscheidung_gunstigerer_tag` |
+| News | sensor | `_news` | `_neuigkeiten` |
 | Cheapest window active | binary_sensor | `_cheapest_window_active` | `_gunstigstes_fenster_aktiv` |
 | Greenest window active | binary_sensor | `_greenest_window_active` | `_grunstes_fenster_aktiv` |
 | Cheapest hours active | binary_sensor | `_cheapest_hours_active` | `_gunstigste_stunden_aktiv` |

@@ -300,7 +300,8 @@
       "weekend_hours_saving": {"name": "Besparelse helgeplan"},
       "forecast_quality": {"name": "Prognosekvalitet"},
       "forecast_accuracy": {"name": "Prognosens nøyaktighet"},
-      "cheaper_day_decision": {"name": "Valg av den billigste dagen"}
+      "cheaper_day_decision": {"name": "Valg av den billigste dagen"},
+      "news": {"name": "Nyheter"}
     },
     "binary_sensor": {
       "cheapest_window_active": {"name": "Billigste tidsvindu aktivt"},

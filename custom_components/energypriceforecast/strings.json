@@ -300,7 +300,8 @@
       "weekend_hours_saving": {"name": "Weekend hours saving"},
       "forecast_quality": {"name": "Forecast quality"},
       "forecast_accuracy": {"name": "Forecast accuracy"},
-      "cheaper_day_decision": {"name": "Cheaper day decision"}
+      "cheaper_day_decision": {"name": "Cheaper day decision"},
+      "news": {"name": "News"}
     },
     "binary_sensor": {
       "cheapest_window_active": {"name": "Cheapest window active"},

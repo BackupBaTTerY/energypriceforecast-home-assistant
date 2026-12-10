@@ -491,6 +491,66 @@ heat pump a bit ahead - and not switching something off. Without a fresh
 index the sensor is unavailable rather than claiming that no spike is in
 sight.
 
+### News *(1.24.0)*
+
+New models, new markets, larger outages and their repair: the notes the
+website shows under *Updates* also come as a sensor, **News**. It is
+**disabled by default**; enable it on the device page if you want it. With
+several markets set up, every market device has one - enabling one is enough.
+
+| Name | Type | Unit |
+| --- | --- | --- |
+| News | sensor | text |
+
+The state is the title of the newest note, in the language of your Home
+Assistant (*Settings > System > General*; English where a note has no
+translation). The attributes carry `date`, `summary`, `details`, `url` and
+`url_label` of that note and, in `items`, the five newest notes. The feed is
+a small file on the website, read every three hours and only downloaded again
+when it changed. It holds news about the forecast and the service - no
+advertising. After a restart the sensor shows its last note until the next
+read, so an automation does not fire again for an old one.
+
+On a German instance the ID ends in `_neuigkeiten` instead of `_news`. A
+Markdown card that shows the newest note and the ones before it:
+
+```yaml
+type: markdown
+title: Energy Price Forecast news
+content: |
+  {% set n = 'sensor.energy_price_forecast_eu_de_news' %}
+  **{{ states(n) }}** ({{ state_attr(n, 'date') }})
+
+  {{ state_attr(n, 'summary') }}
+
+  [{{ state_attr(n, 'url_label') or 'More' }}]({{ state_attr(n, 'url') }})
+  {% for item in (state_attr(n, 'items') or [])[1:] %}
+  - {{ item.date }}: [{{ item.title }}]({{ item.url }})
+  {%- endfor %}
+```
+
+To get every new note on your phone (replace the `notify` action with yours):
+
+```yaml
+alias: Energy Price Forecast news to my phone
+triggers:
+  - trigger: state
+    entity_id: sensor.energy_price_forecast_eu_de_news
+    attribute: news_id
+conditions:
+  # Not when the sensor comes up after a restart or after being enabled.
+  - condition: template
+    value_template: >
+      {{ trigger.from_state is not none
+         and trigger.from_state.state not in ['unknown', 'unavailable']
+         and trigger.to_state.attributes.news_id is not none }}
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "{{ trigger.to_state.state }}"
+      message: "{{ trigger.to_state.attributes.summary }}"
+```
+
 ### More about the entities
 
 - [Where the CO2 number comes from](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/entities.md#where-the-co2-number-comes-from)
@@ -951,7 +1011,7 @@ it writes before you save it, and never paste your API key.
 <summary>Facts for the AI assistant (copy this first)</summary>
 
 ```
-Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.23.2)
+Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.0)
 
 What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
 Horizon: 48 hours free, up to 120 hours with a Private Pro API key.
@@ -971,6 +1031,7 @@ Entities (English display names):
 - Published prices missing (binary sensor): on while the current slot is still a forecast. While it is on and no own price source is set, Home Assistant also lists a notice under Settings > Repairs.
 - Price spike possible (binary sensor, disabled by default, AT BE CZ DE DK1 DK2 FR NL): about one mark in seven is a real spike over a year; use it only for cheap precautions.
 - Forecast quality, Forecast accuracy, Cheaper day decision (sensors): measured forecast quality for my market.
+- News (sensor, disabled by default): title of the newest note about the forecast service (new models, markets, outages) in the instance language; attributes news_id, date, summary, details, url and items (the five newest notes).
 
 Ready-made blueprints: run a device on a plan; start an appliance at the cheapest time before a deadline; charge an EV or battery in the cheapest quarter hours before a deadline; tomorrow's price summary.
 

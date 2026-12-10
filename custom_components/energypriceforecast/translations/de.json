@@ -300,7 +300,8 @@
       "weekend_hours_saving": {"name": "Ersparnis Wochenendplan"},
       "forecast_quality": {"name": "Prognosegüte"},
       "forecast_accuracy": {"name": "Prognosegenauigkeit"},
-      "cheaper_day_decision": {"name": "Entscheidung günstigerer Tag"}
+      "cheaper_day_decision": {"name": "Entscheidung günstigerer Tag"},
+      "news": {"name": "Neuigkeiten"}
     },
     "binary_sensor": {
       "cheapest_window_active": {"name": "Günstigstes Fenster aktiv"},

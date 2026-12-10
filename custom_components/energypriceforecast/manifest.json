@@ -9,6 +9,6 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/issues",
   "requirements": [],
-  "version": "1.23.2"
+  "version": "1.24.0"
 }
 

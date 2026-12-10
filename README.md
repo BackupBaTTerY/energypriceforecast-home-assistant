@@ -20,7 +20,7 @@ Something broken? [Report a problem](https://github.com/BackupBaTTerY/energypric
 *Germany, retail price, a Friday in October 2026. Green is the published
 day-ahead price, orange the forecast for the days after, dashed blue the last
 forecast before each price was published. The whole view is
-[ready to paste](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-card-that-answers-what-to-do-now-1130).*
+[ready to paste](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-dashboard-view-that-answers-what-to-do-now-1130).*
 
 ## Quick start
 
@@ -306,7 +306,8 @@ will usually *not* match them, for two reasons that surprise most people:
   "Current price" sensor is `sensor..._aktueller_strompreis`, the price
   series is `sensor..._preisreihe`, not `_price_series`, and the current
   retail price is `sensor..._aktueller_endkundenpreis`. Searching for the
-  English name finds nothing.
+  English name finds nothing. The German ID of every entity is in
+  [Entity IDs on a German instance](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/entities.md#entity-ids-on-a-german-instance).
 - **They are generated once, when each entity is first created**, and are never
   renamed afterwards. Entities that an update adds later can therefore pick up
   a different prefix than the ones created earlier - for example an area name,
@@ -929,7 +930,7 @@ price sensor - carry the price slots in `raw_today`, `raw_tomorrow` and
 archived by its author in December 2026 and keeps working where it is
 installed - its versions are still in the guide. Ready to use:
 
-- [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-card-that-answers-what-to-do-now-1130) - the view in the
+- [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-dashboard-view-that-answers-what-to-do-now-1130) - the view in the
   screenshot at the top, as one paste
 - [A price chart](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#ready-to-paste-card) with known prices, the forecast
   and the forecast that was made before publication
@@ -950,7 +951,7 @@ it writes before you save it, and never paste your API key.
 <summary>Facts for the AI assistant (copy this first)</summary>
 
 ```
-Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.23.1)
+Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.23.2)
 
 What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
 Horizon: 48 hours free, up to 120 hours with a Private Pro API key.

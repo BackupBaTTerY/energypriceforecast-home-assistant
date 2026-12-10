@@ -28,7 +28,7 @@ either - just point it at the right entity.
 ### Ready-to-paste card
 
 Install **Plotly Graph Card 4.0 or newer** through HACS first. The card is the
-chart of the [dashboard below](#a-card-that-answers-what-to-do-now-1130) on
+chart of the [dashboard view below](#a-dashboard-view-that-answers-what-to-do-now-1130) on
 its own: today from midnight through the next four days, with
 
 - a **green line** for the published day-ahead prices,
@@ -47,6 +47,13 @@ Tools > States**, filter for `energypriceforecast`, and replace the prefix
 everywhere (see
 [Finding your entity IDs](../README.md#finding-your-entity-ids-first) - on a
 German instance the retail sensor is likely `sensor..._aktueller_endkundenpreis`).
+On a German instance, the
+[German entity IDs](entities.md#entity-ids-on-a-german-instance) table gives
+the German ID for every English one in the card. Two of them are easy to mix
+up: the blue bands need *Next cheapest hour* (`_nachste_gunstige_stunde`),
+the start of the hour plan - not *Cheapest window start*
+(`_start_gunstigstes_fenster...`), which has no `hours` list and leaves the
+bands empty.
 **Without retail pricing**, replace `_current_retail_price` with
 `_price_forecast_series` (German: `sensor..._preisreihe`), the sensor that
 carries the exchange price slots. Add the card via
@@ -342,9 +349,11 @@ The comparison idea was inspired by
 The card above already does this: its first entry, *Cheapest hours*, marks
 the hours the plan actually picked, so you can see at a glance whether the
 plan lines up with the price valleys. It reads the `hours` attribute of your
-*Next cheapest hour* sensor (German: `sensor..._naechste_guenstige_stunde`);
+*Next cheapest hour* sensor (German: `sensor..._nachste_gunstige_stunde`);
 point it at the *Next weekend cheapest hour* sensor to show the weekend plan
-instead. **Without a cheapest-hours plan**, delete that entry - it would stay
+instead. That sensor only exists once a plan is set: **Settings > Devices &
+services > Energy Price Forecast EU > Configure**, *Cheapest hours per block*
+above 0. **Without a cheapest-hours plan**, delete that entry - it would stay
 empty anyway.
 
 The bands sit on a second, hidden axis (`yaxis2`, from 0 to 1), so each spans
@@ -515,7 +524,9 @@ plotted value of 1 makes each band span the full height of the chart:
 
 </details>
 
-### A card that answers what to do now *(1.13.0)*
+<a id="a-card-that-answers-what-to-do-now-1130"></a>
+
+### A dashboard view that answers what to do now *(1.13.0)*
 
 The chart above shows the prices; this one shows the decision. It is a whole
 dashboard view - current price against today's average, today's range, the best
@@ -523,9 +534,16 @@ window, the cheapest-hours plan, the chart, and underneath the three measured
 quality figures, so the numbers and the evidence for them sit on one screen.
 It needs Plotly Graph Card for the chart; everything else is built in.
 
-Add it under **Settings > Dashboards > your dashboard > Edit > Raw configuration
-editor** as a new view, or copy
-[`examples/price-card.yaml`](../examples/price-card.yaml).
+**It is a view, not a card**, so *Add card > Manual* rejects it with
+"Unknown type encountered: sections". Add it as a new view instead:
+
+1. Open your dashboard and click the pencil to edit it.
+2. Click **+** next to the view tabs to add a view.
+3. In that dialog open the three-dot menu, switch to the YAML editor, replace
+   everything in it with the YAML below and save.
+
+Or paste it under `views:` in the dashboard's **Raw configuration editor**.
+The same YAML is in [`examples/price-card.yaml`](../examples/price-card.yaml).
 
 Three things to adapt:
 
@@ -533,7 +551,8 @@ Three things to adapt:
   name. The card uses the English ones of a German market entry
   (`sensor.energy_price_forecast_eu_de_...`). Look yours up under **Developer
   Tools > States**, filter for `energypriceforecast`, and replace the prefix
-  everywhere.
+  everywhere. On a German instance the endings change too - see the
+  [German entity IDs](entities.md#entity-ids-on-a-german-instance).
 - **Without retail pricing**, replace `_current_retail_price` with
   `_current_price` in the tiles and with `_price_forecast_series` in the
   chart (only that sensor carries the price slots), and drop the `_retail`
@@ -552,6 +571,8 @@ price. The gap you see is therefore your tariff's version of the error the
 numbers describe.
 
 ```yaml
+# A whole dashboard VIEW, not a card: add it as a new view (YAML editor of the
+# view) or under views: in the raw configuration editor - not via Add card.
 title: Price
 path: price
 icon: mdi:lightning-bolt-outline

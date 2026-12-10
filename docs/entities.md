@@ -1,8 +1,9 @@
 # Entity details
 
 What the combined window and score are made of, where the CO2 number comes
-from, and the attributes each entity carries. The list of entities is in
-the [README](../README.md#entities).
+from, the attributes each entity carries, and
+[what the entity IDs are called on a German instance](#entity-ids-on-a-german-instance).
+The list of entities is in the [README](../README.md#entities).
 
 ## The combined window and score
 
@@ -295,3 +296,73 @@ discard its state, so you would lose the price history itself - a much bigger
 loss than the attributes. If you are still seeing "State attributes ... exceed
 maximum size" warnings, you are on a version older than 0.7.2; update instead
 of configuring around it.
+
+## Entity IDs on a German instance
+
+The docs and examples use the English entity IDs. Home Assistant builds each
+ID from the device name and the entity's name in the language your instance
+had when the entity was first created, so on a German instance they read
+differently. Umlauts lose their dots (`ä` becomes `a`, not `ae`), and
+brackets and hyphens become underscores. Both columns show only the end of the
+ID; the start is your device, for example `sensor.energy_price_forecast_eu_de`.
+So `sensor.energy_price_forecast_eu_de_next_cheapest_hour` in an example is
+`sensor.energy_price_forecast_eu_de_nachste_gunstige_stunde` on a German
+instance.
+
+This is what Home Assistant creates by default. An entity you renamed, or one
+created under an older name, keeps its own ID - **Developer tools > States**
+always has the final word (see
+[Finding your entity IDs](../README.md#finding-your-entity-ids-first)).
+
+| Name | Type | English ID ends in | German ID ends in |
+| --- | --- | --- | --- |
+| Current price | sensor | `_current_price` | `_aktueller_strompreis` |
+| Current CO2 intensity | sensor | `_current_co2_intensity` | `_aktuelle_co2_intensitat` |
+| Cheapest window average price | sensor | `_cheapest_window_average_price` | `_durchschnittspreis_gunstigstes_fenster` |
+| Cheapest window start | sensor | `_cheapest_window_start` | `_start_gunstigstes_fenster` |
+| Cheapest window end | sensor | `_cheapest_window_end` | `_ende_gunstigstes_fenster` |
+| Greenest window average CO2 | sensor | `_greenest_window_average_co2` | `_durchschnittliches_co2_grunstes_fenster` |
+| Greenest window start | sensor | `_greenest_window_start` | `_start_grunstes_fenster` |
+| Greenest window end | sensor | `_greenest_window_end` | `_ende_grunstes_fenster` |
+| Combined window score (deprecated) | sensor | `_combined_window_score_deprecated` | `_kombinierter_fenster_score_veraltet` |
+| Combined score now | sensor | `_combined_score_now` | `_kombi_score_jetzt` |
+| Combined window start | sensor | `_combined_window_start` | `_kombi_fenster_start` |
+| Combined window end | sensor | `_combined_window_end` | `_kombi_fenster_ende` |
+| Allowed horizon | sensor | `_allowed_horizon` | `_erlaubter_horizont` |
+| Used horizon | sensor | `_used_horizon` | `_genutzter_horizont` |
+| API-key status | sensor | `_api_key_status` | `_api_key_status` |
+| Last API update | sensor | `_last_api_update` | `_letzte_api_aktualisierung` |
+| Price forecast series | sensor | `_price_forecast_series` | `_preisreihe` |
+| CO2 forecast series | sensor | `_co2_forecast_series` | `_co2_prognosereihe` |
+| Current retail price | sensor | `_current_retail_price` | `_aktueller_endkundenpreis` |
+| Next cheapest hour | sensor | `_next_cheapest_hour` | `_nachste_gunstige_stunde` |
+| Next weekend cheapest hour | sensor | `_next_weekend_cheapest_hour` | `_nachste_gunstige_wochenendstunde` |
+| Next expensive hour | sensor | `_next_expensive_hour` | `_nachste_teure_stunde` |
+| Most expensive hours average price | sensor | `_most_expensive_hours_average_price` | `_durchschnittspreis_teuerste_stunden` |
+| Most expensive hours surcharge | sensor | `_most_expensive_hours_surcharge` | `_aufschlag_teuerste_stunden` |
+| Next cleanest hour | sensor | `_next_cleanest_hour` | `_nachste_sauberste_stunde` |
+| Cleanest hours average CO2 | sensor | `_cleanest_hours_average_co2` | `_sauberste_stunden_durchschnitts_co2` |
+| Cleanest hours saving | sensor | `_cleanest_hours_saving` | `_sauberste_stunden_ersparnis` |
+| Cheapest window average retail price | sensor | `_cheapest_window_average_retail_price` | `_durchschnittspreis_gunstigstes_fenster_endkundenpreis` |
+| Cheapest window start (retail) | sensor | `_cheapest_window_start_retail` | `_start_gunstigstes_fenster_endkundenpreis` |
+| Cheapest window end (retail) | sensor | `_cheapest_window_end_retail` | `_ende_gunstigstes_fenster_endkundenpreis` |
+| Cheapest window remaining | sensor | `_cheapest_window_remaining` | `_restzeit_gunstigstes_fenster` |
+| Greenest window remaining | sensor | `_greenest_window_remaining` | `_restzeit_grunstes_fenster` |
+| Price source | sensor | `_price_source` | `_preisquelle` |
+| Cheapest hours average price | sensor | `_cheapest_hours_average_price` | `_durchschnittspreis_gunstigste_stunden` |
+| Cheapest hours saving | sensor | `_cheapest_hours_saving` | `_ersparnis_gunstigste_stunden` |
+| Weekend hours average price | sensor | `_weekend_hours_average_price` | `_durchschnittspreis_wochenendplan` |
+| Weekend hours saving | sensor | `_weekend_hours_saving` | `_ersparnis_wochenendplan` |
+| Forecast quality | sensor | `_forecast_quality` | `_prognosegute` |
+| Forecast accuracy | sensor | `_forecast_accuracy` | `_prognosegenauigkeit` |
+| Cheaper day decision | sensor | `_cheaper_day_decision` | `_entscheidung_gunstigerer_tag` |
+| Cheapest window active | binary_sensor | `_cheapest_window_active` | `_gunstigstes_fenster_aktiv` |
+| Greenest window active | binary_sensor | `_greenest_window_active` | `_grunstes_fenster_aktiv` |
+| Cheapest hours active | binary_sensor | `_cheapest_hours_active` | `_gunstigste_stunden_aktiv` |
+| Weekend cheapest hours active | binary_sensor | `_weekend_cheapest_hours_active` | `_gunstigste_wochenendstunden_aktiv` |
+| Most expensive hours active | binary_sensor | `_most_expensive_hours_active` | `_teuerste_stunden_aktiv` |
+| Cleanest hours active | binary_sensor | `_cleanest_hours_active` | `_sauberste_stunden_aktiv` |
+| Published prices missing | binary_sensor | `_published_prices_missing` | `_veroffentlichte_preise_fehlen` |
+| Price spike possible | binary_sensor | `_price_spike_possible` | `_preisspitze_moglich` |
+| Combined window active | binary_sensor | `_combined_window_active` | `_kombi_fenster_aktiv` |
+| Cheapest window active (retail) | binary_sensor | `_cheapest_window_active_retail` | `_gunstigstes_fenster_aktiv_endkundenpreis` |

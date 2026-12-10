@@ -1,3 +1,6 @@
+# A whole dashboard VIEW, not a card: add it as a new view (YAML editor of the
+# view) or under views: in the raw configuration editor - not via Add card.
+# How, and which entity IDs to adapt: docs/dashboard.md
 title: Price
 path: price
 icon: mdi:lightning-bolt-outline

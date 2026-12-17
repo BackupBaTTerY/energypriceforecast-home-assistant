@@ -133,10 +133,12 @@ class FormulaCheckRepairFlow(RepairsFlow):
             return self.async_abort(reason="entry_removed")
         year = dt_util.now().year
         if user_input is not None:
-            # Saving the data reloads the entry, which clears the notice.
+            # Saving the data reloads the entry. The notice is cleared here
+            # as well, not left to the Repairs dialog that ran this flow.
             self.hass.config_entries.async_update_entry(
                 entry, data={**entry.data, CONF_RETAIL_FORMULA_YEAR: year}
             )
+            async_clear_notice(self.hass, entry)
             return self.async_create_entry(data={})
         return self.async_show_form(
             step_id="confirm",

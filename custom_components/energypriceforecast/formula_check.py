@@ -76,8 +76,9 @@ def placeholders(data: dict[str, Any], year: int) -> dict[str, str]:
     surcharge = data.get(CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE)
     return {
         "market": str(data.get(CONF_MARKET, "")),
-        "factor": f"{float(factor):g}",
-        "surcharge": f"{float(surcharge):g}",
+        # As typed: a rounded surcharge would not match the user's own note.
+        "factor": f"{float(factor):.10g}",
+        "surcharge": f"{float(surcharge):.10g}",
         "year": str(year),
     }
 

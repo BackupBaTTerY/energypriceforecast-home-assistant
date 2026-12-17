@@ -58,7 +58,7 @@ def test_the_notice_names_the_numbers_in_use() -> None:
     assert placeholders({**FORMULA, "market": "DE"}, 2027) == {
         "market": "DE",
         "factor": "1.19",
-        "surcharge": "0.230694",
+        "surcharge": "0.2306935",
         "year": "2027",
     }
 
@@ -105,7 +105,7 @@ async def test_confirming_stores_the_year_and_clears_the_notice(
     result = await flow.async_step_init()
     assert result["type"] is data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == "confirm"
-    assert result["description_placeholders"]["surcharge"] == "0.230694"
+    assert result["description_placeholders"]["surcharge"] == "0.2306935"
 
     result = await flow.async_step_confirm({})
     await hass.async_block_till_done()

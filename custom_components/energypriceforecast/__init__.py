@@ -62,6 +62,8 @@ from .const import (
 )
 from .coordinator import EnergyPriceForecastCoordinator
 from .dk_datahub import DatahubError, async_load_rates
+from .formula_check import async_clear_notice as async_clear_formula_notice
+from .formula_check import async_update_notice as async_update_formula_notice
 from .late_prices import async_clear_notice, async_update_notice
 from .time_of_use import HourlyTable, TariffSource, schedule_from_config
 
@@ -194,6 +196,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _late_prices_notice()
     entry.async_on_unload(coordinator.async_add_listener(_late_prices_notice))
     entry.async_on_unload(lambda: async_clear_notice(hass, entry))
+
+    # From 1 January a notice asks to check the own formula's numbers
+    # (1.24.1). Checked on every refresh, so it also appears in a new year
+    # that begins while Home Assistant is running.
+    @callback
+    def _formula_notice() -> None:
+        async_update_formula_notice(hass, entry)
+
+    _formula_notice()
+    entry.async_on_unload(coordinator.async_add_listener(_formula_notice))
+    # Not cleared on unload: a restart must not bring back a notice the
+    # user chose to ignore. Removing the entry clears it.
     return True
 
 
@@ -243,4 +257,5 @@ async def _async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove locally saved comparisons when their market is removed."""
     async_clear_notice(hass, entry)
+    async_clear_formula_notice(hass, entry)
     await Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_forecast_reference").async_remove()

@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Offisielle priser for {market} er forsinket",
       "description": "Prisen for den pågående perioden er bare vår prognose: De offisielle day-ahead-prisene for {market} har ikke kommet fram til oss ennå. Vår fritt lisensierte kilde er noen ganger flere timer forsinket.\n\nHvis du bruker integrasjonen Nord Pool eller ENTSO-e, har den som regel disse prisene kort etter auksjonen. Velg prissensoren dens uten mva. under **Innstillinger > Enheter og tjenester > Energy Price Forecast EU > Konfigurer**, så erstatter prisene dens prognosetimene de dekker.\n\nDenne meldingen forsvinner av seg selv så snart de offisielle prisene er kommet eller en kilde er valgt."
+    },
+    "formula_check": {
+      "title": "Sjekk formelen for sluttbrukerprisen i {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Sjekk formelen for {year}",
+            "description": "Nettleie, avgifter og skatter endres som regel 1. januar. Din egen formel for {market} følger ikke med av seg selv: Den regner fortsatt med faktor **{factor}** og påslag **{surcharge}** per kWh.\n\nSammenlign påslaget med prisene fra strømleverandøren og nettselskapet ditt for {year}.\n\n- **Stemmer fortsatt?** Send inn, så kommer denne meldingen først igjen neste år.\n- **Må endres?** Lukk vinduet og endre tallene under **Innstillinger > Enheter og tjenester > Energy Price Forecast EU > ⋮ > Rekonfigurer**. Det fjerner også meldingen."
+          }
+        },
+        "abort": {
+          "entry_removed": "Dette markedet er ikke lenger satt opp."
+        }
+      }
     }
   }
 }

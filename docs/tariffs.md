@@ -83,6 +83,27 @@ A Dutch example: 21% VAT, 9.161 ct/kWh energy tax and a supplier markup of
 (0.09161 + 0.02) × 1.21 = **0.1350**. At a day-ahead price of 10 ct/kWh the
 retail price is 0.10 × 1.21 + 0.1350 = 0.256 EUR/kWh.
 
+### Check the formula every new year *(1.24.1)*
+
+The surcharge holds what the integration cannot know: grid fees, levies,
+energy tax and your supplier's markup. Most of them change on 1 January, and
+a formula does not follow them by itself - after New Year the retail price
+can be off without anything showing it.
+
+So each entry remembers the year its formula was last saved. From 1 January
+of a later year a notice appears under **Settings > Repairs**, with the
+factor and surcharge in use. Compare them with your supplier's and grid
+operator's prices for the new year, then either
+
+- **confirm** them in the notice, if they still hold, or
+- **change** them under **Settings > Devices & services > Energy Price
+  Forecast EU > ⋮ > Reconfigure**.
+
+Either way the notice stays away until the next 1 January. Formulas saved
+before 1.24.1 count as checked in 2026, so their first notice comes on
+1 January 2027. The estimate needs no such check: its assumptions are
+updated on the server.
+
 **What it changes.** The [retail entities](../README.md#with-retail-pricing-enabled)
 appear, and the cheapest-hours and weekend plans are priced in retail terms,
 so their average price and saving match your bill. The hours they pick are

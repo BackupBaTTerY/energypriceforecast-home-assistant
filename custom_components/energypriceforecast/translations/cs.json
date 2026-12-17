@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Oficiální ceny pro {market} se zpožďují",
       "description": "Cena pro právě probíhající úsek je jen naše prognóza: oficiální ceny day-ahead pro {market} k nám zatím nedorazily. Náš volně licencovaný zdroj se někdy zpožďuje o několik hodin.\n\nPokud používáte integraci Nord Pool nebo ENTSO-e, mívá tyto ceny obvykle krátce po aukci. Vyberte její cenový senzor bez DPH v **Nastavení > Zařízení a služby > Energy Price Forecast EU > Konfigurovat** a její ceny nahradí hodiny prognózy, které pokrývají.\n\nToto upozornění samo zmizí, jakmile oficiální ceny dorazí nebo bude nastaven zdroj."
+    },
+    "formula_check": {
+      "title": "Zkontrolujte vzorec koncové ceny pro {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Zkontrolujte vzorec pro rok {year}",
+            "description": "Síťové poplatky, příspěvky a daně se obvykle mění k 1. lednu. Váš vlastní vzorec pro {market} se jim sám nepřizpůsobí: stále počítá s koeficientem **{factor}** a přirážkou **{surcharge}** za kWh.\n\nPorovnejte přirážku s cenami svého dodavatele a distributora pro rok {year}.\n\n- **Stále platí?** Odešlete a toto upozornění se vrátí až příští rok.\n- **Je třeba změnit?** Zavřete okno a upravte čísla v **Nastavení > Zařízení a služby > Energy Price Forecast EU > ⋮ > Překonfigurovat**. Tím upozornění také zmizí."
+          }
+        },
+        "abort": {
+          "entry_removed": "Tento trh už není nastaven."
+        }
+      }
     }
   }
 }

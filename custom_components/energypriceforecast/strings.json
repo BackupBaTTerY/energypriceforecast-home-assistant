@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Official prices for {market} are late",
       "description": "The price for the slot running now is only our forecast: the official day-ahead prices for {market} have not reached us yet. Our freely licensed source is sometimes hours late.\n\nIf you run the Nord Pool or ENTSO-e integration, it usually has these prices shortly after the auction. Pick its price sensor without VAT under **Settings > Devices & services > Energy Price Forecast EU > Configure**, and its prices replace the forecast hours they cover.\n\nThis notice disappears by itself once the official prices arrive or a source is set."
+    },
+    "formula_check": {
+      "title": "Check your retail price formula for {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check your formula for {year}",
+            "description": "Grid fees, levies and taxes usually change on 1 January. Your own formula for {market} does not follow them by itself: it still uses factor **{factor}** and surcharge **{surcharge}** per kWh.\n\nCompare the surcharge with the prices of your supplier and grid operator for {year}.\n\n- **Still right?** Submit, and this notice stays away until next year.\n- **Needs changing?** Close this and change the numbers under **Settings > Devices & services > Energy Price Forecast EU > ⋮ > Reconfigure**. That clears the notice too."
+          }
+        },
+        "abort": {
+          "entry_removed": "This market is no longer configured."
+        }
+      }
     }
   }
 }

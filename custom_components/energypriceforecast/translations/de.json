@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Offizielle Preise für {market} kommen spät",
       "description": "Der Preis für den laufenden Zeitabschnitt ist nur unsere Prognose: Die offiziellen Day-Ahead-Preise für {market} sind noch nicht bei uns angekommen. Unsere frei lizenzierte Quelle ist manchmal Stunden zu spät.\n\nWenn du die Integration Nord Pool oder ENTSO-e nutzt, hat sie diese Preise meist kurz nach der Auktion. Wähle ihren Preissensor ohne MwSt. unter **Einstellungen > Geräte & Dienste > Energy Price Forecast EU > Konfigurieren**, dann ersetzen ihre Preise die Prognosestunden, die sie abdecken.\n\nDieser Hinweis verschwindet von selbst, sobald die offiziellen Preise da sind oder eine Quelle eingerichtet ist."
+    },
+    "formula_check": {
+      "title": "Endkundenpreis-Formel für {market} prüfen ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Formel für {year} prüfen",
+            "description": "Netzentgelte, Umlagen und Steuern ändern sich meist zum 1. Januar. Deine eigene Formel für {market} passt sich nicht von selbst an: Sie rechnet weiter mit dem Faktor **{factor}** und dem Aufschlag **{surcharge}** pro kWh.\n\nVergleiche den Aufschlag mit den Preisen deines Stromanbieters und Netzbetreibers für {year}.\n\n- **Stimmt noch?** Absenden, dann kommt dieser Hinweis erst im nächsten Jahr wieder.\n- **Muss geändert werden?** Dieses Fenster schließen und die Zahlen unter **Einstellungen > Geräte & Dienste > Energy Price Forecast EU > ⋮ > Neu konfigurieren** ändern. Auch das entfernt den Hinweis."
+          }
+        },
+        "abort": {
+          "entry_removed": "Dieser Markt ist nicht mehr eingerichtet."
+        }
+      }
     }
   }
 }

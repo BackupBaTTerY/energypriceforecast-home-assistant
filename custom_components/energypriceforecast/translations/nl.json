@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Officiële prijzen voor {market} zijn laat",
       "description": "De prijs voor het lopende tijdvak is alleen onze prognose: de officiële day-ahead-prijzen voor {market} zijn nog niet bij ons binnen. Onze vrij gelicentieerde bron is soms uren te laat.\n\nGebruik je de integratie Nord Pool of ENTSO-e, dan heeft die deze prijzen meestal kort na de veiling. Kies de prijssensor ervan zonder btw onder **Instellingen > Apparaten & diensten > Energy Price Forecast EU > Configureren**, dan vervangen de prijzen ervan de prognose-uren die ze dekken.\n\nDeze melding verdwijnt vanzelf zodra de officiële prijzen er zijn of een bron is ingesteld."
+    },
+    "formula_check": {
+      "title": "Controleer je formule voor de eindklantprijs van {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Controleer je formule voor {year}",
+            "description": "Netkosten, heffingen en belastingen veranderen meestal op 1 januari. Je eigen formule voor {market} past zich daar niet vanzelf op aan: die rekent nog met factor **{factor}** en toeslag **{surcharge}** per kWh.\n\nVergelijk de toeslag met de tarieven van je leverancier en netbeheerder voor {year}.\n\n- **Klopt nog?** Verzenden, dan komt deze melding pas volgend jaar terug.\n- **Moet anders?** Sluit dit venster en pas de getallen aan onder **Instellingen > Apparaten & diensten > Energy Price Forecast EU > ⋮ > Opnieuw configureren**. Ook dat haalt de melding weg."
+          }
+        },
+        "abort": {
+          "entry_removed": "Deze markt is niet meer ingesteld."
+        }
+      }
     }
   }
 }

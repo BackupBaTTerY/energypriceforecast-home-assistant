@@ -29,6 +29,8 @@ REQUIRED_SECTIONS = (
     ("config", "abort"),
     # The dropdown's option labels: without them the choice reads "formula".
     ("selector", "retail_source", "options"),
+    ("selector", "forecast_model", "options"),
+    ("selector", "horizon_hours", "options"),
     ("selector", "tou_source", "options"),
     ("selector", "tou_weekend", "options"),
     # The retail steps: a missing label would show the raw key.

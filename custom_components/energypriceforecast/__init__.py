@@ -12,12 +12,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .api import EnergyPriceForecastApi, requested_currency
+from .api import EnergyPriceForecastApi, api_urls, requested_currency
 from .const import (
     CONF_API_KEY,
     CONF_CHEAPEST_HOURS_COUNT,
     CONF_CHEAPEST_HOURS_START_HOUR,
     CONF_CHEAPEST_HOURS_WINDOW_HOURS,
+    CONF_FORECAST_MODEL,
     CONF_HORIZON_HOURS,
     CONF_LOCAL_CURRENCY,
     CONF_MARKET,
@@ -35,10 +36,10 @@ from .const import (
     CONF_GREENEST_HOURS_COUNT,
     CONF_WEEKEND_HOURS_COUNT,
     CONF_WINDOW_HOURS,
-    DEFAULT_API_URL,
     DEFAULT_CHEAPEST_HOURS_COUNT,
     DEFAULT_CHEAPEST_HOURS_START_HOUR,
     DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS,
+    DEFAULT_FORECAST_MODEL,
     DEFAULT_HORIZON_HOURS,
     DEFAULT_LOCAL_CURRENCY,
     DEFAULT_RETAIL_FACTOR,
@@ -53,7 +54,6 @@ from .const import (
     MARKET_TIME_ZONES,
     MAX_HORIZON_HOURS,
     PLATFORMS,
-    PRICES_API_URL,
     RETAIL_SOURCE_ESTIMATE,
     RETAIL_SOURCE_OFF,
     TOU_SOURCE_DATAHUB,
@@ -125,10 +125,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.data.get(CONF_LOCAL_CURRENCY, DEFAULT_LOCAL_CURRENCY),
     )
     tariff, tariff_loader, zone = await _async_tariff(hass, entry)
+    # An entry saved before the choice existed has no such key and stays on
+    # the current model.
+    model = entry.data.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL)
+    base_url, prices_url = api_urls(model)
     api = EnergyPriceForecastApi(
         session=async_get_clientsession(hass),
-        base_url=DEFAULT_API_URL,
-        prices_url=PRICES_API_URL,
+        base_url=base_url,
+        prices_url=prices_url,
         market=entry.data[CONF_MARKET],
         horizon_hours=entry.data[CONF_HORIZON_HOURS],
         window_hours=entry.data[CONF_WINDOW_HOURS],
@@ -137,6 +141,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         price_resolution=entry.data.get(
             CONF_PRICE_RESOLUTION, DEFAULT_PRICE_RESOLUTION
         ),
+        model=model,
     )
     coordinator = EnergyPriceForecastCoordinator(
         hass,
@@ -179,6 +184,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Kept in the options, not the data: the settings dialog rewrites
         # the data as a whole, and must not drop a source set elsewhere.
         own_price_entity=entry.options.get(CONF_OWN_PRICE_ENTITY) or None,
+        forecast_model=model,
     )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

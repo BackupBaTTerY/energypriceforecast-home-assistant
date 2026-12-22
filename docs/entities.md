@@ -234,6 +234,16 @@ comparison against another hour in the same block, nothing more.
   [Price spike possible](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/README.md#price-spike-possible-1180).
   Both sensors select the current slot at every quarter hour, independently of
   the configured API poll interval and without making an extra request.
+- With the **new forecast model** *(1.25.0)* the `raw_forecast` slots of both
+  price sensors also carry `value_low` and `value_high`, the range around the
+  forecast. Both sensors and the CO2 series then say more about the forecast:
+  `forecast_issued_at` is when it was made, `forecast_stale` turns `true` when
+  it is overdue, with the reason in `forecast_notice`, and from `limited_from`
+  on it is only a rough level (`limited_notice` explains it). `attribution`
+  names who published the official prices. **Forecast accuracy** carries
+  `by_day`: the mean error for each day ahead, next to the error of simply
+  repeating last week's price. While `by_day_preliminary` is `true`, those
+  figures rest on too few days to rely on.
 - Both price sensors also carry `raw_forecast_reference` *(1.12.0)*: what was
   predicted for each future slot, as `{start, end, value, captured_at,
   final_value, final_captured_at}` *(1.13.0)*. `value` is the **first forecast
@@ -287,8 +297,8 @@ and automations - only their *history* is not stored.
 
 The comparison snapshots above use a separate, bounded local storage file,
 not recorder history. Removing the integration's configuration also removes
-its comparison data. Changing the market, currency, price resolution or retail
-formula starts a new comparison rather than mixing incompatible prices.
+its comparison data. Changing the market, currency, price resolution, retail
+formula or forecast model starts a new comparison rather than mixing incompatible prices.
 
 **No `recorder:` configuration is needed for this, and adding one is a bad
 idea.** Excluding the whole entity (`recorder: exclude: entities:`) would also

@@ -23,7 +23,12 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
-from .const import COMBINED_SCORE_SCALE, DOMAIN, RETAIL_SOURCE_FORMULA
+from .const import (
+    COMBINED_SCORE_SCALE,
+    DOMAIN,
+    FORECAST_MODEL_NEW,
+    RETAIL_SOURCE_FORMULA,
+)
 from .coordinator import EnergyPriceForecastCoordinator
 from .entity import EnergyPriceForecastEntity, QuarterHourStateRefreshMixin
 from .news import (
@@ -224,6 +229,13 @@ def _forecast_only(entries: Any) -> list[dict[str, Any]]:
             "start": entry.get("start"),
             "end": entry.get("end"),
             "value": entry.get("value"),
+            # The range of the new model, so a card can draw it as a band.
+            # The current model has none, and its slots stay as they were.
+            **{
+                field: entry[field]
+                for field in ("value_low", "value_high")
+                if entry.get(field) is not None
+            },
             # Only on marked slots, so a card can colour them (1.18.0).
             **({"spike_possible": True} if entry.get("spike_possible") is True else {}),
         }
@@ -260,6 +272,40 @@ def _freshness_attributes(
         "data_status": coordinator.health.status(source),
         "data_updated": updated.isoformat() if updated is not None else None,
     }
+
+
+def _forecast_attributes(
+    coordinator: EnergyPriceForecastCoordinator, source: Any
+) -> dict[str, Any]:
+    """What the new model says about its own forecast, next to the series.
+
+    ``forecast_stale`` is not ``data_status``: that one is about our last
+    request, this one about the forecast behind it, which can be days old
+    while every request succeeds. From ``limited_from`` on the forecast is
+    only a rough price level. Nothing at all for the current model, whose
+    answers carry none of this.
+    """
+    if coordinator.forecast_model != FORECAST_MODEL_NEW:
+        return {}
+    source = source if isinstance(source, dict) else {}
+    return {
+        "forecast_model": FORECAST_MODEL_NEW,
+        "forecast_issued_at": source.get("issued_at"),
+        "forecast_stale": source.get("stale"),
+        "forecast_notice": source.get("notice"),
+        "limited_from": source.get("limited_from"),
+        "limited_notice": source.get("limited_notice"),
+    }
+
+
+def _price_attribution(series: dict[str, Any] | None) -> str | None:
+    """Who published the prices in this series, as their licence asks for.
+
+    The new model names the source in one field; without it nothing is shown.
+    """
+    value = _path(series or {}, "source", "day_ahead", "attribution")
+    return value if isinstance(value, str) and value else None
+
 
 # The emission assumptions are static for a model profile: the same ~1 KB
 # would be written to the database on every single update, describing a
@@ -764,7 +810,14 @@ class EnergyPriceForecastRetailPriceSensor(
                 if self.coordinator.retail_source == RETAIL_SOURCE_FORMULA
                 else "retail_series",
             ),
+            **_forecast_attributes(
+                self.coordinator, _path(self.coordinator.retail_data or {}, "source")
+            ),
         }
+
+    @property
+    def attribution(self) -> str | None:
+        return _price_attribution(self.coordinator.retail_data)
 
     def _source_attributes(self) -> dict[str, Any]:
         """Where the price comes from, and with a formula, which one."""
@@ -840,7 +893,14 @@ class EnergyPriceForecastPriceSeriesSensor(
             "raw_forecast_reference": self.coordinator.price_forecast_reference,
             **_day_statistics(today, self.native_value),
             **_freshness_attributes(self.coordinator, "price_series"),
+            **_forecast_attributes(
+                self.coordinator, _path(self.coordinator.price_series or {}, "source")
+            ),
         }
+
+    @property
+    def attribution(self) -> str | None:
+        return _price_attribution(self.coordinator.price_series)
 
 
 class EnergyPriceForecastCheapestHoursSensor(
@@ -985,6 +1045,7 @@ class EnergyPriceForecastAccuracySensor(
     The state is the mean absolute error in the market's own currency.
     """
 
+    _unrecorded_attributes = frozenset({"by_day"})
     _attr_translation_key = "forecast_accuracy"
     _attr_icon = "mdi:chart-bell-curve"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -1023,6 +1084,7 @@ class EnergyPriceForecastAccuracySensor(
             raw = _path(self.coordinator.data, "hourly_accuracy")
             return {"error": raw.get("error") if isinstance(raw, dict) else None}
         return {
+            **self._by_day(),
             "median_abs_error": block.get("median_abs_error"),
             "p90_abs_error": block.get("p90_abs_error"),
             # The API decides what "close" means; a card should print the
@@ -1040,6 +1102,32 @@ class EnergyPriceForecastAccuracySensor(
             "period_start": block.get("period_start"),
             "period_end": block.get("period_end"),
             "error": None,
+        }
+
+    def _by_day(self) -> dict[str, Any]:
+        """The error one to nine days ahead, which only the new model reports.
+
+        ``by_day_preliminary`` stays true until the API has seen enough days
+        to stand by the figures.
+        """
+        report = _path(self.coordinator.data, "accuracy_by_day")
+        if not isinstance(report, dict) or not report.get("available"):
+            return {}
+        days = report.get("days")
+        return {
+            "by_day": [
+                {
+                    "day": day.get("day"),
+                    "mean_abs_error": day.get("mean_abs_error"),
+                    "same_hour_last_week": day.get(
+                        "mean_abs_error_same_hour_last_week"
+                    ),
+                    "rough_level_only": day.get("rough_level_only"),
+                }
+                for day in (days if isinstance(days, list) else [])
+                if isinstance(day, dict)
+            ],
+            "by_day_preliminary": not report.get("ready"),
         }
 
 
@@ -1538,6 +1626,9 @@ class EnergyPriceForecastCo2SeriesSensor(
             # figures it does not compute.
             "assumptions": _path(self.coordinator.data, "co2", "assumptions"),
             **_day_statistics(today, self.native_value),
+            **_forecast_attributes(
+                self.coordinator, _path(self.coordinator.data, "source", "co2")
+            ),
         }
 
 

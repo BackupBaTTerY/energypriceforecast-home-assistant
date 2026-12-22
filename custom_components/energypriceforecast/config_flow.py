@@ -34,7 +34,9 @@ from .api import (
     EnergyPriceForecastAuthError,
     EnergyPriceForecastConnectionError,
     EnergyPriceForecastInvalidResponse,
+    EnergyPriceForecastModelUnavailable,
     EnergyPriceForecastRetailUnavailable,
+    api_urls,
     requested_currency,
 )
 from .const import (
@@ -44,6 +46,7 @@ from .const import (
     CONF_CHEAPEST_HOURS_START_HOUR,
     CONF_CHEAPEST_HOURS_WINDOW_HOURS,
     CONF_EXPENSIVE_HOURS_COUNT,
+    CONF_FORECAST_MODEL,
     CONF_GREENEST_HOURS_COUNT,
     CONF_HORIZON_HOURS,
     CONF_LOCAL_CURRENCY,
@@ -78,7 +81,6 @@ from .const import (
     CONF_UPDATE_INTERVAL_MINUTES,
     CONF_WEEKEND_HOURS_COUNT,
     CONF_WINDOW_HOURS,
-    DEFAULT_API_URL,
     DEFAULT_CHEAPEST_HOURS_COUNT,
     DEFAULT_CHEAPEST_HOURS_START_HOUR,
     DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS,
@@ -95,13 +97,18 @@ from .const import (
     DEFAULT_WINDOW_HOURS,
     DOMAIN,
     HORIZON_HOURS_OPTIONS,
+    NEW_MODEL_HORIZON_HOURS_OPTIONS,
     DATAHUB_MARKETS,
+    DEFAULT_FORECAST_MODEL,
+    FORECAST_MODEL_NEW,
+    FORECAST_MODELS,
     FORECAST_ONLY_MARKETS,
     MARKETS,
     MAX_CHEAPEST_HOURS_COUNT,
     MAX_CHEAPEST_HOURS_WINDOW_HOURS,
     MAX_EXPENSIVE_HOURS_COUNT,
     MAX_GREENEST_HOURS_COUNT,
+    MAX_HORIZON_HOURS,
     MAX_RETAIL_FACTOR,
     MAX_RETAIL_SURCHARGE,
     MAX_TOU_RATE,
@@ -115,7 +122,6 @@ from .const import (
     PRICE_RESOLUTIONS,
     PRICE_RESOLUTION_QUARTER_HOURLY,
     POSTAL_CODE_MARKETS,
-    PRICES_API_URL,
     RETAIL_MARKETS,
     RETAIL_SOURCE_ESTIMATE,
     RETAIL_SOURCE_FORMULA,
@@ -173,11 +179,14 @@ def _horizon_default(defaults: dict[str, Any]) -> str:
         hours = int(stored)
     except (TypeError, ValueError):
         return str(DEFAULT_HORIZON_HOURS)
-    if hours in HORIZON_HOURS_OPTIONS:
+    offered = HORIZON_HOURS_OPTIONS
+    if defaults.get(CONF_FORECAST_MODEL) == FORECAST_MODEL_NEW:
+        offered += NEW_MODEL_HORIZON_HOURS_OPTIONS
+    if hours in offered:
         return str(hours)
     # Fall back to the largest offered horizon that does not exceed the
     # stored one, so a withdrawn 168 becomes 120 rather than the default 48.
-    lower = [option for option in HORIZON_HOURS_OPTIONS if option <= hours]
+    lower = [option for option in offered if option <= hours]
     return str(max(lower)) if lower else str(min(HORIZON_HOURS_OPTIONS))
 
 
@@ -196,22 +205,32 @@ def _schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            vol.Optional(
+                CONF_FORECAST_MODEL,
+                default=defaults.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(FORECAST_MODELS),
+                    translation_key=CONF_FORECAST_MODEL,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            # One list for both models: a form cannot change its choices
+            # while it is open. The labels say what a horizon needs, and
+            # _validate_horizon_selection refuses what does not fit.
             vol.Required(
                 CONF_HORIZON_HOURS,
                 default=_horizon_default(defaults),
             ): SelectSelector(
                 SelectSelectorConfig(
                     options=[
-                        SelectOptionDict(
-                            value=str(hours),
-                            label=(
-                                f"{hours} (API-Key)"
-                                if hours > DEFAULT_HORIZON_HOURS
-                                else str(hours)
-                            ),
+                        str(hours)
+                        for hours in (
+                            *HORIZON_HOURS_OPTIONS,
+                            *NEW_MODEL_HORIZON_HOURS_OPTIONS,
                         )
-                        for hours in HORIZON_HOURS_OPTIONS
                     ],
+                    translation_key=CONF_HORIZON_HOURS,
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -594,6 +613,10 @@ def _window_hours(raw: Any) -> float | int:
 def _normalize_input(user_input: dict[str, Any]) -> dict[str, Any]:
     normalized = dict(user_input)
     normalized[CONF_MARKET] = str(normalized[CONF_MARKET]).upper()
+    model = str(normalized.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL))
+    normalized[CONF_FORECAST_MODEL] = (
+        model if model in FORECAST_MODELS else DEFAULT_FORECAST_MODEL
+    )
     normalized[CONF_HORIZON_HOURS] = int(normalized[CONF_HORIZON_HOURS])
     normalized[CONF_WINDOW_HOURS] = _window_hours(normalized[CONF_WINDOW_HOURS])
     api_key = str(normalized.get(CONF_API_KEY, "")).strip()
@@ -678,6 +701,25 @@ def _validate_retail_selection(data: dict[str, Any]) -> str | None:
     return None
 
 
+def _validate_horizon_selection(data: dict[str, Any]) -> str | None:
+    """Check that the chosen model can deliver the horizon and the block.
+
+    Said here instead of cutting the number down, because a plan for a whole
+    week on a five-day forecast would never be published and nothing would
+    say why. Blocks up to MAX_HORIZON_HOURS are left alone: they could always
+    be combined with any horizon, and entries that do exist.
+    """
+    horizon = data[CONF_HORIZON_HOURS]
+    if horizon > MAX_HORIZON_HOURS and (
+        data.get(CONF_FORECAST_MODEL) != FORECAST_MODEL_NEW
+    ):
+        return "horizon_needs_new_model"
+    block = data[CONF_CHEAPEST_HOURS_WINDOW_HOURS]
+    if block > MAX_HORIZON_HOURS and block > horizon:
+        return "block_exceeds_horizon"
+    return None
+
+
 def _validate_cheapest_hours_selection(data: dict[str, Any]) -> str | None:
     """Check that the cheapest-hours count fits inside its own block.
 
@@ -704,10 +746,13 @@ def _validate_cheapest_hours_selection(data: dict[str, Any]) -> str | None:
 
 
 def _api_for(hass: HomeAssistant, data: dict[str, Any]) -> EnergyPriceForecastApi:
+    model = data.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL)
+    base_url, prices_url = api_urls(model)
     return EnergyPriceForecastApi(
         session=async_get_clientsession(hass),
-        base_url=DEFAULT_API_URL,
-        prices_url=PRICES_API_URL,
+        base_url=base_url,
+        prices_url=prices_url,
+        model=model,
         market=data[CONF_MARKET],
         horizon_hours=data[CONF_HORIZON_HOURS],
         window_hours=data[CONF_WINDOW_HOURS],
@@ -827,6 +872,8 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await _validate_input(self.hass, data)
         except EnergyPriceForecastAuthError:
             return "invalid_auth"
+        except EnergyPriceForecastModelUnavailable:
+            return "model_unavailable"
         except EnergyPriceForecastRetailUnavailable:
             return "retail_unavailable"
         except EnergyPriceForecastConnectionError:
@@ -847,6 +894,7 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             error = (
                 _validate_retail_selection(normalized)
                 or _validate_tariff_selection(normalized)
+                or _validate_horizon_selection(normalized)
                 or _validate_cheapest_hours_selection(normalized)
                 or await self._async_check(normalized)
                 or await self._async_check_retail_if_complete(normalized)
@@ -890,6 +938,7 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 error = (
                     _validate_retail_selection(normalized)
                     or _validate_tariff_selection(normalized)
+                    or _validate_horizon_selection(normalized)
                     or _validate_cheapest_hours_selection(normalized)
                     or await self._async_check(normalized)
                     or await self._async_check_retail_if_complete(normalized)
@@ -959,6 +1008,8 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await _validate_retail_access(self.hass, data)
         except EnergyPriceForecastRetailUnavailable:
             return "retail_unavailable"
+        except EnergyPriceForecastModelUnavailable:
+            return "model_unavailable"
         except EnergyPriceForecastAuthError:
             return "invalid_auth"
         except EnergyPriceForecastConnectionError:

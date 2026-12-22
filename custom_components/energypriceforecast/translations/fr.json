@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Ajouter une prévision de prix de l'électricité et de CO2",
-        "description": "Choisissez un marché et l'horizon de prévision. L'accès public fournit actuellement jusqu'à 48 heures ; une clé API éligible peut débloquer jusqu'à 120 heures.",
+        "description": "Choisissez un marché et l'horizon de prévision. L'accès public fournit actuellement jusqu'à 48 heures ; une clé API éligible peut débloquer jusqu'à 120 heures, ou neuf jours avec le nouveau modèle.",
         "data": {
           "market": "Marché ou zone de prix",
+          "forecast_model": "Modèle de prévision",
           "horizon_hours": "Horizon demandé",
           "window_hours": "Durée de la meilleure fenêtre",
           "api_key": "Clé API (optionnelle)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)"
         },
         "data_description": {
+          "forecast_model": "Le nouveau modèle prévoit jusqu'à neuf jours au lieu de cinq et donne une fourchette autour de chaque prix prévu. Sans clé API, les deux affichent les prix sur 48 heures. Vous pouvez revenir en arrière à tout moment ; vos entités et les heures planifiées sont conservées.",
           "horizon_hours": "L'API indique l'horizon réellement autorisé via un capteur de diagnostic.",
           "window_hours": "Durée de la fenêtre continue la moins chère et la plus verte. Les quarts d'heure sont possibles, par exemple 3.5 pour une charge de trois heures et demie. L'indicateur de qualité à côté se rapporte à l'heure entière la plus proche.",
           "api_key": "Laissez vide pour un accès public. La clé est stockée dans l'entrée de configuration de Home Assistant.",
@@ -140,6 +142,7 @@
         "description": "Laissez le champ de la clé API vide pour conserver la clé actuellement enregistrée.",
         "data": {
           "market": "Marché ou zone de prix",
+          "forecast_model": "Modèle de prévision",
           "horizon_hours": "Horizon demandé",
           "window_hours": "Durée de la meilleure fenêtre",
           "api_key": "Nouvelle clé API (optionnelle)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)"
         },
         "data_description": {
+          "forecast_model": "Le nouveau modèle prévoit jusqu'à neuf jours au lieu de cinq et donne une fourchette autour de chaque prix prévu. Sans clé API, les deux affichent les prix sur 48 heures. Vous pouvez revenir en arrière à tout moment ; vos entités et les heures planifiées sont conservées.",
           "horizon_hours": "L'API indique l'horizon réellement autorisé via un capteur de diagnostic.",
           "window_hours": "Durée de la fenêtre continue la moins chère et la plus verte. Les quarts d'heure sont possibles, par exemple 3.5 pour une charge de trois heures et demie. L'indicateur de qualité à côté se rapporte à l'heure entière la plus proche.",
           "price_resolution": "La bourse cote au quart d'heure, mais beaucoup de contrats facturent encore la moyenne horaire de ces quarts d'heure. Ne choisissez le tarif horaire que si votre facture fonctionne ainsi ; les prix, les plans et les fenêtres utilisent alors des heures entières.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Impossible de se connecter à Energy Price Forecast EU.",
       "invalid_auth": "La clé API a été rejetée ou n'est pas autorisée.",
       "invalid_response": "L'API a renvoyé une réponse inattendue.",
+      "horizon_needs_new_model": "Au-delà de 120 heures, il faut le nouveau modèle de prévision. Choisissez-le ci-dessus ou prenez un horizon plus court.",
+      "block_exceeds_horizon": "Un bloc de plus de 120 heures demande une prévision au moins aussi longue. Choisissez un horizon plus long ou un bloc plus court.",
+      "model_unavailable": "Le nouveau modèle de prévision n'est pas disponible pour ce marché en ce moment. Choisissez le modèle actuel ou réessayez plus tard.",
       "retail_not_supported": "Aucune estimation n'est disponible pour ce marché. Choisissez plutôt la formule personnelle.",
       "postal_code_required": "L'estimation pour l'Allemagne nécessite un code postal.",
       "invalid_postal_code": "Saisissez un code postal allemand à 5 chiffres.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Modèle actuel (jusqu'à 5 jours)",
+        "v2": "Nouveau modèle (bêta, jusqu'à 9 jours)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 heures",
+        "48": "48 heures",
+        "72": "72 heures (clé API)",
+        "120": "120 heures, 5 jours (clé API)",
+        "168": "168 heures, 7 jours (clé API, nouveau modèle)",
+        "240": "Les 9 jours (clé API, nouveau modèle)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Désactivé",

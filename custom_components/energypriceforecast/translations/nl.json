@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Elektriciteitsprijs- en CO2-prognose toevoegen",
-        "description": "Kies een markt en de prognosehorizon. Publieke toegang biedt momenteel tot 48 uur; een gerechtigde API-sleutel kan tot 120 uur ontgrendelen.",
+        "description": "Kies een markt en de prognosehorizon. Publieke toegang biedt momenteel tot 48 uur; een gerechtigde API-sleutel kan tot 120 uur ontgrendelen, met het nieuwe model negen dagen.",
         "data": {
           "market": "Markt of prijszone",
+          "forecast_model": "Prognosemodel",
           "horizon_hours": "Gewenste horizon",
           "window_hours": "Duur van het beste tijdvak",
           "api_key": "API-sleutel (optioneel)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Duurste uren per blok (0 = uit)"
         },
         "data_description": {
+          "forecast_model": "Het nieuwe model kijkt tot negen in plaats van vijf dagen vooruit en geeft bij elke voorspelde prijs een marge. Zonder API-sleutel tonen beide de prijs voor 48 uur. Je kunt altijd terug; je entiteiten en geplande uren blijven behouden.",
           "horizon_hours": "De API meldt de daadwerkelijk toegestane horizon als een diagnostische sensor.",
           "window_hours": "Lengte van het goedkoopste en groenste aaneengesloten tijdvak. Kwartieren kunnen ook, bijvoorbeeld 3.5 voor een lading van drieënhalf uur. Het cijfer voor de prognosekwaliteit ernaast geldt voor het dichtstbijzijnde hele uur.",
           "api_key": "Laat leeg voor publieke toegang. De sleutel wordt opgeslagen in het Home Assistant-configuratie-item.",
@@ -140,6 +142,7 @@
         "description": "Laat het API-sleutelveld leeg om de huidige opgeslagen sleutel te behouden.",
         "data": {
           "market": "Markt of prijszone",
+          "forecast_model": "Prognosemodel",
           "horizon_hours": "Gewenste horizon",
           "window_hours": "Duur van het beste tijdvak",
           "api_key": "Nieuwe API-sleutel (optioneel)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Duurste uren per blok (0 = uit)"
         },
         "data_description": {
+          "forecast_model": "Het nieuwe model kijkt tot negen in plaats van vijf dagen vooruit en geeft bij elke voorspelde prijs een marge. Zonder API-sleutel tonen beide de prijs voor 48 uur. Je kunt altijd terug; je entiteiten en geplande uren blijven behouden.",
           "horizon_hours": "De API meldt de daadwerkelijk toegestane horizon als een diagnostische sensor.",
           "window_hours": "Lengte van het goedkoopste en groenste aaneengesloten tijdvak. Kwartieren kunnen ook, bijvoorbeeld 3.5 voor een lading van drieënhalf uur. Het cijfer voor de prognosekwaliteit ernaast geldt voor het dichtstbijzijnde hele uur.",
           "price_resolution": "De beurs rekent per kwartier, maar veel contracten rekenen nog steeds het uurgemiddelde van die kwartieren af. Kies het uurtarief alleen als je rekening dat ook doet; prijzen, plannen en vensters werken dan met hele uren.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Kan geen verbinding maken met Energy Price Forecast EU.",
       "invalid_auth": "De API-sleutel is geweigerd of niet geautoriseerd.",
       "invalid_response": "De API heeft een onverwacht antwoord gegeven.",
+      "horizon_needs_new_model": "Meer dan 120 uur kan alleen met het nieuwe prognosemodel. Kies dat hierboven of neem een kortere horizon.",
+      "block_exceeds_horizon": "Een blok langer dan 120 uur heeft een minstens even lange prognose nodig. Kies een langere horizon of een korter blok.",
+      "model_unavailable": "Het nieuwe prognosemodel is er voor deze markt op dit moment niet. Kies het huidige model of probeer het later opnieuw.",
       "retail_not_supported": "Voor deze markt is er geen schatting. Kies in plaats daarvan de eigen formule.",
       "postal_code_required": "De schatting voor Duitsland heeft een postcode nodig.",
       "invalid_postal_code": "Voer een 5-cijferige Duitse postcode in.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Huidig model (tot 5 dagen)",
+        "v2": "Nieuw model (bèta, tot 9 dagen)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 uur",
+        "48": "48 uur",
+        "72": "72 uur (API-sleutel)",
+        "120": "120 uur, 5 dagen (API-sleutel)",
+        "168": "168 uur, 7 dagen (API-sleutel, nieuw model)",
+        "240": "Alle 9 dagen (API-sleutel, nieuw model)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Uit",

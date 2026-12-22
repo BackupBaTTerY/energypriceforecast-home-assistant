@@ -344,6 +344,18 @@ A smaller version with only the three price lines, for three days and with
 The comparison idea was inspired by
 [Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
 
+### Nine days with the range (new model) *(1.25.0)*
+
+With the [new forecast model](../README.md#current-or-new-forecast-model-1250)
+and *All 9 days* as the horizon, this chart shows the whole forecast with the
+range around it as a light band. Grey marks the last days in zones where they
+are only a rough level. On the current model the chart works too, but without
+the band and with five days at most.
+
+Copy
+[examples/price-chart-nine-days-plotly.yaml](../examples/price-chart-nine-days-plotly.yaml)
+and replace `sensor.CHANGE_ME` with your price series or retail price sensor.
+
 ### Showing the planned cheap hours in the chart
 
 The card above already does this: its first entry, *Cheapest hours*, marks

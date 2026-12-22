@@ -30,6 +30,9 @@ from .time_of_use import TariffSource, mean_rate
 # positive factor with a constant surcharge leaves the hours where they are.
 PRICE_FLAT_FIELDS: dict[str, tuple[str, str] | None] = {
     "current_price": None,
+    # Only the new model has these two: the range around a forecast price.
+    "current_price_low": None,
+    "current_price_high": None,
     "cheapest_window_avg_price": ("cheapest_window_start", "cheapest_window_end"),
     "best_price_window_avg_price": (
         "best_price_window_start",
@@ -50,6 +53,11 @@ def _moment(value: Any) -> datetime | None:
 # The API rounds its retail prices to six decimals too; without it a state
 # would read 0.30000000000000004.
 _DIGITS = 6
+
+
+# The range the new model gives around a forecast slot. It is a price too, so
+# the formula turns it into a retail range along with the value between.
+_RANGE_FIELDS = ("value_low", "value_high")
 
 
 def _is_number(value: Any) -> bool:
@@ -110,7 +118,11 @@ def apply_to_series(
         entries.append(
             {
                 **entry,
-                "value": retail_value(float(entry["value"]), factor, surcharge, rate),
+                **{
+                    field: retail_value(float(entry[field]), factor, surcharge, rate)
+                    for field in ("value", *_RANGE_FIELDS)
+                    if _is_number(entry.get(field))
+                },
             }
         )
     return {**series, "entries": entries}

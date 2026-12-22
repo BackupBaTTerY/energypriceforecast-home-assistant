@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Add electricity-price and CO2 forecast",
-        "description": "Choose a market and the forecast horizon. Public access currently provides up to 48 hours; an eligible API key can unlock up to 120 hours.",
+        "description": "Choose a market and the forecast horizon. Public access currently provides up to 48 hours; an eligible API key can unlock up to 120 hours, or nine days with the new model.",
         "data": {
           "market": "Market or price zone",
+          "forecast_model": "Forecast model",
           "horizon_hours": "Requested horizon",
           "window_hours": "Best-window duration",
           "api_key": "API key (optional)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Most expensive hours per block (0 to disable)"
         },
         "data_description": {
+          "forecast_model": "The new model looks up to nine days ahead instead of five and gives a range around each forecast price. Without an API key both show prices for 48 hours. You can switch back at any time; your entities and planned hours stay.",
           "horizon_hours": "The API reports the actually permitted horizon as a diagnostic sensor.",
           "window_hours": "Length of the cheapest and greenest continuous window. You can ask for quarter hours, for example 3.5 for a charge that takes three and a half. The forecast-quality figure beside it is reported for the nearest whole hour.",
           "api_key": "Leave empty for public access. The key is stored in the Home Assistant config entry.",
@@ -140,6 +142,7 @@
         "description": "Leave the API-key field empty to keep the currently stored key.",
         "data": {
           "market": "Market or price zone",
+          "forecast_model": "Forecast model",
           "horizon_hours": "Requested horizon",
           "window_hours": "Best-window duration",
           "api_key": "New API key (optional)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Most expensive hours per block (0 to disable)"
         },
         "data_description": {
+          "forecast_model": "The new model looks up to nine days ahead instead of five and gives a range around each forecast price. Without an API key both show prices for 48 hours. You can switch back at any time; your entities and planned hours stay.",
           "horizon_hours": "The API reports the actually permitted horizon as a diagnostic sensor.",
           "window_hours": "Length of the cheapest and greenest continuous window. You can ask for quarter hours, for example 3.5 for a charge that takes three and a half. The forecast-quality figure beside it is reported for the nearest whole hour.",
           "price_resolution": "Exchanges price every quarter hour, but many contracts still bill the hourly mean of those quarters. Choose the hourly tariff only if your bill works that way; prices, plans and windows then use whole hours.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Could not connect to Energy Price Forecast EU.",
       "invalid_auth": "The API key was rejected or is not authorized.",
       "invalid_response": "The API returned an unexpected response.",
+      "horizon_needs_new_model": "More than 120 hours needs the new forecast model. Choose it above, or a shorter horizon.",
+      "block_exceeds_horizon": "A block longer than 120 hours needs a forecast at least as long. Choose a longer horizon or a shorter block.",
+      "model_unavailable": "The new forecast model is not available for this market right now. Choose the current model or try again later.",
       "retail_not_supported": "There is no estimate for this market. Choose your own formula instead.",
       "postal_code_required": "The estimate for Germany needs a postal code.",
       "invalid_postal_code": "Enter a 5-digit German postal code.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Current model (up to 5 days)",
+        "v2": "New model (beta, up to 9 days)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 hours",
+        "48": "48 hours",
+        "72": "72 hours (API key)",
+        "120": "120 hours, 5 days (API key)",
+        "168": "168 hours, 7 days (API key, new model)",
+        "240": "All 9 days (API key, new model)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Off",

@@ -414,6 +414,7 @@ So the entities come alive once `now + your horizon` reaches Monday midnight:
 | 72 hours | Friday 00:00 |
 | 96 hours | Thursday 00:00 |
 | 120 hours | Wednesday 00:00 |
+| 168 hours or more *(new model)* | always |
 
 On the 48-hour horizon that makes them a weekend-only readout rather than
 something to plan with. **Used horizon** among the diagnostic entities says
@@ -608,6 +609,35 @@ re-authentication instead of leaving its entities unavailable. Enter a new
 key there, or leave the field empty to carry on with public access and its
 48-hour horizon. A network problem is not mistaken for a bad key: that
 simply retries.
+
+### Current or new forecast model *(1.25.0)*
+
+There are two forecasts to choose from, in the setup dialog and later under
+**Reconfigure**. The current model stays the default: an update moves nobody.
+
+| | Current model | New model (beta) |
+| --- | --- | --- |
+| Looks ahead, with an API key | up to 5 days | up to 9 days |
+| Looks ahead, without a key | 48 hours | 48 hours |
+| Range around each forecast price | no | yes |
+| Error per day ahead | no | yes, in **Forecast accuracy** |
+
+- **For all nine days** choose *All 9 days* as the horizon. *Used horizon* then
+  shows some hours less than 240, because the forecast ends with the ninth day.
+  A plan block can be up to 168 hours long, so "the cheapest hours of the
+  week" works.
+- **The range** is meant to hold about 8 of 10 later prices. In some zones in
+  south-eastern Europe it has held fewer so far. With your own retail formula
+  the range is converted too. Published prices have none.
+- **The last days are a trend**, not an hourly timetable. In some zones the
+  price series says from when on it is only a rough level (`limited_from`).
+- **Switching keeps your entities**, and a plan that is already fixed keeps its
+  hours until its block ends. You can switch back the same way.
+- **The new model is never replaced by the current one behind your back.** If
+  it is not available for your market, the integration says so.
+
+A chart with all nine days and the range as a band is under
+[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-1250).
 
 ### Who gains from five days
 
@@ -1017,7 +1047,8 @@ it writes before you save it, and never paste your API key.
 Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.1)
 
 What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
-Horizon: 48 hours free, up to 120 hours with a Private Pro API key.
+Horizon: 48 hours free, up to 120 hours with a Private Pro API key, or all
+9 days with the new forecast model (beta, chosen under Reconfigure).
 Units: market currency per kWh, usually EUR/kWh (DK: DKK, NO: NOK, CH: CHF, RO: RON, GB: GBP; optionally CZK, PLN or SEK). CO2 in gCO2/kWh.
 
 Entity IDs follow the Home Assistant language and differ per installation. Never guess one. Ask me to copy mine from Settings > Devices & services > Energy Price Forecast EU, or from Developer tools > States filtered by "energypriceforecast".

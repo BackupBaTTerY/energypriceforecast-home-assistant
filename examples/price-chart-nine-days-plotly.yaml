@@ -1,0 +1,157 @@
+type: custom:plotly-graph
+# For the new forecast model: today from midnight through all nine days
+# ahead, with the range around the forecast as a band. The window ends at
+# midnight ten days on, so the offset is the time left until then.
+hours_to_show: 10d
+time_offset: >-
+  $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 10); return Math.round((end - Date.now()) /
+  1000) + 's'; }
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  height: 340
+  dragmode: false
+  margin:
+    r: 30
+  xaxis:
+    hoverformat: '%a %d %b %H:%M'
+    fixedrange: true
+  yaxis:
+    fixedrange: true
+  yaxis2:
+    overlaying: 'y'
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+    showgrid: false
+entities:
+  # Two invisible lines; the second one fills the space down to the first.
+  - entity: sensor.CHANGE_ME
+    name: Range, lower end
+    yaxis: 'y'
+    unit_of_measurement: ''
+    showlegend: false
+    hoverinfo: skip
+    line:
+      width: 0
+      shape: hv
+      color: '#fb8c00'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = (meta.raw_forecast ?? [])
+              .filter(e => typeof e.value_low === 'number' && typeof e.value_high === 'number')
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value_low * f }))
+              .sort((a, b) => a.start - b.start);
+            const points = slots.map(s => [s.start, s.value]);
+            if (slots.length) points.push([slots.at(-1).end, slots.at(-1).value]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.CHANGE_ME
+    name: Range (8 of 10 prices)
+    yaxis: 'y'
+    unit_of_measurement: ''
+    hoverinfo: skip
+    fill: tonexty
+    fillcolor: 'rgba(251, 140, 0, 0.18)'
+    line:
+      width: 0
+      shape: hv
+      color: '#fb8c00'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = (meta.raw_forecast ?? [])
+              .filter(e => typeof e.value_low === 'number' && typeof e.value_high === 'number')
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value_high * f }))
+              .sort((a, b) => a.start - b.start);
+            const points = slots.map(s => [s.start, s.value]);
+            if (slots.length) points.push([slots.at(-1).end, slots.at(-1).value]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  # Only in zones where the last days are no better than a simple average.
+  - entity: sensor.CHANGE_ME
+    name: Rough level only
+    yaxis: y2
+    unit_of_measurement: ''
+    hoverinfo: skip
+    fill: tozeroy
+    fillcolor: 'rgba(158, 158, 158, 0.18)'
+    line:
+      width: 0
+      shape: hv
+      color: '#9e9e9e'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const from = Date.parse(meta.limited_from);
+            const end = (meta.raw_forecast ?? [])
+              .reduce((last, e) => Math.max(last, Date.parse(e.end) || 0), 0);
+            const points = from < end ? [[from, 1], [end, 0]] : [];
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.CHANGE_ME
+    name: Published
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    line:
+      width: 2
+      shape: hv
+      color: '#43a047'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = [...(meta.raw_today ?? []), ...(meta.raw_tomorrow ?? [])]
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value * f }))
+              .sort((a, b) => a.start - b.start);
+            const points = slots.map(s => [s.start, s.value]);
+            if (slots.length) points.push([slots.at(-1).end, slots.at(-1).value]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: sensor.CHANGE_ME
+    name: Forecast
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    line:
+      width: 2
+      shape: hv
+      color: '#fb8c00'
+    filters:
+      - fn: |-
+          ({ meta }) => {
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            const slots = (meta.raw_forecast ?? [])
+              .map(e => ({ start: Date.parse(e.start), end: Date.parse(e.end), value: e.value * f }))
+              .sort((a, b) => a.start - b.start);
+            const points = slots.map(s => [s.start, s.value]);
+            if (slots.length) points.push([slots.at(-1).end, slots.at(-1).value]);
+            return { xs: points.map(p => new Date(p[0])), ys: points.map(p => p[1]),
+                     states: [], statistics: [] };
+          }
+  - entity: ''
+    name: Now
+    yaxis: y2
+    showlegend: false
+    hoverinfo: skip
+    line:
+      width: 1
+      dash: dot
+      color: '#9e9e9e'
+    x: $ex [new Date(), new Date()]
+    'y': [0, 1]

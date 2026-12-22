@@ -328,6 +328,10 @@ def _iso(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).isoformat()
 
 
+# What describes a forecast and says nothing about a price that is known.
+_FORECAST_ONLY_KEYS = frozenset({"spike_possible", "value_low", "value_high"})
+
+
 def merge(
     series: dict[str, Any] | None,
     slots: Sequence[OwnSlot],
@@ -340,7 +344,8 @@ def merge(
     """Put the source's prices into the forecast slots they cover.
 
     * A forecast slot fully covered by the source takes its price and the
-      source OWN_SOURCE; a possible-spike mark goes with the forecast.
+      source OWN_SOURCE; a possible-spike mark and the range the new model
+      gives around its forecast go with the forecast.
     * A published slot of the API stays as it is. Both come from the same
       auction, so they should agree; where they differ by more than half a
       euro cent the report says so.
@@ -370,7 +375,9 @@ def merge(
             continue
         if entry.get("source") == "forecast":
             replaced = {
-                key: value for key, value in entry.items() if key != "spike_possible"
+                key: value
+                for key, value in entry.items()
+                if key not in _FORECAST_ONLY_KEYS
             }
             replaced.update(value=round(own, 6), source=OWN_SOURCE)
             merged.append(replaced)

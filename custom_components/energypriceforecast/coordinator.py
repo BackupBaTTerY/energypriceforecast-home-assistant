@@ -25,11 +25,13 @@ from .api import (
     EnergyPriceForecastAuthError,
 )
 from .const import (
+    DEFAULT_FORECAST_MODEL,
     DEFAULT_RETAIL_FACTOR,
     DEFAULT_PRICE_RESOLUTION,
     DEFAULT_RETAIL_SURCHARGE,
     DEFAULT_UPDATE_INTERVAL_MINUTES,
     DOMAIN,
+    FORECAST_MODEL_NEW,
     NAME,
     PRICE_RESOLUTION_HOURLY,
     RETAIL_SOURCE_ESTIMATE,
@@ -110,6 +112,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         tariff_loader: Callable[[date], Awaitable[TariffSource | None]] | None = None,
         zone: tzinfo = timezone.utc,
         own_price_entity: str | None = None,
+        forecast_model: str = DEFAULT_FORECAST_MODEL,
     ) -> None:
         super().__init__(
             hass,
@@ -119,6 +122,10 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(minutes=update_interval_minutes),
         )
         self.api = api
+        # Which of the two models answers. Deliberately not part of a plan's
+        # key: a plan keeps its hours once published, and changing the model
+        # in the middle of a block must not make a device run twice.
+        self.forecast_model = forecast_model
         self.retail_source = retail_source
         self.retail_factor = retail_factor
         self.retail_surcharge = retail_surcharge
@@ -324,6 +331,17 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._series_store.async_save(self._series_cache)
             self._series_cache_dirty = False
 
+    def _reference_basis(self, basis: str) -> str:
+        """What the comparison was predicted with: prices and model.
+
+        Without the model, a chart would show what the old model predicted
+        as if the new one had. The current model adds nothing, so comparisons
+        stored before the choice existed stay valid.
+        """
+        if self.forecast_model == FORECAST_MODEL_NEW:
+            return f"{basis}|{FORECAST_MODEL_NEW}"
+        return basis
+
     async def _async_capture_reference(
         self, cache_key: str, fresh: dict[str, Any], basis: str
     ) -> list[dict[str, Any]]:
@@ -338,7 +356,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             fresh,
             now=observed_at,
             zone=self.zone,
-            basis=basis,
+            basis=self._reference_basis(basis),
             resolution=self.price_resolution,
         )
         if updated != previous:

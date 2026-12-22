@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Tilføj el-pris- og CO2-prognose",
-        "description": "Vælg et marked og prognosehorisonten. Offentlig adgang giver i øjeblikket op til 48 timer; en berettiget API-nøgle kan låse op til 120 timer.",
+        "description": "Vælg et marked og prognosehorisonten. Offentlig adgang giver i øjeblikket op til 48 timer; en berettiget API-nøgle kan låse op til 120 timer, eller ni dage med den nye model.",
         "data": {
           "market": "Marked eller prisområde",
+          "forecast_model": "Prognosemodel",
           "horizon_hours": "Ønsket horisont",
           "window_hours": "Varighed af det bedste tidsvindue",
           "api_key": "API-nøgle (valgfri)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Dyreste timer pr. blok (0 = fra)"
         },
         "data_description": {
+          "forecast_model": "Den nye model rækker op til ni dage frem i stedet for fem og angiver et interval omkring hver prognosepris. Uden API-nøgle viser begge prisen for 48 timer. Du kan altid skifte tilbage; dine entiteter og planlagte timer bevares.",
           "horizon_hours": "API'en rapporterer den faktisk tilladte horisont som en diagnosticeringssensor.",
           "window_hours": "Længden af det billigste og grønneste sammenhængende tidsvindue. Kvarter kan også bruges, for eksempel 3.5 til en opladning på tre en halv time. Prognosekvaliteten ved siden af opgøres for den nærmeste hele time.",
           "api_key": "Lad stå tom for offentlig adgang. Nøglen gemmes i Home Assistants konfigurationspost.",
@@ -140,6 +142,7 @@
         "description": "Lad API-nøglefeltet stå tomt for at beholde den aktuelt gemte nøgle.",
         "data": {
           "market": "Marked eller prisområde",
+          "forecast_model": "Prognosemodel",
           "horizon_hours": "Ønsket horisont",
           "window_hours": "Varighed af det bedste tidsvindue",
           "api_key": "Ny API-nøgle (valgfri)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Dyreste timer pr. blok (0 = fra)"
         },
         "data_description": {
+          "forecast_model": "Den nye model rækker op til ni dage frem i stedet for fem og angiver et interval omkring hver prognosepris. Uden API-nøgle viser begge prisen for 48 timer. Du kan altid skifte tilbage; dine entiteter og planlagte timer bevares.",
           "horizon_hours": "API'en rapporterer den faktisk tilladte horisont som en diagnosticeringssensor.",
           "window_hours": "Længden af det billigste og grønneste sammenhængende tidsvindue. Kvarter kan også bruges, for eksempel 3.5 til en opladning på tre en halv time. Prognosekvaliteten ved siden af opgøres for den nærmeste hele time.",
           "price_resolution": "Børsen prissætter hvert kvarter, men mange aftaler afregner stadig timegennemsnittet af de kvarterer. Vælg kun timeaftalen, hvis din regning gør det samme; priser, planer og vinduer regner så i hele timer.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Kunne ikke oprette forbindelse til Energy Price Forecast EU.",
       "invalid_auth": "API-nøglen blev afvist eller er ikke godkendt.",
       "invalid_response": "API'en returnerede et uventet svar.",
+      "horizon_needs_new_model": "Mere end 120 timer kræver den nye prognosemodel. Vælg den ovenfor, eller vælg en kortere horisont.",
+      "block_exceeds_horizon": "En blok på over 120 timer kræver en prognose, der er mindst lige så lang. Vælg en længere horisont eller en kortere blok.",
+      "model_unavailable": "Den nye prognosemodel findes ikke for dette marked lige nu. Vælg den nuværende model, eller prøv igen senere.",
       "retail_not_supported": "Der findes intet estimat for dette marked. Vælg i stedet den egne formel.",
       "postal_code_required": "Estimatet for Tyskland kræver et postnummer.",
       "invalid_postal_code": "Indtast et 5-cifret tysk postnummer.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Nuværende model (op til 5 dage)",
+        "v2": "Ny model (beta, op til 9 dage)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 timer",
+        "48": "48 timer",
+        "72": "72 timer (API-nøgle)",
+        "120": "120 timer, 5 dage (API-nøgle)",
+        "168": "168 timer, 7 dage (API-nøgle, ny model)",
+        "240": "Alle 9 dage (API-nøgle, ny model)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Fra",

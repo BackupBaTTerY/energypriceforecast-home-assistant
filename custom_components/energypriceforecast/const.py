@@ -18,13 +18,38 @@ PRICES_API_URL: Final = (
 )
 DEFAULT_HORIZON_HOURS: Final = 48
 
+# The second forecast model, up to nine days instead of five. The same two
+# endpoints under /api/v2/, with the same field names plus a few new ones.
+# A choice, never a silent switch: an entry without the key is on the current
+# model, and the new one is not replaced by the old when it is unavailable.
+NEW_MODEL_API_URL: Final = (
+    "https://api.energypriceforecast.eu/api/v2/home-assistant/summary"
+)
+NEW_MODEL_PRICES_API_URL: Final = (
+    "https://api.energypriceforecast.eu/api/v2/home-assistant/prices"
+)
+CONF_FORECAST_MODEL: Final = "forecast_model"
+# Stored as the API version, because "current" and "new" stop being true
+# one day while a stored value has to keep meaning the same thing.
+FORECAST_MODEL_CURRENT: Final = "v1"
+FORECAST_MODEL_NEW: Final = "v2"
+FORECAST_MODELS: Final[tuple[str, ...]] = (
+    FORECAST_MODEL_CURRENT,
+    FORECAST_MODEL_NEW,
+)
+DEFAULT_FORECAST_MODEL: Final = FORECAST_MODEL_CURRENT
+
 # The horizons the config flow offers, and the ceiling everything else clamps
-# to. The API accepts hours=168 as a request parameter, but the forecast
-# itself never produces more than 120 hours of data. Offering more would
+# to. The API accepts hours=168 as a request parameter, but the current model
+# never produces more than 120 hours of data. Offering more for it would
 # promise coverage that never arrives, and the "Allowed horizon" diagnostic
 # sensor would then contradict the value the user just picked.
 HORIZON_HOURS_OPTIONS: Final[tuple[int, ...]] = (24, 48, 72, 120)
 MAX_HORIZON_HOURS: Final = 120
+# Only with the new model; the form refuses them for the current one. 240 is
+# what the API calls "everything": the forecast ends with the ninth day, so
+# the used horizon is some hours less, depending on the time of day.
+NEW_MODEL_HORIZON_HOURS_OPTIONS: Final[tuple[int, ...]] = (168, 240)
 
 DEFAULT_WINDOW_HOURS: Final = 4
 DEFAULT_UPDATE_INTERVAL_MINUTES: Final = 30
@@ -197,8 +222,9 @@ CONF_CHEAPEST_HOURS_WINDOW_HOURS: Final = "cheapest_hours_window_hours"
 DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS: Final = 24
 MIN_CHEAPEST_HOURS_WINDOW_HOURS: Final = 2
 # A block can never be longer than the forecast that has to cover it, or no
-# plan could ever be published for it.
-MAX_CHEAPEST_HOURS_WINDOW_HOURS: Final = MAX_HORIZON_HOURS
+# plan could ever be published for it. A whole week needs the new model; the
+# form checks that for every block longer than MAX_HORIZON_HOURS.
+MAX_CHEAPEST_HOURS_WINDOW_HOURS: Final = 168
 CONF_CHEAPEST_HOURS_START_HOUR: Final = "cheapest_hours_start_hour"
 DEFAULT_CHEAPEST_HOURS_START_HOUR: Final = 0
 

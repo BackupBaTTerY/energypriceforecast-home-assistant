@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Strompreis- und CO2-Prognose hinzufügen",
-        "description": "Wähle einen Markt und den Prognosehorizont. Der öffentliche Zugang liefert aktuell bis zu 48 Stunden; ein berechtigter API-Key kann bis zu 120 Stunden freischalten.",
+        "description": "Wähle einen Markt und den Prognosehorizont. Der öffentliche Zugang liefert aktuell bis zu 48 Stunden; ein berechtigter API-Key kann bis zu 120 Stunden freischalten, mit dem neuen Modell neun Tage.",
         "data": {
           "market": "Markt oder Preiszone",
+          "forecast_model": "Prognosemodell",
           "horizon_hours": "Gewünschter Horizont",
           "window_hours": "Dauer des besten Fensters",
           "api_key": "API-Key (optional)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)"
         },
         "data_description": {
+          "forecast_model": "Das neue Modell reicht bis zu neun statt fünf Tage voraus und gibt zu jedem Prognosepreis eine Spanne an. Ohne API-Key zeigen beide den Preis für 48 Stunden. Du kannst jederzeit zurückwechseln; Entitäten und geplante Stunden bleiben erhalten.",
           "horizon_hours": "Den tatsächlich erlaubten Horizont zeigt die Integration als Diagnose-Sensor an.",
           "window_hours": "Länge des günstigsten und des grünsten zusammenhängenden Zeitfensters. Viertelstunden sind möglich, etwa 3.5 für eine Ladung, die dreieinhalb Stunden dauert. Die Prognosequalität daneben wird für die nächstliegende volle Stunde ausgewiesen.",
           "api_key": "Für den öffentlichen Zugang leer lassen. Der Schlüssel wird im Home-Assistant-Konfigurationseintrag gespeichert.",
@@ -140,6 +142,7 @@
         "description": "Lass das API-Key-Feld leer, um den aktuell gespeicherten Schlüssel zu behalten.",
         "data": {
           "market": "Markt oder Preiszone",
+          "forecast_model": "Prognosemodell",
           "horizon_hours": "Gewünschter Horizont",
           "window_hours": "Dauer des besten Fensters",
           "api_key": "Neuer API-Key (optional)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)"
         },
         "data_description": {
+          "forecast_model": "Das neue Modell reicht bis zu neun statt fünf Tage voraus und gibt zu jedem Prognosepreis eine Spanne an. Ohne API-Key zeigen beide den Preis für 48 Stunden. Du kannst jederzeit zurückwechseln; Entitäten und geplante Stunden bleiben erhalten.",
           "horizon_hours": "Den tatsächlich erlaubten Horizont zeigt die Integration als Diagnose-Sensor an.",
           "window_hours": "Länge des günstigsten und des grünsten zusammenhängenden Zeitfensters. Viertelstunden sind möglich, etwa 3.5 für eine Ladung, die dreieinhalb Stunden dauert. Die Prognosequalität daneben wird für die nächstliegende volle Stunde ausgewiesen.",
           "price_resolution": "Die Börse rechnet je Viertelstunde, viele Verträge rechnen aber weiterhin das Stundenmittel ab. Wähle den stündlichen Tarif nur, wenn deine Rechnung das auch tut; Preise, Pläne und Fenster rechnen dann mit ganzen Stunden.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Energy Price Forecast EU ist gerade nicht erreichbar.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder ist nicht berechtigt.",
       "invalid_response": "Die API hat eine unerwartete Antwort geliefert.",
+      "horizon_needs_new_model": "Mehr als 120 Stunden gibt es nur mit dem neuen Prognosemodell. Wähle es oben aus oder nimm einen kürzeren Horizont.",
+      "block_exceeds_horizon": "Ein Block über 120 Stunden braucht eine mindestens so lange Prognose. Wähle einen längeren Horizont oder einen kürzeren Block.",
+      "model_unavailable": "Das neue Prognosemodell gibt es für diesen Markt gerade nicht. Wähle das heutige Modell oder versuche es später noch einmal.",
       "retail_not_supported": "Für diesen Markt gibt es keine Schätzung. Wähle stattdessen die eigene Formel.",
       "postal_code_required": "Die Schätzung für Deutschland braucht eine Postleitzahl.",
       "invalid_postal_code": "Bitte eine 5-stellige deutsche Postleitzahl eingeben.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Heutiges Modell (bis 5 Tage)",
+        "v2": "Neues Modell (Beta, bis 9 Tage)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 Stunden",
+        "48": "48 Stunden",
+        "72": "72 Stunden (API-Key)",
+        "120": "120 Stunden, 5 Tage (API-Key)",
+        "168": "168 Stunden, 7 Tage (API-Key, neues Modell)",
+        "240": "Alle 9 Tage (API-Key, neues Modell)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Aus",

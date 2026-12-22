@@ -100,9 +100,10 @@
       },
       "user": {
         "title": "Přidat předpověď ceny elektřiny a CO2",
-        "description": "Vyberte trh a horizont předpovědi. Veřejný přístup aktuálně poskytuje až 48 hodin; oprávněný API klíč může odemknout až 120 hodin.",
+        "description": "Vyberte trh a horizont předpovědi. Veřejný přístup aktuálně poskytuje až 48 hodin; oprávněný API klíč může odemknout až 120 hodin, s novým modelem devět dní.",
         "data": {
           "market": "Trh nebo cenová zóna",
+          "forecast_model": "Model předpovědi",
           "horizon_hours": "Požadovaný horizont",
           "window_hours": "Délka nejlepšího okna",
           "api_key": "API klíč (volitelný)",
@@ -119,6 +120,7 @@
           "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)"
         },
         "data_description": {
+          "forecast_model": "Nový model vidí až devět dní dopředu místo pěti a ke každé předpovězené ceně uvádí rozpětí. Bez API klíče ukazují oba cenu na 48 hodin. Kdykoli se můžete vrátit; entity a naplánované hodiny zůstanou.",
           "horizon_hours": "API hlásí skutečně povolený horizont jako diagnostický senzor.",
           "window_hours": "Délka nejlevnějšího a nejzelenějšího souvislého časového okna. Lze zadat i čtvrthodiny, například 3.5 pro nabíjení trvající tři a půl hodiny. Údaj o kvalitě predikce vedle se uvádí pro nejbližší celou hodinu.",
           "api_key": "Ponechte prázdné pro veřejný přístup. Klíč se ukládá do konfiguračního záznamu Home Assistant.",
@@ -140,6 +142,7 @@
         "description": "Ponechte pole API klíče prázdné, chcete-li zachovat aktuálně uložený klíč.",
         "data": {
           "market": "Trh nebo cenová zóna",
+          "forecast_model": "Model předpovědi",
           "horizon_hours": "Požadovaný horizont",
           "window_hours": "Délka nejlepšího okna",
           "api_key": "Nový API klíč (volitelný)",
@@ -156,6 +159,7 @@
           "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)"
         },
         "data_description": {
+          "forecast_model": "Nový model vidí až devět dní dopředu místo pěti a ke každé předpovězené ceně uvádí rozpětí. Bez API klíče ukazují oba cenu na 48 hodin. Kdykoli se můžete vrátit; entity a naplánované hodiny zůstanou.",
           "horizon_hours": "API hlásí skutečně povolený horizont jako diagnostický senzor.",
           "window_hours": "Délka nejlevnějšího a nejzelenějšího souvislého časového okna. Lze zadat i čtvrthodiny, například 3.5 pro nabíjení trvající tři a půl hodiny. Údaj o kvalitě predikce vedle se uvádí pro nejbližší celou hodinu.",
           "price_resolution": "Burza oceňuje každou čtvrthodinu, ale mnoho smluv stále účtuje hodinový průměr těchto čtvrthodin. Hodinový tarif zvolte jen tehdy, když to tak dělá i vaše vyúčtování; ceny, plány a okna pak počítají s celými hodinami.",
@@ -177,6 +181,9 @@
       "cannot_connect": "Nepodařilo se připojit k Energy Price Forecast EU.",
       "invalid_auth": "API klíč byl odmítnut nebo není autorizován.",
       "invalid_response": "API vrátilo neočekávanou odpověď.",
+      "horizon_needs_new_model": "Více než 120 hodin umí jen nový model předpovědi. Vyberte ho výše, nebo zvolte kratší horizont.",
+      "block_exceeds_horizon": "Blok delší než 120 hodin potřebuje alespoň stejně dlouhou předpověď. Zvolte delší horizont, nebo kratší blok.",
+      "model_unavailable": "Nový model předpovědi pro tento trh právě není k dispozici. Zvolte současný model, nebo to zkuste později.",
       "retail_not_supported": "Pro tento trh není odhad k dispozici. Zvolte místo toho vlastní vzorec.",
       "postal_code_required": "Odhad pro Německo vyžaduje PSČ.",
       "invalid_postal_code": "Zadejte 5místné německé PSČ.",
@@ -232,6 +239,22 @@
     }
   },
   "selector": {
+    "forecast_model": {
+      "options": {
+        "v1": "Současný model (až 5 dní)",
+        "v2": "Nový model (beta, až 9 dní)"
+      }
+    },
+    "horizon_hours": {
+      "options": {
+        "24": "24 hodin",
+        "48": "48 hodin",
+        "72": "72 hodin (API klíč)",
+        "120": "120 hodin, 5 dní (API klíč)",
+        "168": "168 hodin, 7 dní (API klíč, nový model)",
+        "240": "Všech 9 dní (API klíč, nový model)"
+      }
+    },
     "tou_source": {
       "options": {
         "off": "Vypnuto",

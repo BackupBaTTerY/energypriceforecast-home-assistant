@@ -620,7 +620,7 @@ There are two forecasts to choose from, in the setup dialog and later under
 | Looks ahead, with an API key | up to 5 days | up to 9 days |
 | Looks ahead, without a key | 48 hours | 48 hours |
 | Range around each forecast price | no | yes |
-| Error per day ahead | no | yes, in **Forecast accuracy** |
+| Error per day ahead | no | yes, in **Forecast accuracy**, once a market has enough days |
 
 - **For all nine days** choose *All 9 days* as the horizon. *Used horizon* then
   shows some hours less than 240, because the forecast ends with the ninth day.

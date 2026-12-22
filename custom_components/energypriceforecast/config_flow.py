@@ -52,6 +52,7 @@ from .const import (
     CONF_POSTAL_CODE,
     CONF_PRICE_RESOLUTION,
     CONF_RETAIL_FACTOR,
+    CONF_RETAIL_FORMULA_YEAR,
     CONF_RETAIL_PRICING,
     CONF_RETAIL_SOURCE,
     CONF_RETAIL_SURCHARGE,
@@ -768,12 +769,19 @@ _TARIFF_KEYS = _MANUAL_KEYS | {CONF_TOU_TARIFF}
 # The same idea for the retail price: a postal code belongs to the estimate,
 # factor and surcharge to the formula, and neither to "off".
 _RETAIL_KEYS = frozenset(
-    {CONF_POSTAL_CODE, CONF_RETAIL_FACTOR, CONF_RETAIL_SURCHARGE}
+    {
+        CONF_POSTAL_CODE,
+        CONF_RETAIL_FACTOR,
+        CONF_RETAIL_SURCHARGE,
+        CONF_RETAIL_FORMULA_YEAR,
+    }
 )
 _KEPT_RETAIL_KEYS = {
     RETAIL_SOURCE_OFF: frozenset(),
     RETAIL_SOURCE_ESTIMATE: frozenset({CONF_POSTAL_CODE}),
-    RETAIL_SOURCE_FORMULA: frozenset({CONF_RETAIL_FACTOR, CONF_RETAIL_SURCHARGE}),
+    RETAIL_SOURCE_FORMULA: frozenset(
+        {CONF_RETAIL_FACTOR, CONF_RETAIL_SURCHARGE, CONF_RETAIL_FORMULA_YEAR}
+    ),
 }
 _KEPT_TARIFF_KEYS = {
     TOU_SOURCE_OFF: frozenset(),
@@ -1022,6 +1030,8 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if factor > 0:
                 self._data[CONF_RETAIL_FACTOR] = factor
                 self._data[CONF_RETAIL_SURCHARGE] = surcharge
+                # Saving the numbers checks them for this year (1.24.1).
+                self._data[CONF_RETAIL_FORMULA_YEAR] = dt_util.now().year
                 return await self._async_tariff_step()
             errors["base"] = "invalid_retail_factor"
         return self.async_show_form(

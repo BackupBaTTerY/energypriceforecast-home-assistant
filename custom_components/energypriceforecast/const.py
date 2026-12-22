@@ -9,7 +9,7 @@ NAME: Final = "Energy Price Forecast EU"
 # from. Must equal manifest.json's version - test_version.py enforces that,
 # because this drifted to 0.1.0 for ten releases and every request from
 # every user was mislabelled the whole time.
-VERSION: Final = "1.24.0"
+VERSION: Final = "1.24.1"
 DEFAULT_API_URL: Final = (
     "https://api.energypriceforecast.eu/api/v1/home-assistant/summary"
 )
@@ -58,6 +58,10 @@ MAX_RETAIL_FACTOR: Final = 10.0
 # koruna and krona as well as euro, and negative for contracts with a
 # discount on the day-ahead price.
 CONF_RETAIL_SURCHARGE: Final = "retail_surcharge"
+# The local year in which factor and surcharge were last saved or confirmed
+# (1.24.1). Grid fees and levies usually change on 1 January; from then on a
+# notice under Settings > Repairs asks to check them (formula_check.py).
+CONF_RETAIL_FORMULA_YEAR: Final = "retail_formula_year"
 DEFAULT_RETAIL_SURCHARGE: Final = 0.0
 MIN_RETAIL_SURCHARGE: Final = -100.0
 MAX_RETAIL_SURCHARGE: Final = 100.0

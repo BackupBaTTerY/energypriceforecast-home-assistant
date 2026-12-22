@@ -46,6 +46,8 @@ REQUIRED_SECTIONS = (
     ("entity", "binary_sensor"),
     # The Repairs notice of 1.23.0: without it the notice has no words.
     ("issues", "late_prices"),
+    # The yearly formula check of 1.24.1, with its confirm step.
+    ("issues", "formula_check"),
 )
 
 

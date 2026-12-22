@@ -571,7 +571,10 @@ The day-ahead price is not what you pay. Under **Retail price** choose
 **Off**, our **Estimate** of the all-in price (DE, NL, DK1, DK2, AT,
 NO1-NO5; Germany needs a postal code for the local grid fee) or your **Own
 formula** - day-ahead price × factor + surcharge, in every market. The plans
-are then built on the price you actually pay.
+are then built on the price you actually pay. Grid fees and levies usually
+change on 1 January, and a formula does not follow them by itself: since
+*1.24.1* a notice under **Settings > Repairs** asks every new year to check
+its numbers.
 [Details](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/tariffs.md#retail-price-estimate-or-your-own-formula-160)
 
 ## Time-of-day grid charges *(1.7.0)*
@@ -1011,7 +1014,7 @@ it writes before you save it, and never paste your API key.
 <summary>Facts for the AI assistant (copy this first)</summary>
 
 ```
-Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.0)
+Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.1)
 
 What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
 Horizon: 48 hours free, up to 120 hours with a Private Pro API key.
@@ -1027,7 +1030,7 @@ Entities (English display names):
 - Cheapest hours active (binary sensor): on during the N cheapest hours of each block; they need not be contiguous. Next cheapest hour carries the whole plan in its hours attribute. Only exists when a cheapest-hours count is set. Weekend cheapest hours active, Most expensive hours active and Cleanest hours active work the same way.
 - A plan is locked once picked. It is re-picked once when published prices replace the forecast it was built on. While the forecast does not cover a whole block, the plan entities are unavailable, not off.
 - Combined score now (sensor): 0-100, higher is better, price and CO2 together.
-- Current retail price (sensor, only if enabled): the price I pay, from the integration's estimate (DE, NL, DK, AT, NO) or my own formula, including time-of-day grid charges. Same raw_* attributes.
+- Current retail price (sensor, only if enabled): the price I pay, from the integration's estimate (DE, NL, DK, AT, NO) or my own formula, including time-of-day grid charges. Same raw_* attributes. With an own formula, a notice under Settings > Repairs asks each 1 January to check its factor and surcharge.
 - Published prices missing (binary sensor): on while the current slot is still a forecast. While it is on and no own price source is set, Home Assistant also lists a notice under Settings > Repairs.
 - Price spike possible (binary sensor, disabled by default, AT BE CZ DE DK1 DK2 FR NL): about one mark in seven is a real spike over a year; use it only for cheap precautions.
 - Forecast quality, Forecast accuracy, Cheaper day decision (sensors): measured forecast quality for my market.

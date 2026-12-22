@@ -320,6 +320,20 @@
     "late_prices": {
       "title": "Les prix officiels pour {market} sont en retard",
       "description": "Le prix du créneau en cours n'est que notre prévision : les prix day-ahead officiels pour {market} ne nous sont pas encore parvenus. Notre source sous licence libre a parfois plusieurs heures de retard.\n\nSi vous utilisez l'intégration Nord Pool ou ENTSO-e, elle dispose généralement de ces prix peu après l'enchère. Choisissez son capteur de prix hors TVA sous **Paramètres > Appareils et services > Energy Price Forecast EU > Configurer**, et ses prix remplacent les heures de prévision qu'ils couvrent.\n\nCet avis disparaît de lui-même dès que les prix officiels arrivent ou qu'une source est définie."
+    },
+    "formula_check": {
+      "title": "Vérifiez votre formule de prix final pour {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vérifiez votre formule pour {year}",
+            "description": "Les tarifs de réseau, les contributions et les taxes changent généralement le 1er janvier. Votre propre formule pour {market} ne suit pas ces changements d'elle-même : elle utilise toujours le facteur **{factor}** et le supplément **{surcharge}** par kWh.\n\nComparez le supplément avec les prix de votre fournisseur et de votre gestionnaire de réseau pour {year}.\n\n- **Toujours correct ?** Validez, et cet avis ne reviendra que l'an prochain.\n- **À modifier ?** Fermez cette fenêtre et changez les valeurs sous **Paramètres > Appareils et services > Energy Price Forecast EU > ⋮ > Reconfigurer**. Cela supprime aussi l'avis."
+          }
+        },
+        "abort": {
+          "entry_removed": "Ce marché n'est plus configuré."
+        }
+      }
     }
   }
 }

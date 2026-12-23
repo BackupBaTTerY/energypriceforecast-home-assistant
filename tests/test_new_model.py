@@ -132,11 +132,15 @@ def _prices(new_model: bool) -> dict:
     }
 
 
-def _mock_api(aioclient_mock) -> None:
-    aioclient_mock.get(DEFAULT_API_URL, json=_summary(False))
-    aioclient_mock.get(PRICES_API_URL, json=_prices(False))
-    aioclient_mock.get(NEW_MODEL_API_URL, json=_summary(True))
-    aioclient_mock.get(NEW_MODEL_PRICES_API_URL, json=_prices(True))
+def _mock_api(aioclient_mock, market: str = "DE") -> None:
+    for url, payload in (
+        (DEFAULT_API_URL, _summary(False)),
+        (PRICES_API_URL, _prices(False)),
+        (NEW_MODEL_API_URL, _summary(True)),
+        (NEW_MODEL_PRICES_API_URL, _prices(True)),
+    ):
+        # The client refuses an answer for another market.
+        aioclient_mock.get(url, json={**payload, "country": market})
 
 
 def _paths(aioclient_mock) -> set[str]:
@@ -347,7 +351,7 @@ async def test_a_zone_of_the_new_model_asks_for_it(
 ) -> None:
     """Neither refused without a reason nor moved to the new model silently."""
     freezer.move_to(NOW)
-    _mock_api(aioclient_mock)
+    _mock_api(aioclient_mock, market)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -370,7 +374,7 @@ async def test_a_zone_of_the_new_model_cannot_go_back(
     hass, aioclient_mock, freezer
 ) -> None:
     freezer.move_to(NOW)
-    _mock_api(aioclient_mock)
+    _mock_api(aioclient_mock, "EE")
     entry = await _setup(hass, market="EE", forecast_model="v2")
     result = await entry.start_reconfigure_flow(hass)
     result = await hass.config_entries.flow.async_configure(

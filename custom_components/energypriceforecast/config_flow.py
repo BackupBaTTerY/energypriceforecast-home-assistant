@@ -98,6 +98,7 @@ from .const import (
     DOMAIN,
     HORIZON_HOURS_OPTIONS,
     NEW_MODEL_HORIZON_HOURS_OPTIONS,
+    NEW_MODEL_ONLY_MARKETS,
     DATAHUB_MARKETS,
     DEFAULT_FORECAST_MODEL,
     FORECAST_MODEL_NEW,
@@ -701,6 +702,16 @@ def _validate_retail_selection(data: dict[str, Any]) -> str | None:
     return None
 
 
+def _validate_market_selection(data: dict[str, Any]) -> str | None:
+    """Four zones exist only in the new model, so they need it chosen."""
+    if (
+        data[CONF_MARKET] in NEW_MODEL_ONLY_MARKETS
+        and data.get(CONF_FORECAST_MODEL) != FORECAST_MODEL_NEW
+    ):
+        return "market_needs_new_model"
+    return None
+
+
 def _validate_horizon_selection(data: dict[str, Any]) -> str | None:
     """Check that the chosen model can deliver the horizon and the block.
 
@@ -894,6 +905,7 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             error = (
                 _validate_retail_selection(normalized)
                 or _validate_tariff_selection(normalized)
+                or _validate_market_selection(normalized)
                 or _validate_horizon_selection(normalized)
                 or _validate_cheapest_hours_selection(normalized)
                 or await self._async_check(normalized)
@@ -938,6 +950,7 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 error = (
                     _validate_retail_selection(normalized)
                     or _validate_tariff_selection(normalized)
+                    or _validate_market_selection(normalized)
                     or _validate_horizon_selection(normalized)
                     or _validate_cheapest_hours_selection(normalized)
                     or await self._async_check(normalized)

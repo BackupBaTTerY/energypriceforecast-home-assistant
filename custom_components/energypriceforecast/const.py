@@ -146,9 +146,9 @@ DEFAULT_TOU_WINTER_TO: Final = 3
 
 # A tariff window is stated in the market's own clock, not in the clock of
 # whoever configured Home Assistant, and not every market is on Central
-# European Time: Portugal is an hour behind it, Finland, Greece, Bulgaria and
-# Romania an hour ahead. Each entry is the zone the API itself reports for
-# that market, so a window of "22 to 6" means the same hours here as on the
+# European Time: Portugal and Ireland are an hour behind it, Finland, Greece,
+# Bulgaria, Romania and the Baltic states an hour ahead. Each entry is the
+# zone the API itself reports for that market, so a window of "22 to 6" means the same hours here as on the
 # grid operator's price sheet. test_markets.py keeps the list complete.
 MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "AT": "Europe/Vienna",
@@ -159,6 +159,7 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "DE": "Europe/Berlin",
     "DK1": "Europe/Copenhagen",
     "DK2": "Europe/Copenhagen",
+    "EE": "Europe/Tallinn",
     "ES": "Europe/Madrid",
     "FI": "Europe/Helsinki",
     "FR": "Europe/Paris",
@@ -166,6 +167,7 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "GR": "Europe/Athens",
     "HR": "Europe/Zagreb",
     "HU": "Europe/Budapest",
+    "IE": "Europe/Dublin",
     "ITN": "Europe/Rome",
     "IT_CNOR": "Europe/Rome",
     "IT_CSUD": "Europe/Rome",
@@ -173,6 +175,8 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "IT_CALA": "Europe/Rome",
     "IT_SICI": "Europe/Rome",
     "IT_SARD": "Europe/Rome",
+    "LT": "Europe/Vilnius",
+    "LV": "Europe/Riga",
     "NL": "Europe/Amsterdam",
     "NO1": "Europe/Oslo",
     "NO2": "Europe/Oslo",
@@ -284,8 +288,13 @@ FORECAST_ONLY_MARKETS: Final[frozenset[str]] = frozenset(
     {
         "NO1", "NO3", "NO4", "NO5", "SE1", "SE2", "FI", "RO", "SK", "GR", "BG", "HR",
         "IT_CNOR", "IT_CSUD", "IT_SUD", "IT_CALA", "IT_SICI", "IT_SARD", "GB",
+        "EE", "LV", "LT", "IE",
     }
 )
+
+# Zones only the new forecast model covers. The dialog refuses them together
+# with the current model instead of switching the model behind the user's back.
+NEW_MODEL_ONLY_MARKETS: Final[frozenset[str]] = frozenset({"EE", "LV", "LT", "IE"})
 
 # Markets where the API can compute an assumption-based retail (all-in)
 # price - the "estimate" retail source. Germany additionally requires a
@@ -347,6 +356,7 @@ MARKETS: Final[dict[str, str]] = {
     "DE": "Germany",
     "DK1": "Denmark DK1",
     "DK2": "Denmark DK2",
+    "EE": "Estonia (new model only)",
     "ES": "Spain",
     "FI": "Finland",
     "FR": "France",
@@ -354,6 +364,7 @@ MARKETS: Final[dict[str, str]] = {
     "GR": "Greece",
     "HR": "Croatia",
     "HU": "Hungary",
+    "IE": "Ireland (new model only)",
     "ITN": "Italy North (ITN)",
     "IT_CNOR": "Italy Centre-North (IT_CNOR)",
     "IT_CSUD": "Italy Centre-South (IT_CSUD)",
@@ -361,6 +372,8 @@ MARKETS: Final[dict[str, str]] = {
     "IT_CALA": "Italy Calabria (IT_CALA)",
     "IT_SICI": "Italy Sicily (IT_SICI)",
     "IT_SARD": "Italy Sardinia (IT_SARD)",
+    "LT": "Lithuania (new model only)",
+    "LV": "Latvia (new model only)",
     "NL": "Netherlands",
     "NO1": "Norway NO1",
     "NO2": "Norway NO2",

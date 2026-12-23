@@ -181,6 +181,7 @@
       "cannot_connect": "Nepodařilo se připojit k Energy Price Forecast EU.",
       "invalid_auth": "API klíč byl odmítnut nebo není autorizován.",
       "invalid_response": "API vrátilo neočekávanou odpověď.",
+      "market_needs_new_model": "Tento trh je k dispozici jen s novým modelem předpovědi. Vyberte ho výše.",
       "horizon_needs_new_model": "Více než 120 hodin umí jen nový model předpovědi. Vyberte ho výše, nebo zvolte kratší horizont.",
       "block_exceeds_horizon": "Blok delší než 120 hodin potřebuje alespoň stejně dlouhou předpověď. Zvolte delší horizont, nebo kratší blok.",
       "model_unavailable": "Nový model předpovědi pro tento trh právě není k dispozici. Zvolte současný model, nebo to zkuste později.",

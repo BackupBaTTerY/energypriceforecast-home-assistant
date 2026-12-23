@@ -341,6 +341,45 @@ async def test_the_dialog_saves_the_new_model(hass, aioclient_mock, freezer) -> 
     assert aioclient_mock.mock_calls[0][1].query["hours"] == "240"
 
 
+@pytest.mark.parametrize("market", ["EE", "LV", "LT", "IE"])
+async def test_a_zone_of_the_new_model_asks_for_it(
+    hass, aioclient_mock, freezer, market
+) -> None:
+    """Neither refused without a reason nor moved to the new model silently."""
+    freezer.move_to(NOW)
+    _mock_api(aioclient_mock)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    refused = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**FORM, "market": market}
+    )
+    assert refused["errors"]["base"] == "market_needs_new_model"
+    assert not aioclient_mock.mock_calls
+
+    result = await hass.config_entries.flow.async_configure(
+        refused["flow_id"], {**FORM, "market": market, "forecast_model": "v2"}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"]["market"] == market
+    assert result["data"]["forecast_model"] == "v2"
+
+
+async def test_a_zone_of_the_new_model_cannot_go_back(
+    hass, aioclient_mock, freezer
+) -> None:
+    freezer.move_to(NOW)
+    _mock_api(aioclient_mock)
+    entry = await _setup(hass, market="EE", forecast_model="v2")
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**FORM, "market": "EE", "forecast_model": "v1"}
+    )
+    assert result["errors"]["base"] == "market_needs_new_model"
+    assert entry.data["forecast_model"] == "v2"
+
+
 async def test_the_dialog_says_when_the_new_model_is_not_there_yet(
     hass, aioclient_mock
 ) -> None:

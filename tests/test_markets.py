@@ -14,6 +14,7 @@ from custom_components.energypriceforecast.const import (
     FORECAST_ONLY_MARKETS,
     MARKETS,
     MARKET_TIME_ZONES,
+    NEW_MODEL_ONLY_MARKETS,
 )
 
 # Added in 1.8.0, after the API started serving them.
@@ -43,6 +44,14 @@ def test_croatia_gets_only_the_forecast_hungary_and_slovenia_real_prices() -> No
     assert "HR" in FORECAST_ONLY_MARKETS
     assert "HU" not in FORECAST_ONLY_MARKETS
     assert "SI" not in FORECAST_ONLY_MARKETS
+
+
+def test_the_41_zones_and_the_four_that_need_the_new_model() -> None:
+    """Added in 1.25.0; the API passes on no exchange prices for them."""
+    assert len(MARKETS) == 41
+    assert NEW_MODEL_ONLY_MARKETS == {"EE", "LV", "LT", "IE"}
+    assert NEW_MODEL_ONLY_MARKETS <= set(MARKETS)
+    assert NEW_MODEL_ONLY_MARKETS <= FORECAST_ONLY_MARKETS
 
 
 def test_every_market_has_its_own_clock() -> None:
@@ -84,6 +93,10 @@ def test_every_zone_is_a_real_one(zone) -> None:
         ("HR", "Europe/Zagreb"),
         ("HU", "Europe/Budapest"),
         ("SI", "Europe/Ljubljana"),
+        ("EE", "Europe/Tallinn"),
+        ("LV", "Europe/Riga"),
+        ("LT", "Europe/Vilnius"),
+        ("IE", "Europe/Dublin"),
     ],
 )
 def test_the_zones_that_are_easy_to_get_wrong(market, zone) -> None:

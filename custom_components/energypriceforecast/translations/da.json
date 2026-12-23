@@ -181,6 +181,7 @@
       "cannot_connect": "Kunne ikke oprette forbindelse til Energy Price Forecast EU.",
       "invalid_auth": "API-nøglen blev afvist eller er ikke godkendt.",
       "invalid_response": "API'en returnerede et uventet svar.",
+      "market_needs_new_model": "Dette marked findes kun med den nye prognosemodel. Vælg den ovenfor.",
       "horizon_needs_new_model": "Mere end 120 timer kræver den nye prognosemodel. Vælg den ovenfor, eller vælg en kortere horisont.",
       "block_exceeds_horizon": "En blok på over 120 timer kræver en prognose, der er mindst lige så lang. Vælg en længere horisont eller en kortere blok.",
       "model_unavailable": "Den nye prognosemodel findes ikke for dette marked lige nu. Vælg den nuværende model, eller prøv igen senere.",

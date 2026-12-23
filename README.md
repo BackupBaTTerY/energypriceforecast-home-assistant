@@ -4,7 +4,7 @@
 
 Home Assistant integration for electricity-price and consumption-based CO2
 forecasts from [Energy Price Forecast EU](https://energypriceforecast.eu/),
-for 37 price zones across Europe. Installable straight from the HACS default
+for 41 price zones across Europe. Installable straight from the HACS default
 store.
 
 The integration combines published day-ahead prices with forecast values for
@@ -162,7 +162,7 @@ integration shows the figures for yours as entities.
   or Swedish krona instead of euro, at the ECB's daily reference rate
 - Optional **own price source** *(1.21.0)* - day-ahead prices from your Nord
   Pool or ENTSO-e sensor replace the forecast hours they cover: usually
-  earlier than ours, and in 19 zones the only way to real prices
+  earlier than ours, and in 23 zones the only way to real prices
 - Configurable poll interval (15-120 minutes)
 - Access and horizon diagnostics, with API key and postal code redacted
 - Multiple market entries, for example DK1 and DK2
@@ -172,7 +172,16 @@ integration shows the figures for yours as entities.
 
 AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5,
 PL, PT, RO, SE1-SE4, SI, SK and the seven Italian price zones: ITN, IT_CNOR,
-IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD.
+IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD. With the
+[new forecast model](#current-or-new-forecast-model-1250) also EE, LV, LT and
+IE.
+
+**Estonia, Latvia, Lithuania and Ireland join in 1.25.0**, in euro and only
+with the new model: choose it in the same dialog, otherwise the dialog says so.
+They show only our forecast; an [own price source](#your-own-price-source-1210)
+from Nord Pool (Baltic states) or ENTSO-e brings the real prices. CO2 is there
+from the start. All four are new, so expect larger errors than in long-running
+markets and look at the forecast accuracy before you plan around them.
 
 **Great Britain is new and still finding its feet.** Three things to know
 before you plan a load by it:
@@ -855,9 +864,9 @@ Assistant and are never sent anywhere.
   20 November 2026 the German day was missing altogether. Nord Pool and
   ENTSO-e usually have tomorrow's prices shortly after the auction at
   midday, and the plans and the current price use them straight away.
-- **In 19 zones it is the only way to real prices.** For NO1, NO3-NO5, SE1,
-  SE2, FI, RO, SK, GR, BG, HR, GB and the six Italian zones other than ITN we
-  may not pass on exchange prices, only our forecast. With your own source you
+- **In 23 zones it is the only way to real prices.** For NO1, NO3-NO5, SE1,
+  SE2, FI, EE, LV, LT, IE, RO, SK, GR, BG, HR, GB and the six Italian zones
+  other than ITN we may not pass on exchange prices, only our forecast. With your own source you
   see the real prices for today and tomorrow there too.
 
 **Setting it up**, in three steps:
@@ -1046,7 +1055,7 @@ it writes before you save it, and never paste your API key.
 ```
 Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.1)
 
-What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
+What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 41 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD, and only with the new forecast model EE, LV, LT, IE.
 Horizon: 48 hours free, up to 120 hours with a Private Pro API key, or all
 9 days with the new forecast model (beta, chosen under Reconfigure).
 Units: market currency per kWh, usually EUR/kWh (DK: DKK, NO: NOK, CH: CHF, RO: RON, GB: GBP; optionally CZK, PLN or SEK). CO2 in gCO2/kWh.

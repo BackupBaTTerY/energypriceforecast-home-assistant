@@ -181,6 +181,7 @@
       "cannot_connect": "Could not connect to Energy Price Forecast EU.",
       "invalid_auth": "The API key was rejected or is not authorized.",
       "invalid_response": "The API returned an unexpected response.",
+      "market_needs_new_model": "This market is only available with the new forecast model. Choose it above.",
       "horizon_needs_new_model": "More than 120 hours needs the new forecast model. Choose it above, or a shorter horizon.",
       "block_exceeds_horizon": "A block longer than 120 hours needs a forecast at least as long. Choose a longer horizon or a shorter block.",
       "model_unavailable": "The new forecast model is not available for this market right now. Choose the current model or try again later.",

@@ -181,6 +181,7 @@
       "cannot_connect": "Kan geen verbinding maken met Energy Price Forecast EU.",
       "invalid_auth": "De API-sleutel is geweigerd of niet geautoriseerd.",
       "invalid_response": "De API heeft een onverwacht antwoord gegeven.",
+      "market_needs_new_model": "Deze markt is er alleen met het nieuwe prognosemodel. Kies dat hierboven.",
       "horizon_needs_new_model": "Meer dan 120 uur kan alleen met het nieuwe prognosemodel. Kies dat hierboven of neem een kortere horizon.",
       "block_exceeds_horizon": "Een blok langer dan 120 uur heeft een minstens even lange prognose nodig. Kies een langere horizon of een korter blok.",
       "model_unavailable": "Het nieuwe prognosemodel is er voor deze markt op dit moment niet. Kies het huidige model of probeer het later opnieuw.",

@@ -181,6 +181,7 @@
       "cannot_connect": "Impossible de se connecter à Energy Price Forecast EU.",
       "invalid_auth": "La clé API a été rejetée ou n'est pas autorisée.",
       "invalid_response": "L'API a renvoyé une réponse inattendue.",
+      "market_needs_new_model": "Ce marché n'est disponible qu'avec le nouveau modèle de prévision. Choisissez-le ci-dessus.",
       "horizon_needs_new_model": "Au-delà de 120 heures, il faut le nouveau modèle de prévision. Choisissez-le ci-dessus ou prenez un horizon plus court.",
       "block_exceeds_horizon": "Un bloc de plus de 120 heures demande une prévision au moins aussi longue. Choisissez un horizon plus long ou un bloc plus court.",
       "model_unavailable": "Le nouveau modèle de prévision n'est pas disponible pour ce marché en ce moment. Choisissez le modèle actuel ou réessayez plus tard.",

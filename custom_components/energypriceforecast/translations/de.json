@@ -181,6 +181,7 @@
       "cannot_connect": "Energy Price Forecast EU ist gerade nicht erreichbar.",
       "invalid_auth": "Der API-Key wurde abgelehnt oder ist nicht berechtigt.",
       "invalid_response": "Die API hat eine unerwartete Antwort geliefert.",
+      "market_needs_new_model": "Diesen Markt gibt es nur mit dem neuen Prognosemodell. Wähle es oben aus.",
       "horizon_needs_new_model": "Mehr als 120 Stunden gibt es nur mit dem neuen Prognosemodell. Wähle es oben aus oder nimm einen kürzeren Horizont.",
       "block_exceeds_horizon": "Ein Block über 120 Stunden braucht eine mindestens so lange Prognose. Wähle einen längeren Horizont oder einen kürzeren Block.",
       "model_unavailable": "Das neue Prognosemodell gibt es für diesen Markt gerade nicht. Wähle das heutige Modell oder versuche es später noch einmal.",

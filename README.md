@@ -843,9 +843,9 @@ the windows and the plans match your bill.
 
 **Published prices missing** is a binary sensor with the `problem` device
 class. It is on when the price for the slot running **right now** is a
-forecast rather than a published day-ahead price - which only happens when
-an exchange did not publish - so an automation can stop trusting the
-current price for that hour.
+forecast rather than a published day-ahead price: the price did not reach us,
+or it is a zone where we only pass on the forecast. An automation can then
+stop trusting the current price for that hour.
 
 Since *1.23.0* a notice under **Settings > Repairs** goes with it while no
 [own price source](#your-own-price-source-1210) is set, because Nord Pool

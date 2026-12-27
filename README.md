@@ -48,8 +48,8 @@ pay, grid charges, your own Nord Pool or ENTSO-e prices.
 | Run devices at the right time | [Which plan should I use?](#which-plan-should-i-use) · [Switching a device](#switching-a-device-with-the-plan) · [Blueprints](#ready-made-automations-blueprints) · [Home batteries](#home-batteries-emhass-and-predbat) |
 | See the price you actually pay | [Retail price](#retail-price-estimate-or-your-own-formula-160) · [Grid charges](#time-of-day-grid-charges-170) · [Hourly or quarter-hourly](#hourly-or-quarter-hourly-tariff-1120) · [Your currency](#prices-in-your-own-currency-140) |
 | Get official prices sooner | [Your own price source](#your-own-price-source-1210) · [When official prices are missing](#when-the-official-prices-are-missing-1150) |
-| Look further ahead | [48 or 120 hours](#horizon-48-hours-free-120-hours-with-private-pro) |
-| Chart it | [Build a price chart](#build-a-price-chart) |
+| Look further ahead | [48 or 120 hours](#horizon-48-hours-free-120-hours-with-private-pro) · [Up to nine days, new model](#current-or-new-forecast-model-200) |
+| Chart it | [Build a price chart](#build-a-price-chart) · [Dashboard examples with pictures](https://energypriceforecast.eu/en/home-assistant-electricity-price-dashboard/) |
 | Let an AI help | [Using it with an AI assistant](#using-it-with-an-ai-assistant) |
 | Get help | [Support](#support) · [Privacy](#privacy) |
 
@@ -63,7 +63,8 @@ needs a look further ahead than tomorrow. This integration:
 - **fills the hours nobody has published yet** with a forecast, kept apart
   from the published prices, so an automation can plan before the auction:
   48 hours ahead for free, up to 120 hours - five days - with
-  [Private Pro](#horizon-48-hours-free-120-hours-with-private-pro);
+  [Private Pro](#horizon-48-hours-free-120-hours-with-private-pro), and up to
+  nine days with the [new model](#current-or-new-forecast-model-200) (beta);
 - **turns it into decisions**: cheapest window, cheapest-hours plan, "is now
   a good time", the same for CO2 - ready-made entities, no templates;
 - **tells you how good the forecast is in your market**, measured every day
@@ -173,10 +174,10 @@ integration shows the figures for yours as entities.
 AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5,
 PL, PT, RO, SE1-SE4, SI, SK and the seven Italian price zones: ITN, IT_CNOR,
 IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD. With the
-[new forecast model](#current-or-new-forecast-model-1260) also EE, LV, LT and
+[new forecast model](#current-or-new-forecast-model-200) also EE, LV, LT and
 IE.
 
-**Estonia, Latvia, Lithuania and Ireland join in 1.26.0**, in euro and only
+**Estonia, Latvia, Lithuania and Ireland join in 2.0.0**, in euro and only
 with the new model: choose it in the same dialog, otherwise the dialog says so.
 They show only our forecast; an [own price source](#your-own-price-source-1210)
 from Nord Pool (Baltic states) or ENTSO-e brings the real prices. CO2 is there
@@ -621,7 +622,7 @@ key there, or leave the field empty to carry on with public access and its
 48-hour horizon. A network problem is not mistaken for a bad key: that
 simply retries.
 
-### Current or new forecast model *(1.26.0)*
+### Current or new forecast model *(2.0.0)*
 
 There are two forecasts to choose from, in the setup dialog and later under
 **Reconfigure**. The current model stays the default: an update moves nobody.
@@ -648,7 +649,7 @@ There are two forecasts to choose from, in the setup dialog and later under
   it is not available for your market, the integration says so.
 
 A chart with all nine days and the range as a band is under
-[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-1260).
+[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-200).
 
 ### Who gains from five days
 
@@ -1174,6 +1175,7 @@ API key and postal code are removed from it.
   for something that is broken; the form asks for the version, market and
   time zone, and takes the diagnostics file
 - [Setup documentation](https://energypriceforecast.eu/en/home-assistant-electricity-price-co2-forecast/)
+- [Dashboard examples with pictures](https://energypriceforecast.eu/en/home-assistant-electricity-price-dashboard/)
 - [Home Assistant community topic](https://community.home-assistant.io/t/free-electricity-price-and-co2-forecast-api-for-home-assistant-automations/1014796) -
   to read along and see what others built
 - Email: [contact@energypriceforecast.eu](mailto:contact@energypriceforecast.eu)

@@ -344,9 +344,9 @@ A smaller version with only the three price lines, for three days and with
 The comparison idea was inspired by
 [Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
 
-### Nine days with the range (new model) *(1.26.0)*
+### Nine days with the range (new model) *(2.0.0)*
 
-With the [new forecast model](../README.md#current-or-new-forecast-model-1260)
+With the [new forecast model](../README.md#current-or-new-forecast-model-200)
 and *All 9 days* as the horizon, this chart shows the whole forecast with the
 range around it as a light band. Grey marks the last days in zones where they
 are only a rough level. On the current model the chart works too, but without

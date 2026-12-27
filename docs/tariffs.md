@@ -55,17 +55,34 @@ reconfigure it:
 |---|---|---|
 | Off | Day-ahead prices only | all |
 | Estimate | Our assumption-based all-in price: grid fee, levies, supplier markup and VAT. Germany needs a postal code for the local grid fee | DE, NL, DK1, DK2, AT, NO1-NO5 |
-| Own formula | Day-ahead price × **factor** + **surcharge** | all |
+| Own formula | Day-ahead price plus your **surcharges** and **VAT** | all |
 
 Since *1.11.0* the choice decides what is asked next, on a page of its own:
-**Own formula** asks for the factor and the surcharge, the **estimate** in
+**Own formula** asks for its two numbers, the **estimate** in
 Germany asks for the postal code, and the estimate elsewhere and **Off** ask
 for nothing more. Reconfiguring opens that page with the values in use. What
 belongs to a source you switch away from is not kept: the entry stores only
 what the chosen source uses, so no postal code is sent for a market that
 prices nothing by it.
 
-**The formula** is *retail price = day-ahead price × factor + surcharge*.
+**Enter it like your bill** *(1.25.0)*. A new formula asks for
+
+- **VAT** in percent, and
+- **Surcharges per kWh excl. VAT**: the sum of every per-kWh item on your bill
+  except the exchange price - supplier markup, grid charge, electricity tax,
+  levies. Type it in the unit your price sensors show, so 16.59 ct becomes
+  0.1659 EUR/kWh. Leave out monthly base fees. The amount may be negative, for
+  a contract that discounts the exchange price.
+
+A German example, in ct/kWh without VAT: procurement 1.81, grid charge 8.46,
+concession fee 1.32, electricity tax 2.05 and three levies of 0.941, 0.446 and
+1.56 make 16.59. With 19% VAT, an exchange price of 3.11 ct becomes
+(3.11 + 16.59) × 1.19 = 23.44 ct/kWh.
+
+**Or as factor and surcharge.** Tick *Enter factor and surcharge instead* and
+the same formula appears as *day-ahead price × factor + surcharge*, converted
+for you. Formulas saved before 1.25.0 open this way; tick the box there to
+switch to VAT and net amounts. The price is the same either way.
 
 - **Factor** multiplies the day-ahead price. Your VAT goes here: 1.21 for
   21%, 1.19 for 19%, 1.25 for 25%. A supplier fee charged as a percentage of
@@ -82,6 +99,27 @@ A Dutch example: 21% VAT, 9.161 ct/kWh energy tax and a supplier markup of
 2 ct/kWh, both before VAT. Factor **1.21**, surcharge
 (0.09161 + 0.02) × 1.21 = **0.1350**. At a day-ahead price of 10 ct/kWh the
 retail price is 0.10 × 1.21 + 0.1350 = 0.256 EUR/kWh.
+
+### Prices from a later date *(1.25.0)*
+
+Tick *Prices change on a later date* below the formula, and the next page asks
+for the day and the numbers that apply from then on. *Add another change* asks
+for one more, for example the electricity tax on 1 January and the grid charge
+on 1 February. Each change starts at 0:00 local time of your market and
+replaces the formula before it.
+
+Every hour is priced with the formula of its own day, in the forecast as well.
+So a plan that reaches past the change already knows which hours get cheaper.
+As with [time-of-day grid charges](#time-of-day-grid-charges-170), the plans
+take this into account, while the *cheapest window* is chosen by the API on
+the day-ahead price alone.
+
+**Reconfigure** shows the formula in use and the changes ahead on its first
+page. Once a change has started, its numbers become the formula and the old
+ones are dropped the next time you save. To remove a change, tick *Discard
+this change* on its page. **Current retail price** lists changes ahead in its
+`formula_changes` attribute; `formula_factor` and `formula_surcharge` are
+always the ones in force now.
 
 ### Check the formula every new year *(1.24.1)*
 
@@ -101,14 +139,16 @@ operator's prices for the new year, then either
 
 Either way the notice stays away until the next 1 January. Formulas saved
 before 1.24.1 count as checked in 2026, so their first notice comes on
-1 January 2027. The estimate needs no such check: its assumptions are
+1 January 2027. If you have already entered a change dated January to March of
+the new year, there is no notice *(1.25.0)*. The estimate needs no such check: its assumptions are
 updated on the server.
 
 **What it changes.** The [retail entities](../README.md#with-retail-pricing-enabled)
 appear, and the cheapest-hours and weekend plans are priced in retail terms,
 so their average price and saving match your bill. The hours they pick are
 the ones the day-ahead price would pick: a positive factor and a fixed
-surcharge cannot make one hour cheaper than another if it was not already. The saving shrinks, because the
+surcharge cannot make one hour cheaper than another if it was not already.
+Only a change on a later date can, for hours on either side of it. The saving shrinks, because the
 surcharge adds the same amount to every hour - that smaller number is the
 honest one. The formula is applied inside Home Assistant to prices the
 integration fetches anyway, so it costs no extra request.

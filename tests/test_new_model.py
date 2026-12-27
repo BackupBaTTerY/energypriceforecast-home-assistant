@@ -479,3 +479,28 @@ def test_a_real_price_from_the_own_source_has_no_range() -> None:
     assert "value_low" not in replaced and "value_high" not in replaced
     # The forecast after it keeps its own.
     assert merged["entries"][5]["value_low"] is not None
+
+
+def test_the_range_follows_a_formula_with_a_later_date() -> None:
+    """Nine days reach past a price change, and so does the range."""
+    from datetime import date, timezone
+
+    from custom_components.energypriceforecast.formula_dates import (
+        FormulaChange,
+        FormulaDates,
+    )
+    from custom_components.energypriceforecast.retail_formula import apply_to_series
+
+    slot = {"value": 0.10, "value_low": 0.05, "value_high": 0.15}
+    series = {"entries": [
+        {**slot, "start": "2026-12-31T22:00:00Z", "end": "2026-12-31T23:00:00Z"},
+        {**slot, "start": "2027-01-01T00:00:00Z", "end": "2027-01-01T01:00:00Z"},
+    ]}
+    dates = FormulaDates(
+        1.0, 0.20, (FormulaChange(date(2027, 1, 1), 1.0, 0.18),), timezone.utc
+    )
+
+    before, after = apply_to_series(series, 1.0, 0.20, None, dates)["entries"]
+
+    assert (before["value_low"], before["value_high"]) == pytest.approx((0.25, 0.35))
+    assert (after["value_low"], after["value_high"]) == pytest.approx((0.23, 0.33))

@@ -12,16 +12,54 @@
           "postal_code": "Used to look up the local grid fee."
         }
       },
+      "retail_net": {
+        "title": "Your own price",
+        "description": "Retail price = (day-ahead price + net amount) × VAT, in {unit}. Enter the numbers the way your bill lists them.",
+        "data": {
+          "retail_vat": "VAT",
+          "retail_net_amount": "Surcharges per kWh excl. VAT",
+          "retail_add_change": "Prices change on a later date",
+          "retail_switch_input": "Enter factor and surcharge instead"
+        },
+        "data_description": {
+          "retail_vat": "Your VAT rate in percent, e.g. 19. Enter 0 if you pay none.",
+          "retail_net_amount": "The sum of all per-kWh items on your bill except the exchange price, without VAT: supplier markup, grid charge, electricity tax and levies. In the unit of the price sensors, so 16.59 ct becomes 0.1659. Leave out monthly base fees. Grid charges that change with the time of day go into \"Time-of-day grid charges\" instead.",
+          "retail_add_change": "Asks for the new numbers and the day they start on the next page. Hours from that day on are priced with them, also in the forecast.",
+          "retail_switch_input": "Shows the same formula as factor and surcharge including VAT, e.g. for a supplier fee in percent of the exchange price."
+        }
+      },
       "retail_formula": {
         "title": "Your own formula",
-        "description": "Retail price = day-ahead price × factor + surcharge, in {unit}. Only these two numbers are used.",
+        "description": "Retail price = day-ahead price × factor + surcharge, in {unit}.",
         "data": {
           "retail_factor": "Factor",
-          "retail_surcharge": "Surcharge per kWh incl. VAT"
+          "retail_surcharge": "Surcharge per kWh incl. VAT",
+          "retail_add_change": "Prices change on a later date",
+          "retail_switch_input": "Enter VAT and net amounts instead"
         },
         "data_description": {
           "retail_factor": "Multiplies the day-ahead price, e.g. 1.21 for 21% VAT.",
-          "retail_surcharge": "Fixed amount per kWh including VAT, added after the factor, in the unit of the price sensors - e.g. 0.1350 for 13.50 ct/kWh. Supplier fees, energy tax and any per-kWh grid charge belong here. Grid charges that change with the time of day go into \"Time-of-day grid charges\" instead."
+          "retail_surcharge": "Fixed amount per kWh including VAT, added after the factor, in the unit of the price sensors - e.g. 0.1350 for 13.50 ct/kWh. Supplier fees, energy tax and any per-kWh grid charge belong here. Grid charges that change with the time of day go into \"Time-of-day grid charges\" instead.",
+          "retail_add_change": "Asks for the new numbers and the day they start on the next page. Hours from that day on are priced with them, also in the forecast.",
+          "retail_switch_input": "Shows the same formula as a VAT rate and an amount without VAT, the way most bills list it."
+        }
+      },
+      "retail_change": {
+        "title": "Prices from a later date",
+        "description": "From this day on, 0:00, these numbers replace the earlier ones. Amounts in {unit}.",
+        "data": {
+          "retail_valid_from": "Valid from",
+          "retail_vat": "VAT",
+          "retail_net_amount": "Surcharges per kWh excl. VAT",
+          "retail_factor": "Factor",
+          "retail_surcharge": "Surcharge per kWh incl. VAT",
+          "retail_remove_change": "Discard this change",
+          "retail_add_change": "Add another change"
+        },
+        "data_description": {
+          "retail_valid_from": "Must be after today. Numbers that already apply belong on the page before.",
+          "retail_remove_change": "Tick this and submit to remove the change.",
+          "retail_add_change": "For example when taxes change on 1 January and grid charges on 1 February."
         }
       },
       "tariff_prefill": {
@@ -125,7 +163,7 @@
           "window_hours": "Length of the cheapest and greenest continuous window. You can ask for quarter hours, for example 3.5 for a charge that takes three and a half. The forecast-quality figure beside it is reported for the nearest whole hour.",
           "api_key": "Leave empty for public access. The key is stored in the Home Assistant config entry.",
           "price_resolution": "Exchanges price every quarter hour, but many contracts still bill the hourly mean of those quarters. Choose the hourly tariff only if your bill works that way; prices, plans and windows then use whole hours.",
-          "retail_source": "Estimate: our assumption-based all-in price (grid fee, levies, VAT), only for DE, NL, DK, AT and NO; Germany needs a postal code. Own formula: day-ahead price × factor + surcharge, in every market. Either way the plans are then built on the retail price.",
+          "retail_source": "Estimate: our assumption-based all-in price (grid fee, levies, VAT), only for DE, NL, DK, AT and NO; Germany needs a postal code. Own formula: day-ahead price plus your own surcharges and VAT, in every market - the numbers are asked on the next page. Either way the plans are then built on the retail price.",
           "tou_source": "Grid charges that change with the time of day, priced inside your own formula - its factor adds the VAT to them. Enter the windows and amounts from your price sheet; in Norway they can be prefilled from your grid operator, in Denmark they are looked up automatically. Needs \"Own formula\" as the retail price.",
           "local_currency": "Converts prices from euro into Czech koruna (CZ), Polish złoty (PL) or Swedish krona (SE1-SE4) at the ECB's daily reference rate. Denmark and Norway always get their own currency; all other markets stay in euro. Switching changes the unit of the price sensors, so Home Assistant starts their long-term statistics afresh.",
           "update_interval_minutes": "How often to poll the API. Data resolution is 15 minutes, so shorter intervals rarely add new information.",
@@ -139,7 +177,7 @@
       },
       "reconfigure": {
         "title": "Reconfigure forecast",
-        "description": "Leave the API-key field empty to keep the currently stored key.",
+        "description": "Leave the API-key field empty to keep the currently stored key.{formula}",
         "data": {
           "market": "Market or price zone",
           "forecast_model": "Forecast model",
@@ -163,7 +201,7 @@
           "horizon_hours": "The API reports the actually permitted horizon as a diagnostic sensor.",
           "window_hours": "Length of the cheapest and greenest continuous window. You can ask for quarter hours, for example 3.5 for a charge that takes three and a half. The forecast-quality figure beside it is reported for the nearest whole hour.",
           "price_resolution": "Exchanges price every quarter hour, but many contracts still bill the hourly mean of those quarters. Choose the hourly tariff only if your bill works that way; prices, plans and windows then use whole hours.",
-          "retail_source": "Estimate: our assumption-based all-in price (grid fee, levies, VAT), only for DE, NL, DK, AT and NO; Germany needs a postal code. Own formula: day-ahead price × factor + surcharge, in every market. Either way the plans are then built on the retail price.",
+          "retail_source": "Estimate: our assumption-based all-in price (grid fee, levies, VAT), only for DE, NL, DK, AT and NO; Germany needs a postal code. Own formula: day-ahead price plus your own surcharges and VAT, in every market - the numbers are asked on the next page. Either way the plans are then built on the retail price.",
           "tou_source": "Grid charges that change with the time of day, priced inside your own formula - its factor adds the VAT to them. Enter the windows and amounts from your price sheet; in Norway they can be prefilled from your grid operator, in Denmark they are looked up automatically. Needs \"Own formula\" as the retail price.",
           "local_currency": "Converts prices from euro into Czech koruna (CZ), Polish złoty (PL) or Swedish krona (SE1-SE4) at the ECB's daily reference rate. Denmark and Norway always get their own currency; all other markets stay in euro. Switching changes the unit of the price sensors, so Home Assistant starts their long-term statistics afresh.",
           "update_interval_minutes": "How often to poll the API. Data resolution is 15 minutes, so shorter intervals rarely add new information.",
@@ -197,7 +235,10 @@
       "datahub_unavailable": "Energi Data Service could not be reached. Submit again to retry.",
       "cheapest_hours_exceeds_window": "Cheapest hours per block cannot be greater than the block length.",
       "greenest_hours_exceeds_window": "The number of cleanest hours cannot be greater than the block length.",
-      "expensive_hours_exceeds_window": "The number of expensive hours cannot be greater than the block length."
+      "expensive_hours_exceeds_window": "The number of expensive hours cannot be greater than the block length.",
+      "retail_amount_in_cents": "This amount is too high. Enter it in the unit of the price sensors, not in cents: 0.1659 instead of 16.59.",
+      "retail_change_not_ahead": "The change must start after today. Enter numbers that already apply on the first formula page.",
+      "retail_change_same_day": "There is already a change on this day."
     },
     "abort": {
       "reauth_successful": "The API key was updated.",
@@ -281,63 +322,173 @@
         "estimate": "Estimate (DE, NL, DK, AT, NO)",
         "formula": "Own formula (all markets)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Your formula now: (day-ahead price + [net] [unit]) plus [vat]% VAT",
+        "now_gross": "Your formula now: day-ahead price × [factor] + [surcharge] [unit]",
+        "later_net": "From [date]: (day-ahead price + [net] [unit]) plus [vat]% VAT",
+        "later_gross": "From [date]: day-ahead price × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Current price"},
-      "current_co2": {"name": "Current CO2 intensity"},
-      "cheapest_window_average_price": {"name": "Cheapest window average price"},
-      "cheapest_window_start": {"name": "Cheapest window start"},
-      "cheapest_window_end": {"name": "Cheapest window end"},
-      "greenest_window_average_co2": {"name": "Greenest window average CO2"},
-      "greenest_window_start": {"name": "Greenest window start"},
-      "greenest_window_end": {"name": "Greenest window end"},
-      "combined_window_score": {"name": "Combined window score (deprecated)"},
-      "combined_score_now": {"name": "Combined score now"},
-      "combined_window_start": {"name": "Combined window start"},
-      "combined_window_end": {"name": "Combined window end"},
-      "allowed_horizon": {"name": "Allowed horizon"},
-      "used_horizon": {"name": "Used horizon"},
-      "api_key_state": {"name": "API-key status"},
-      "last_update": {"name": "Last API update"},
-      "price_series": {"name": "Price forecast series"},
-      "co2_series": {"name": "CO2 forecast series"},
-      "retail_current_price": {"name": "Current retail price"},
-      "cheapest_hours_next_start": {"name": "Next cheapest hour"},
-      "weekend_hours_next_start": {"name": "Next weekend cheapest hour"},
-      "expensive_hours_next_start": {"name": "Next expensive hour"},
-      "expensive_hours_average_price": {"name": "Most expensive hours average price"},
-      "expensive_hours_surcharge": {"name": "Most expensive hours surcharge"},
-      "greenest_hours_next_start": {"name": "Next cleanest hour"},
-      "greenest_hours_average_co2": {"name": "Cleanest hours average CO2"},
-      "greenest_hours_saving": {"name": "Cleanest hours saving"},
-      "retail_cheapest_window_average_price": {"name": "Cheapest window average retail price"},
-      "retail_cheapest_window_start": {"name": "Cheapest window start (retail)"},
-      "retail_cheapest_window_end": {"name": "Cheapest window end (retail)"},
-      "cheapest_window_remaining": {"name": "Cheapest window remaining"},
-      "greenest_window_remaining": {"name": "Greenest window remaining"},
-      "price_source": {"name": "Price source"},
-      "cheapest_hours_average_price": {"name": "Cheapest hours average price"},
-      "cheapest_hours_saving": {"name": "Cheapest hours saving"},
-      "weekend_hours_average_price": {"name": "Weekend hours average price"},
-      "weekend_hours_saving": {"name": "Weekend hours saving"},
-      "forecast_quality": {"name": "Forecast quality"},
-      "forecast_accuracy": {"name": "Forecast accuracy"},
-      "cheaper_day_decision": {"name": "Cheaper day decision"},
-      "news": {"name": "News"}
+      "current_price": {
+        "name": "Current price"
+      },
+      "current_co2": {
+        "name": "Current CO2 intensity"
+      },
+      "cheapest_window_average_price": {
+        "name": "Cheapest window average price"
+      },
+      "cheapest_window_start": {
+        "name": "Cheapest window start"
+      },
+      "cheapest_window_end": {
+        "name": "Cheapest window end"
+      },
+      "greenest_window_average_co2": {
+        "name": "Greenest window average CO2"
+      },
+      "greenest_window_start": {
+        "name": "Greenest window start"
+      },
+      "greenest_window_end": {
+        "name": "Greenest window end"
+      },
+      "combined_window_score": {
+        "name": "Combined window score (deprecated)"
+      },
+      "combined_score_now": {
+        "name": "Combined score now"
+      },
+      "combined_window_start": {
+        "name": "Combined window start"
+      },
+      "combined_window_end": {
+        "name": "Combined window end"
+      },
+      "allowed_horizon": {
+        "name": "Allowed horizon"
+      },
+      "used_horizon": {
+        "name": "Used horizon"
+      },
+      "api_key_state": {
+        "name": "API-key status"
+      },
+      "last_update": {
+        "name": "Last API update"
+      },
+      "price_series": {
+        "name": "Price forecast series"
+      },
+      "co2_series": {
+        "name": "CO2 forecast series"
+      },
+      "retail_current_price": {
+        "name": "Current retail price"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Next cheapest hour"
+      },
+      "weekend_hours_next_start": {
+        "name": "Next weekend cheapest hour"
+      },
+      "expensive_hours_next_start": {
+        "name": "Next expensive hour"
+      },
+      "expensive_hours_average_price": {
+        "name": "Most expensive hours average price"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Most expensive hours surcharge"
+      },
+      "greenest_hours_next_start": {
+        "name": "Next cleanest hour"
+      },
+      "greenest_hours_average_co2": {
+        "name": "Cleanest hours average CO2"
+      },
+      "greenest_hours_saving": {
+        "name": "Cleanest hours saving"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Cheapest window average retail price"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Cheapest window start (retail)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Cheapest window end (retail)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Cheapest window remaining"
+      },
+      "greenest_window_remaining": {
+        "name": "Greenest window remaining"
+      },
+      "price_source": {
+        "name": "Price source"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Cheapest hours average price"
+      },
+      "cheapest_hours_saving": {
+        "name": "Cheapest hours saving"
+      },
+      "weekend_hours_average_price": {
+        "name": "Weekend hours average price"
+      },
+      "weekend_hours_saving": {
+        "name": "Weekend hours saving"
+      },
+      "forecast_quality": {
+        "name": "Forecast quality"
+      },
+      "forecast_accuracy": {
+        "name": "Forecast accuracy"
+      },
+      "cheaper_day_decision": {
+        "name": "Cheaper day decision"
+      },
+      "news": {
+        "name": "News"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Cheapest window active"},
-      "greenest_window_active": {"name": "Greenest window active"},
-      "is_in_cheapest_hours": {"name": "Cheapest hours active"},
-      "is_in_weekend_hours": {"name": "Weekend cheapest hours active"},
-      "is_in_expensive_hours": {"name": "Most expensive hours active"},
-      "is_in_greenest_hours": {"name": "Cleanest hours active"},
-      "prices_unpublished": {"name": "Published prices missing"},
-      "price_spike_possible": {"name": "Price spike possible"},
-      "combined_window_active": {"name": "Combined window active"},
-      "retail_cheapest_window_active": {"name": "Cheapest window active (retail)"}
+      "cheapest_window_active": {
+        "name": "Cheapest window active"
+      },
+      "greenest_window_active": {
+        "name": "Greenest window active"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Cheapest hours active"
+      },
+      "is_in_weekend_hours": {
+        "name": "Weekend cheapest hours active"
+      },
+      "is_in_expensive_hours": {
+        "name": "Most expensive hours active"
+      },
+      "is_in_greenest_hours": {
+        "name": "Cleanest hours active"
+      },
+      "prices_unpublished": {
+        "name": "Published prices missing"
+      },
+      "price_spike_possible": {
+        "name": "Price spike possible"
+      },
+      "combined_window_active": {
+        "name": "Combined window active"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Cheapest window active (retail)"
+      }
     }
   },
   "issues": {
@@ -352,6 +503,20 @@
           "confirm": {
             "title": "Check your formula for {year}",
             "description": "Grid fees, levies and taxes usually change on 1 January. Your own formula for {market} does not follow them by itself: it still uses factor **{factor}** and surcharge **{surcharge}** per kWh.\n\nCompare the surcharge with the prices of your supplier and grid operator for {year}.\n\n- **Still right?** Submit, and this notice stays away until next year.\n- **Needs changing?** Close this and change the numbers under **Settings > Devices & services > Energy Price Forecast EU > ⋮ > Reconfigure**. That clears the notice too."
+          }
+        },
+        "abort": {
+          "entry_removed": "This market is no longer configured."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Check your retail price formula for {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check your formula for {year}",
+            "description": "Grid fees, levies and taxes usually change on 1 January. Your own formula for {market} does not follow them by itself: it still adds **{net}** per kWh before VAT and **{vat}%** VAT.\n\nCompare the surcharge with the prices of your supplier and grid operator for {year}.\n\n- **Still right?** Submit, and this notice stays away until next year.\n- **Needs changing?** Close this and change the numbers under **Settings > Devices & services > Energy Price Forecast EU > ⋮ > Reconfigure**. That clears the notice too."
           }
         },
         "abort": {

@@ -48,6 +48,13 @@ BASE_USER_INPUT = {
 
 async def _formula_step(hass, result, factor=1.19, surcharge=0.1):
     """Walk through the step that asks for the formula's two numbers."""
+    if result["step_id"] == "retail_net":
+        # A new formula opens as VAT and net amount; these tests type the
+        # two stored numbers directly.
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {"retail_vat": 0, "retail_net_amount": 0, "retail_switch_input": True},
+        )
     assert result["step_id"] == "retail_formula"
     return await hass.config_entries.flow.async_configure(
         result["flow_id"],
@@ -122,10 +129,12 @@ async def test_user_flow_accepts_an_own_formula_in_any_market(hass) -> None:
         )
         # The first form no longer asks for the numbers: they get a step of
         # their own, and only when a formula was chosen.
-        assert result["step_id"] == "retail_formula"
+        assert result["step_id"] == "retail_net"
         assert {str(key) for key in result["data_schema"].schema} == {
-            "retail_factor",
-            "retail_surcharge",
+            "retail_vat",
+            "retail_net_amount",
+            "retail_add_change",
+            "retail_switch_input",
         }
         result = await _formula_step(hass, result, factor=1.21, surcharge=0.02)
 

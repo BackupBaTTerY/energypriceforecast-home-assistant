@@ -59,6 +59,8 @@ def test_the_notice_names_the_numbers_in_use() -> None:
         "market": "DE",
         "factor": "1.19",
         "surcharge": "0.2306935",
+        "vat": "19",
+        "net": "0.19386008",
         "year": "2027",
     }
 

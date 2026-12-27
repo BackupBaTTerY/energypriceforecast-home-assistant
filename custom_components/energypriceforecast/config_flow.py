@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from datetime import date
 from typing import Any
 
 import voluptuous as vol
@@ -14,6 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    DateSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -27,6 +29,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from .api import (
@@ -54,11 +57,19 @@ from .const import (
     CONF_OWN_PRICE_ENTITY,
     CONF_POSTAL_CODE,
     CONF_PRICE_RESOLUTION,
+    CONF_RETAIL_ADD_CHANGE,
+    CONF_RETAIL_CHANGES,
     CONF_RETAIL_FACTOR,
     CONF_RETAIL_FORMULA_YEAR,
+    CONF_RETAIL_INPUT,
+    CONF_RETAIL_NET,
     CONF_RETAIL_PRICING,
+    CONF_RETAIL_REMOVE_CHANGE,
     CONF_RETAIL_SOURCE,
     CONF_RETAIL_SURCHARGE,
+    CONF_RETAIL_SWITCH,
+    CONF_RETAIL_VALID_FROM,
+    CONF_RETAIL_VAT,
     CONF_TOU_LOW_END,
     CONF_TOU_LOW_START,
     CONF_TOU_LOW_WINDOWS,
@@ -95,6 +106,8 @@ from .const import (
     DEFAULT_UPDATE_INTERVAL_MINUTES,
     DEFAULT_WEEKEND_HOURS_COUNT,
     DEFAULT_WINDOW_HOURS,
+    DEFAULT_TIME_ZONE,
+    MARKET_TIME_ZONES,
     DOMAIN,
     HORIZON_HOURS_OPTIONS,
     NEW_MODEL_HORIZON_HOURS_OPTIONS,
@@ -110,19 +123,24 @@ from .const import (
     MAX_EXPENSIVE_HOURS_COUNT,
     MAX_GREENEST_HOURS_COUNT,
     MAX_HORIZON_HOURS,
+    MAX_PLAUSIBLE_SURCHARGE,
     MAX_RETAIL_FACTOR,
     MAX_RETAIL_SURCHARGE,
+    MAX_RETAIL_VAT,
     MAX_TOU_RATE,
     MAX_UPDATE_INTERVAL_MINUTES,
     MAX_WEEKEND_HOURS_COUNT,
     MIN_CHEAPEST_HOURS_WINDOW_HOURS,
     MIN_RETAIL_FACTOR,
     MIN_RETAIL_SURCHARGE,
+    MIN_RETAIL_VAT,
     MIN_TOU_RATE,
     MIN_UPDATE_INTERVAL_MINUTES,
     PRICE_RESOLUTIONS,
     PRICE_RESOLUTION_QUARTER_HOURLY,
     POSTAL_CODE_MARKETS,
+    RETAIL_INPUT_GROSS,
+    RETAIL_INPUT_NET,
     RETAIL_MARKETS,
     RETAIL_SOURCE_ESTIMATE,
     RETAIL_SOURCE_FORMULA,
@@ -133,6 +151,15 @@ from .const import (
     TOU_SOURCE_MANUAL,
     TOU_SOURCE_OFF,
     TOU_SOURCES,
+)
+from .formula_dates import (
+    FormulaChange,
+    formula_dates,
+    from_net,
+    next_start,
+    store_changes,
+    stored_changes,
+    to_net,
 )
 from .dk_datahub import DatahubError, DatahubTariff, async_list_household_tariffs
 from .own_price_source import (
@@ -553,42 +580,93 @@ def _postal_schema(defaults: dict[str, Any]) -> vol.Schema:
     )
 
 
-def _formula_schema(defaults: dict[str, Any]) -> vol.Schema:
-    """Factor and surcharge, and nothing else.
+def _formula_fields(
+    mode: str, factor: float, surcharge: float
+) -> dict[vol.Marker, NumberSelector]:
+    """The two numbers of one formula, the way the user types them.
 
     Money is entered to whatever precision the contract states, and Home
     Assistant refuses a numeric step below 0.001: "any" is the only step
     that neither blocks 0.1350 nor marks it invalid.
     """
-    amount = NumberSelectorConfig(
-        min=MIN_RETAIL_SURCHARGE,
-        max=MAX_RETAIL_SURCHARGE,
-        step="any",
-        mode=NumberSelectorMode.BOX,
-    )
+
+    def number(low: float, high: float, unit: str | None = None) -> NumberSelector:
+        config = NumberSelectorConfig(
+            min=low, max=high, step="any", mode=NumberSelectorMode.BOX
+        )
+        if unit is not None:
+            config["unit_of_measurement"] = unit
+        return NumberSelector(config)
+
+    if mode == RETAIL_INPUT_NET:
+        vat, net = to_net(factor, surcharge)
+        return {
+            vol.Required(CONF_RETAIL_VAT, default=vat): number(
+                MIN_RETAIL_VAT, MAX_RETAIL_VAT, "%"
+            ),
+            vol.Required(CONF_RETAIL_NET, default=net): number(
+                MIN_RETAIL_SURCHARGE, MAX_RETAIL_SURCHARGE
+            ),
+        }
+    return {
+        vol.Optional(CONF_RETAIL_FACTOR, default=factor): number(
+            MIN_RETAIL_FACTOR, MAX_RETAIL_FACTOR
+        ),
+        vol.Optional(CONF_RETAIL_SURCHARGE, default=surcharge): number(
+            MIN_RETAIL_SURCHARGE, MAX_RETAIL_SURCHARGE
+        ),
+    }
+
+
+def _formula_schema(mode: str, factor: float, surcharge: float) -> vol.Schema:
+    """Today's formula, and the two ways on from it."""
     return vol.Schema(
         {
-            vol.Optional(
-                CONF_RETAIL_FACTOR,
-                default=float(
-                    defaults.get(CONF_RETAIL_FACTOR, DEFAULT_RETAIL_FACTOR)
-                ),
-            ): NumberSelector(
-                NumberSelectorConfig(
-                    min=MIN_RETAIL_FACTOR,
-                    max=MAX_RETAIL_FACTOR,
-                    step="any",
-                    mode=NumberSelectorMode.BOX,
-                )
-            ),
-            vol.Optional(
-                CONF_RETAIL_SURCHARGE,
-                default=float(
-                    defaults.get(CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE)
-                ),
-            ): NumberSelector(amount),
+            **_formula_fields(mode, factor, surcharge),
+            vol.Optional(CONF_RETAIL_ADD_CHANGE, default=False): BooleanSelector(),
+            vol.Optional(CONF_RETAIL_SWITCH, default=False): BooleanSelector(),
         }
     )
+
+
+def _change_schema(mode: str, change: FormulaChange) -> vol.Schema:
+    """One later formula with the day it starts on."""
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_RETAIL_VALID_FROM, default=change.start.isoformat()
+            ): DateSelector(),
+            **_formula_fields(mode, change.factor, change.surcharge),
+            vol.Optional(CONF_RETAIL_REMOVE_CHANGE, default=False): BooleanSelector(),
+            vol.Optional(CONF_RETAIL_ADD_CHANGE, default=False): BooleanSelector(),
+        }
+    )
+
+
+def _typed_formula(mode: str, user_input: Mapping[str, Any]) -> tuple[float, float]:
+    """What a form sent, as factor and surcharge including VAT."""
+    if mode == RETAIL_INPUT_NET:
+        return from_net(
+            float(user_input[CONF_RETAIL_VAT]), float(user_input[CONF_RETAIL_NET])
+        )
+    return (
+        float(user_input.get(CONF_RETAIL_FACTOR, DEFAULT_RETAIL_FACTOR)),
+        float(user_input.get(CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE)),
+    )
+
+
+def _validate_formula(
+    data: dict[str, Any], factor: float, surcharge: float
+) -> str | None:
+    """Refuse numbers that cannot be a household's price."""
+    # A factor of zero or below would make every hour cost the same or turn
+    # the ranking upside down.
+    if factor <= 0:
+        return "invalid_retail_factor"
+    limit = MAX_PLAUSIBLE_SURCHARGE.get(_price_unit(data).split("/")[0])
+    if limit is not None and abs(surcharge) > limit:
+        return "retail_amount_in_cents"
+    return None
 
 
 def _validate_postal_code(value: Any) -> str | None:
@@ -830,13 +908,21 @@ _RETAIL_KEYS = frozenset(
         CONF_RETAIL_FACTOR,
         CONF_RETAIL_SURCHARGE,
         CONF_RETAIL_FORMULA_YEAR,
+        CONF_RETAIL_INPUT,
+        CONF_RETAIL_CHANGES,
     }
 )
 _KEPT_RETAIL_KEYS = {
     RETAIL_SOURCE_OFF: frozenset(),
     RETAIL_SOURCE_ESTIMATE: frozenset({CONF_POSTAL_CODE}),
     RETAIL_SOURCE_FORMULA: frozenset(
-        {CONF_RETAIL_FACTOR, CONF_RETAIL_SURCHARGE, CONF_RETAIL_FORMULA_YEAR}
+        {
+            CONF_RETAIL_FACTOR,
+            CONF_RETAIL_SURCHARGE,
+            CONF_RETAIL_FORMULA_YEAR,
+            CONF_RETAIL_INPUT,
+            CONF_RETAIL_CHANGES,
+        }
     ),
 }
 _KEPT_TARIFF_KEYS = {
@@ -876,6 +962,11 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._tariffs: list[DatahubTariff] | None = None
         self._operators: list[Operator] | None = None
         self._prefill_note = ""
+        # Later formulas: those still to be shown, those already confirmed,
+        # and whether the user asked for another one.
+        self._open_changes: list[FormulaChange] = []
+        self._kept_changes: list[FormulaChange] = []
+        self._add_change = False
 
     async def _async_check(self, data: dict[str, Any]) -> str | None:
         """Reach the API with these settings, and name what went wrong."""
@@ -963,6 +1054,7 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     kept = _TARIFF_KEYS | _RETAIL_KEYS
                     stored = {k: v for k, v in entry.data.items() if k in kept}
                     self._data = {**stored, **normalized}
+                    await self._async_settle_formula()
                     return await self._async_next_step()
                 errors["base"] = error
             defaults.update(user_input)
@@ -971,6 +1063,9 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="reconfigure",
             data_schema=_schema(defaults),
             errors=errors,
+            description_placeholders={
+                "formula": await self._async_formula_note(dict(entry.data))
+            },
         )
 
     async def async_step_reauth(
@@ -1054,6 +1149,8 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         ):
             return await self.async_step_retail_postal()
         if source == RETAIL_SOURCE_FORMULA:
+            if self._formula_mode() == RETAIL_INPUT_NET:
+                return await self.async_step_retail_net()
             return await self.async_step_retail_formula()
         return await self._async_tariff_step()
 
@@ -1079,28 +1176,186 @@ class EnergyPriceForecastConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _formula_mode(self) -> str:
+        """Net for a new formula, otherwise the way it was typed before."""
+        stored = self._data.get(CONF_RETAIL_INPUT)
+        if stored in (RETAIL_INPUT_NET, RETAIL_INPUT_GROSS):
+            return stored
+        # A formula from before 1.25.0 was typed as factor and surcharge, and
+        # those are the numbers its owner will look for.
+        known = CONF_RETAIL_FACTOR in self._data or CONF_RETAIL_SURCHARGE in self._data
+        return RETAIL_INPUT_GROSS if known else RETAIL_INPUT_NET
+
+    async def _async_market_today(self, data: Mapping[str, Any]) -> date:
+        """Today where the prices are, which is where a formula starts."""
+        zone = await dt_util.async_get_time_zone(
+            MARKET_TIME_ZONES.get(str(data.get(CONF_MARKET, "")), DEFAULT_TIME_ZONE)
+        )
+        return dt_util.now(zone or dt_util.UTC).date()
+
+    async def _async_settle_formula(self) -> None:
+        """Make the formula in force today the first one.
+
+        Once a "valid from" day has passed, the numbers before it are
+        history. The form should open with the ones in use now, and only the
+        changes still ahead should follow it.
+        """
+        changes = stored_changes(self._data)
+        if not changes:
+            return
+        today = await self._async_market_today(self._data)
+        dates = formula_dates(self._data, dt_util.UTC)
+        factor, surcharge = dates.on(today)
+        self._data[CONF_RETAIL_FACTOR] = factor
+        self._data[CONF_RETAIL_SURCHARGE] = surcharge
+        self._data[CONF_RETAIL_CHANGES] = store_changes(dates.upcoming(today))
+
+    async def _async_formula_note(self, data: dict[str, Any]) -> str:
+        """The formula in use, for the first page of the reconfigure dialog.
+
+        The numbers are only asked for on the next page, and looking them up
+        should not need a click into the unknown.
+        """
+        if data.get(CONF_RETAIL_SOURCE) != RETAIL_SOURCE_FORMULA:
+            return ""
+        texts = await async_get_translations(
+            self.hass, self.hass.config.language, "selector", [DOMAIN]
+        )
+        mode = data.get(CONF_RETAIL_INPUT, RETAIL_INPUT_GROSS)
+        prefix = f"component.{DOMAIN}.selector.retail_formula_note.options."
+        unit = _price_unit(data)
+
+        def line(key: str, factor: float, surcharge: float, start: str = "") -> str:
+            vat, net = to_net(factor, surcharge)
+            text = texts.get(f"{prefix}{key}_{mode}", "")
+            for name, value in (
+                ("factor", f"{factor:.10g}"),
+                ("surcharge", f"{surcharge:.10g}"),
+                ("vat", f"{vat:.10g}"),
+                ("net", f"{net:.10g}"),
+                ("unit", unit),
+                ("date", start),
+            ):
+                text = text.replace(f"[{name}]", value)
+            return f"\n\n{text}" if text else ""
+
+        today = await self._async_market_today(data)
+        dates = formula_dates(data, dt_util.UTC)
+        return line("now", *dates.on(today)) + "".join(
+            line("later", change.factor, change.surcharge, change.start.isoformat())
+            for change in dates.upcoming(today)
+        )
+
+    async def async_step_retail_net(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The formula as a bill states it: a VAT rate and a net amount."""
+        return await self._async_formula_form(
+            "retail_net", RETAIL_INPUT_NET, user_input
+        )
+
     async def async_step_retail_formula(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The two numbers of the formula, and nothing else."""
+        """The formula as factor and surcharge including VAT."""
+        return await self._async_formula_form(
+            "retail_formula", RETAIL_INPUT_GROSS, user_input
+        )
+
+    async def _async_formula_form(
+        self, step_id: str, mode: str, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        factor = float(self._data.get(CONF_RETAIL_FACTOR, DEFAULT_RETAIL_FACTOR))
+        surcharge = float(
+            self._data.get(CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE)
+        )
         if user_input is not None:
-            factor = float(user_input.get(CONF_RETAIL_FACTOR, DEFAULT_RETAIL_FACTOR))
-            surcharge = float(
-                user_input.get(CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE)
-            )
-            # A factor of zero or below would make every hour cost the same
-            # or turn the ranking upside down.
-            if factor > 0:
+            factor, surcharge = _typed_formula(mode, user_input)
+            error = _validate_formula(self._data, factor, surcharge)
+            if error is None:
                 self._data[CONF_RETAIL_FACTOR] = factor
                 self._data[CONF_RETAIL_SURCHARGE] = surcharge
+                self._data[CONF_RETAIL_INPUT] = mode
+                if user_input.get(CONF_RETAIL_SWITCH):
+                    # Nothing is saved yet: the same formula, shown the other
+                    # way round, so the user sees what became of the numbers.
+                    if mode == RETAIL_INPUT_NET:
+                        self._data[CONF_RETAIL_INPUT] = RETAIL_INPUT_GROSS
+                        return await self.async_step_retail_formula()
+                    self._data[CONF_RETAIL_INPUT] = RETAIL_INPUT_NET
+                    return await self.async_step_retail_net()
                 # Saving the numbers checks them for this year (1.24.1).
                 self._data[CONF_RETAIL_FORMULA_YEAR] = dt_util.now().year
-                return await self._async_tariff_step()
-            errors["base"] = "invalid_retail_factor"
+                self._open_changes = list(stored_changes(self._data))
+                self._kept_changes = []
+                self._add_change = bool(user_input.get(CONF_RETAIL_ADD_CHANGE))
+                return await self._async_next_change()
+            errors["base"] = error
         return self.async_show_form(
-            step_id="retail_formula",
-            data_schema=_formula_schema({**self._data, **(user_input or {})}),
+            step_id=step_id,
+            data_schema=_formula_schema(mode, factor, surcharge),
+            errors=errors,
+            description_placeholders={"unit": _price_unit(self._data)},
+        )
+
+    async def _async_next_change(self) -> ConfigFlowResult:
+        """Walk through the later formulas, then go on with the setup."""
+        if self._open_changes or self._add_change:
+            return await self.async_step_retail_change()
+        if self._kept_changes:
+            self._data[CONF_RETAIL_CHANGES] = store_changes(self._kept_changes)
+        else:
+            self._data.pop(CONF_RETAIL_CHANGES, None)
+        return await self._async_tariff_step()
+
+    async def async_step_retail_change(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """One formula with the day it starts on: change it, drop it, add more."""
+        errors: dict[str, str] = {}
+        mode = self._formula_mode()
+        today = await self._async_market_today(self._data)
+        if self._open_changes:
+            change = self._open_changes[0]
+        else:
+            # Start from the latest numbers: usually only one item changes.
+            last = self._kept_changes[-1] if self._kept_changes else None
+            change = FormulaChange(
+                next_start(today, self._kept_changes),
+                last.factor if last else self._data[CONF_RETAIL_FACTOR],
+                last.surcharge if last else self._data[CONF_RETAIL_SURCHARGE],
+            )
+        if user_input is not None:
+            error = None
+            if not user_input.get(CONF_RETAIL_REMOVE_CHANGE):
+                change = FormulaChange(
+                    date.fromisoformat(user_input[CONF_RETAIL_VALID_FROM]),
+                    *_typed_formula(mode, user_input),
+                )
+                if change.start <= today:
+                    error = "retail_change_not_ahead"
+                elif any(kept.start == change.start for kept in self._kept_changes):
+                    error = "retail_change_same_day"
+                else:
+                    error = _validate_formula(
+                        self._data, change.factor, change.surcharge
+                    )
+                if error is None:
+                    self._kept_changes.append(change)
+                    self._kept_changes.sort(key=lambda item: item.start)
+            if error is None:
+                more = bool(user_input.get(CONF_RETAIL_ADD_CHANGE))
+                if self._open_changes:
+                    self._open_changes.pop(0)
+                    self._add_change = self._add_change or more
+                else:
+                    self._add_change = more
+                return await self._async_next_change()
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="retail_change",
+            data_schema=_change_schema(mode, change),
             errors=errors,
             description_placeholders={"unit": _price_unit(self._data)},
         )

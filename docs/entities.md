@@ -234,7 +234,7 @@ comparison against another hour in the same block, nothing more.
   [Price spike possible](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/README.md#price-spike-possible-1180).
   Both sensors select the current slot at every quarter hour, independently of
   the configured API poll interval and without making an extra request.
-- With the **new forecast model** *(1.25.0)* the `raw_forecast` slots of both
+- With the **new forecast model** *(1.26.0)* the `raw_forecast` slots of both
   price sensors also carry `value_low` and `value_high`, the range around the
   forecast. Both sensors and the CO2 series then say more about the forecast:
   `forecast_issued_at` is when it was made, `forecast_stale` turns `true` when

@@ -12,16 +12,54 @@
           "postal_code": "Sert à déterminer les frais de réseau locaux."
         }
       },
+      "retail_net": {
+        "title": "Votre propre prix",
+        "description": "Prix de détail = (prix spot + montant HT) plus TVA, en {unit}. Saisissez les valeurs telles qu'elles figurent sur votre facture.",
+        "data": {
+          "retail_vat": "TVA",
+          "retail_net_amount": "Suppléments par kWh HT",
+          "retail_add_change": "Les prix changent à une date ultérieure",
+          "retail_switch_input": "Saisir plutôt facteur et supplément"
+        },
+        "data_description": {
+          "retail_vat": "Votre taux de TVA en pour cent, par ex. 20. Saisissez 0 si vous n'en payez pas.",
+          "retail_net_amount": "La somme de tous les postes par kWh de votre facture hors prix spot, sans TVA : marge du fournisseur, frais de réseau et taxes sur l'énergie. Dans l'unité des capteurs de prix, donc 16,59 ct devient 0.1659. Sans l'abonnement mensuel. Les frais de réseau qui varient selon l'heure se saisissent plutôt dans « Frais de réseau horaires ».",
+          "retail_add_change": "Demande à la page suivante les nouvelles valeurs et le jour où elles prennent effet. Les heures à partir de ce jour sont calculées avec elles, y compris dans la prévision.",
+          "retail_switch_input": "Affiche la même formule sous forme de facteur et de supplément TTC, par ex. pour une marge du fournisseur en pour cent du prix spot."
+        }
+      },
       "retail_formula": {
         "title": "Votre formule personnelle",
-        "description": "Prix de détail = prix spot × facteur + supplément, en {unit}. Seuls ces deux nombres sont utilisés.",
+        "description": "Prix de détail = prix spot × facteur + supplément, en {unit}.",
         "data": {
           "retail_factor": "Facteur",
-          "retail_surcharge": "Supplément par kWh TTC"
+          "retail_surcharge": "Supplément par kWh TTC",
+          "retail_add_change": "Les prix changent à une date ultérieure",
+          "retail_switch_input": "Saisir plutôt TVA et montants HT"
         },
         "data_description": {
           "retail_factor": "Multiplie le prix spot, par ex. 1.21 pour 21 % de TVA.",
-          "retail_surcharge": "Montant fixe par kWh TVA comprise, ajouté après le facteur, dans l'unité des capteurs de prix – par ex. 0.1350 pour 13,50 ct/kWh. On y met la marge du fournisseur, les taxes sur l'énergie et les frais de réseau par kWh. Les frais de réseau qui varient selon l'heure se saisissent plutôt dans « Frais de réseau horaires »."
+          "retail_surcharge": "Montant fixe par kWh TVA comprise, ajouté après le facteur, dans l'unité des capteurs de prix – par ex. 0.1350 pour 13,50 ct/kWh. On y met la marge du fournisseur, les taxes sur l'énergie et les frais de réseau par kWh. Les frais de réseau qui varient selon l'heure se saisissent plutôt dans « Frais de réseau horaires ».",
+          "retail_add_change": "Demande à la page suivante les nouvelles valeurs et le jour où elles prennent effet. Les heures à partir de ce jour sont calculées avec elles, y compris dans la prévision.",
+          "retail_switch_input": "Affiche la même formule sous forme de taux de TVA et de montant HT, comme sur la plupart des factures."
+        }
+      },
+      "retail_change": {
+        "title": "Prix à partir d'une date ultérieure",
+        "description": "À partir de ce jour à 0 h, ces valeurs remplacent les précédentes. Montants en {unit}.",
+        "data": {
+          "retail_valid_from": "Valable à partir du",
+          "retail_vat": "TVA",
+          "retail_net_amount": "Suppléments par kWh HT",
+          "retail_factor": "Facteur",
+          "retail_surcharge": "Supplément par kWh TTC",
+          "retail_remove_change": "Supprimer ce changement",
+          "retail_add_change": "Ajouter un autre changement"
+        },
+        "data_description": {
+          "retail_valid_from": "Doit être après aujourd'hui. Les valeurs déjà en vigueur se saisissent à la page précédente.",
+          "retail_remove_change": "Cochez et validez pour supprimer le changement.",
+          "retail_add_change": "Par exemple si les taxes changent le 1er janvier et les frais de réseau le 1er février."
         }
       },
       "tariff_prefill": {
@@ -125,7 +163,7 @@
           "window_hours": "Durée de la fenêtre continue la moins chère et la plus verte. Les quarts d'heure sont possibles, par exemple 3.5 pour une charge de trois heures et demie. L'indicateur de qualité à côté se rapporte à l'heure entière la plus proche.",
           "api_key": "Laissez vide pour un accès public. La clé est stockée dans l'entrée de configuration de Home Assistant.",
           "price_resolution": "La bourse cote au quart d'heure, mais beaucoup de contrats facturent encore la moyenne horaire de ces quarts d'heure. Ne choisissez le tarif horaire que si votre facture fonctionne ainsi ; les prix, les plans et les fenêtres utilisent alors des heures entières.",
-          "retail_source": "Estimation : notre prix tout compris basé sur des hypothèses (frais de réseau, taxes, TVA), uniquement pour DE, NL, DK, AT et NO ; l'Allemagne nécessite un code postal. Formule personnelle : prix spot × facteur + supplément, dans tous les marchés. Dans les deux cas, les plans sont établis sur le prix de détail.",
+          "retail_source": "Estimation : notre prix tout compris basé sur des hypothèses (frais de réseau, taxes, TVA), uniquement pour DE, NL, DK, AT et NO ; l'Allemagne nécessite un code postal. Formule personnelle : prix spot plus vos propres suppléments et la TVA, dans tous les marchés - les valeurs sont demandées à la page suivante. Dans les deux cas, les plans sont établis sur le prix de détail.",
           "tou_source": "Les frais de réseau qui varient selon l'heure sont intégrés à votre formule personnelle - son facteur y ajoute la TVA. Saisissez les plages et montants de votre grille tarifaire ; en Norvège ils peuvent être préremplis depuis votre gestionnaire de réseau, au Danemark ils sont recherchés automatiquement. Nécessite « Formule personnelle » comme prix de détail.",
           "local_currency": "Convertit les prix de l'euro en couronnes tchèques (CZ), zlotys polonais (PL) ou couronnes suédoises (SE1-SE4) au taux de référence quotidien de la BCE. Le Danemark et la Norvège reçoivent toujours leur propre monnaie ; les autres marchés restent en euros. Changer modifie l'unité des capteurs de prix, Home Assistant recommence donc leurs statistiques à long terme.",
           "update_interval_minutes": "Fréquence d'interrogation de l'API. La résolution des données est de 15 minutes, des intervalles plus courts apportent donc rarement de nouvelles informations.",
@@ -139,7 +177,7 @@
       },
       "reconfigure": {
         "title": "Reconfigurer la prévision",
-        "description": "Laissez le champ de la clé API vide pour conserver la clé actuellement enregistrée.",
+        "description": "Laissez le champ de la clé API vide pour conserver la clé actuellement enregistrée.{formula}",
         "data": {
           "market": "Marché ou zone de prix",
           "forecast_model": "Modèle de prévision",
@@ -163,7 +201,7 @@
           "horizon_hours": "L'API indique l'horizon réellement autorisé via un capteur de diagnostic.",
           "window_hours": "Durée de la fenêtre continue la moins chère et la plus verte. Les quarts d'heure sont possibles, par exemple 3.5 pour une charge de trois heures et demie. L'indicateur de qualité à côté se rapporte à l'heure entière la plus proche.",
           "price_resolution": "La bourse cote au quart d'heure, mais beaucoup de contrats facturent encore la moyenne horaire de ces quarts d'heure. Ne choisissez le tarif horaire que si votre facture fonctionne ainsi ; les prix, les plans et les fenêtres utilisent alors des heures entières.",
-          "retail_source": "Estimation : notre prix tout compris basé sur des hypothèses (frais de réseau, taxes, TVA), uniquement pour DE, NL, DK, AT et NO ; l'Allemagne nécessite un code postal. Formule personnelle : prix spot × facteur + supplément, dans tous les marchés. Dans les deux cas, les plans sont établis sur le prix de détail.",
+          "retail_source": "Estimation : notre prix tout compris basé sur des hypothèses (frais de réseau, taxes, TVA), uniquement pour DE, NL, DK, AT et NO ; l'Allemagne nécessite un code postal. Formule personnelle : prix spot plus vos propres suppléments et la TVA, dans tous les marchés - les valeurs sont demandées à la page suivante. Dans les deux cas, les plans sont établis sur le prix de détail.",
           "tou_source": "Les frais de réseau qui varient selon l'heure sont intégrés à votre formule personnelle - son facteur y ajoute la TVA. Saisissez les plages et montants de votre grille tarifaire ; en Norvège ils peuvent être préremplis depuis votre gestionnaire de réseau, au Danemark ils sont recherchés automatiquement. Nécessite « Formule personnelle » comme prix de détail.",
           "local_currency": "Convertit les prix de l'euro en couronnes tchèques (CZ), zlotys polonais (PL) ou couronnes suédoises (SE1-SE4) au taux de référence quotidien de la BCE. Le Danemark et la Norvège reçoivent toujours leur propre monnaie ; les autres marchés restent en euros. Changer modifie l'unité des capteurs de prix, Home Assistant recommence donc leurs statistiques à long terme.",
           "update_interval_minutes": "Fréquence d'interrogation de l'API. La résolution des données est de 15 minutes, des intervalles plus courts apportent donc rarement de nouvelles informations.",
@@ -197,7 +235,10 @@
       "datahub_unavailable": "Energi Data Service est injoignable. Validez à nouveau pour réessayer.",
       "cheapest_hours_exceeds_window": "Les heures les moins chères par bloc ne peuvent pas dépasser la longueur du bloc.",
       "greenest_hours_exceeds_window": "Le nombre d'heures les plus propres ne peut pas dépasser la durée du bloc.",
-      "expensive_hours_exceeds_window": "Le nombre d'heures chères ne peut pas dépasser la longueur du bloc."
+      "expensive_hours_exceeds_window": "Le nombre d'heures chères ne peut pas dépasser la longueur du bloc.",
+      "retail_amount_in_cents": "Ce montant est trop élevé. Saisissez-le dans l'unité des capteurs de prix, pas en centimes : 0.1659 au lieu de 16,59.",
+      "retail_change_not_ahead": "Le changement doit commencer après aujourd'hui. Les valeurs déjà en vigueur se saisissent sur la première page de la formule.",
+      "retail_change_same_day": "Il y a déjà un changement ce jour-là."
     },
     "abort": {
       "reauth_successful": "La clé API a été mise à jour.",
@@ -281,63 +322,173 @@
         "estimate": "Estimation (DE, NL, DK, AT, NO)",
         "formula": "Formule personnelle (tous les marchés)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Votre formule actuelle : (prix spot + [net] [unit]) plus [vat] % de TVA",
+        "now_gross": "Votre formule actuelle : prix spot × [factor] + [surcharge] [unit]",
+        "later_net": "À partir du [date] : (prix spot + [net] [unit]) plus [vat] % de TVA",
+        "later_gross": "À partir du [date] : prix spot × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Prix actuel"},
-      "current_co2": {"name": "Intensité CO2 actuelle"},
-      "cheapest_window_average_price": {"name": "Prix moyen de la fenêtre la moins chère"},
-      "cheapest_window_start": {"name": "Début de la fenêtre la moins chère"},
-      "cheapest_window_end": {"name": "Fin de la fenêtre la moins chère"},
-      "greenest_window_average_co2": {"name": "CO2 moyen de la fenêtre la plus verte"},
-      "greenest_window_start": {"name": "Début de la fenêtre la plus verte"},
-      "greenest_window_end": {"name": "Fin de la fenêtre la plus verte"},
-      "combined_window_score": {"name": "Score de fenêtre combiné (obsolète)"},
-      "combined_score_now": {"name": "Score combiné actuel"},
-      "combined_window_start": {"name": "Début de la fenêtre combinée"},
-      "combined_window_end": {"name": "Fin de la fenêtre combinée"},
-      "allowed_horizon": {"name": "Horizon autorisé"},
-      "used_horizon": {"name": "Horizon utilisé"},
-      "api_key_state": {"name": "État de la clé API"},
-      "last_update": {"name": "Dernière mise à jour API"},
-      "price_series": {"name": "Série de prix"},
-      "co2_series": {"name": "Série de prévision CO2"},
-      "retail_current_price": {"name": "Prix de détail actuel"},
-      "cheapest_hours_next_start": {"name": "Prochaine heure la moins chère"},
-      "weekend_hours_next_start": {"name": "Prochaine heure la moins chère du week-end"},
-      "expensive_hours_next_start": {"name": "Prochaine heure chère"},
-      "expensive_hours_average_price": {"name": "Prix moyen des heures les plus chères"},
-      "expensive_hours_surcharge": {"name": "Surcoût des heures les plus chères"},
-      "greenest_hours_next_start": {"name": "Prochaine heure la plus propre"},
-      "greenest_hours_average_co2": {"name": "CO2 moyen des heures les plus propres"},
-      "greenest_hours_saving": {"name": "Économie des heures les plus propres"},
-      "retail_cheapest_window_average_price": {"name": "Prix moyen de la fenêtre la moins chère (détail)"},
-      "retail_cheapest_window_start": {"name": "Début de la fenêtre la moins chère (détail)"},
-      "retail_cheapest_window_end": {"name": "Fin de la fenêtre la moins chère (détail)"},
-      "cheapest_window_remaining": {"name": "Temps restant fenêtre la moins chère"},
-      "greenest_window_remaining": {"name": "Temps restant fenêtre la plus verte"},
-      "price_source": {"name": "Source du prix"},
-      "cheapest_hours_average_price": {"name": "Prix moyen des heures les moins chères"},
-      "cheapest_hours_saving": {"name": "Économie des heures les moins chères"},
-      "weekend_hours_average_price": {"name": "Prix moyen du plan week-end"},
-      "weekend_hours_saving": {"name": "Économie du plan week-end"},
-      "forecast_quality": {"name": "Qualité de la prévision"},
-      "forecast_accuracy": {"name": "Précision de la prévision"},
-      "cheaper_day_decision": {"name": "Choix du jour le moins cher"},
-      "news": {"name": "Actualités"}
+      "current_price": {
+        "name": "Prix actuel"
+      },
+      "current_co2": {
+        "name": "Intensité CO2 actuelle"
+      },
+      "cheapest_window_average_price": {
+        "name": "Prix moyen de la fenêtre la moins chère"
+      },
+      "cheapest_window_start": {
+        "name": "Début de la fenêtre la moins chère"
+      },
+      "cheapest_window_end": {
+        "name": "Fin de la fenêtre la moins chère"
+      },
+      "greenest_window_average_co2": {
+        "name": "CO2 moyen de la fenêtre la plus verte"
+      },
+      "greenest_window_start": {
+        "name": "Début de la fenêtre la plus verte"
+      },
+      "greenest_window_end": {
+        "name": "Fin de la fenêtre la plus verte"
+      },
+      "combined_window_score": {
+        "name": "Score de fenêtre combiné (obsolète)"
+      },
+      "combined_score_now": {
+        "name": "Score combiné actuel"
+      },
+      "combined_window_start": {
+        "name": "Début de la fenêtre combinée"
+      },
+      "combined_window_end": {
+        "name": "Fin de la fenêtre combinée"
+      },
+      "allowed_horizon": {
+        "name": "Horizon autorisé"
+      },
+      "used_horizon": {
+        "name": "Horizon utilisé"
+      },
+      "api_key_state": {
+        "name": "État de la clé API"
+      },
+      "last_update": {
+        "name": "Dernière mise à jour API"
+      },
+      "price_series": {
+        "name": "Série de prix"
+      },
+      "co2_series": {
+        "name": "Série de prévision CO2"
+      },
+      "retail_current_price": {
+        "name": "Prix de détail actuel"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Prochaine heure la moins chère"
+      },
+      "weekend_hours_next_start": {
+        "name": "Prochaine heure la moins chère du week-end"
+      },
+      "expensive_hours_next_start": {
+        "name": "Prochaine heure chère"
+      },
+      "expensive_hours_average_price": {
+        "name": "Prix moyen des heures les plus chères"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Surcoût des heures les plus chères"
+      },
+      "greenest_hours_next_start": {
+        "name": "Prochaine heure la plus propre"
+      },
+      "greenest_hours_average_co2": {
+        "name": "CO2 moyen des heures les plus propres"
+      },
+      "greenest_hours_saving": {
+        "name": "Économie des heures les plus propres"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Prix moyen de la fenêtre la moins chère (détail)"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Début de la fenêtre la moins chère (détail)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Fin de la fenêtre la moins chère (détail)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Temps restant fenêtre la moins chère"
+      },
+      "greenest_window_remaining": {
+        "name": "Temps restant fenêtre la plus verte"
+      },
+      "price_source": {
+        "name": "Source du prix"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Prix moyen des heures les moins chères"
+      },
+      "cheapest_hours_saving": {
+        "name": "Économie des heures les moins chères"
+      },
+      "weekend_hours_average_price": {
+        "name": "Prix moyen du plan week-end"
+      },
+      "weekend_hours_saving": {
+        "name": "Économie du plan week-end"
+      },
+      "forecast_quality": {
+        "name": "Qualité de la prévision"
+      },
+      "forecast_accuracy": {
+        "name": "Précision de la prévision"
+      },
+      "cheaper_day_decision": {
+        "name": "Choix du jour le moins cher"
+      },
+      "news": {
+        "name": "Actualités"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Fenêtre la moins chère active"},
-      "greenest_window_active": {"name": "Fenêtre la plus verte active"},
-      "is_in_cheapest_hours": {"name": "Heures les moins chères actives"},
-      "is_in_weekend_hours": {"name": "Heures les moins chères du week-end actives"},
-      "is_in_expensive_hours": {"name": "Heures les plus chères actives"},
-      "is_in_greenest_hours": {"name": "Heures les plus propres actives"},
-      "prices_unpublished": {"name": "Prix publiés manquants"},
-      "price_spike_possible": {"name": "Pic de prix possible"},
-      "combined_window_active": {"name": "Fenêtre combinée active"},
-      "retail_cheapest_window_active": {"name": "Fenêtre la moins chère active (détail)"}
+      "cheapest_window_active": {
+        "name": "Fenêtre la moins chère active"
+      },
+      "greenest_window_active": {
+        "name": "Fenêtre la plus verte active"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Heures les moins chères actives"
+      },
+      "is_in_weekend_hours": {
+        "name": "Heures les moins chères du week-end actives"
+      },
+      "is_in_expensive_hours": {
+        "name": "Heures les plus chères actives"
+      },
+      "is_in_greenest_hours": {
+        "name": "Heures les plus propres actives"
+      },
+      "prices_unpublished": {
+        "name": "Prix publiés manquants"
+      },
+      "price_spike_possible": {
+        "name": "Pic de prix possible"
+      },
+      "combined_window_active": {
+        "name": "Fenêtre combinée active"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Fenêtre la moins chère active (détail)"
+      }
     }
   },
   "issues": {
@@ -352,6 +503,20 @@
           "confirm": {
             "title": "Vérifiez votre formule pour {year}",
             "description": "Les tarifs de réseau, les contributions et les taxes changent généralement le 1er janvier. Votre propre formule pour {market} ne suit pas ces changements d'elle-même : elle utilise toujours le facteur **{factor}** et le supplément **{surcharge}** par kWh.\n\nComparez le supplément avec les prix de votre fournisseur et de votre gestionnaire de réseau pour {year}.\n\n- **Toujours correct ?** Validez, et cet avis ne reviendra que l'an prochain.\n- **À modifier ?** Fermez cette fenêtre et changez les valeurs sous **Paramètres > Appareils et services > Energy Price Forecast EU > ⋮ > Reconfigurer**. Cela supprime aussi l'avis."
+          }
+        },
+        "abort": {
+          "entry_removed": "Ce marché n'est plus configuré."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Vérifiez votre formule de prix final pour {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vérifiez votre formule pour {year}",
+            "description": "Les tarifs de réseau, les contributions et les taxes changent généralement le 1er janvier. Votre propre formule pour {market} ne suit pas ces changements d'elle-même : elle ajoute toujours **{net}** par kWh HT et **{vat} %** de TVA.\n\nComparez le supplément avec les prix de votre fournisseur et de votre gestionnaire de réseau pour {year}.\n\n- **Toujours correct ?** Validez, et cet avis ne reviendra que l'an prochain.\n- **À modifier ?** Fermez cette fenêtre et changez les valeurs sous **Paramètres > Appareils et services > Energy Price Forecast EU > ⋮ > Reconfigurer**. Cela supprime aussi l'avis."
           }
         },
         "abort": {

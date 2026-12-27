@@ -9,7 +9,7 @@ NAME: Final = "Energy Price Forecast EU"
 # from. Must equal manifest.json's version - test_version.py enforces that,
 # because this drifted to 0.1.0 for ten releases and every request from
 # every user was mislabelled the whole time.
-VERSION: Final = "1.24.1"
+VERSION: Final = "1.25.0"
 DEFAULT_API_URL: Final = (
     "https://api.energypriceforecast.eu/api/v1/home-assistant/summary"
 )
@@ -87,6 +87,32 @@ CONF_RETAIL_SURCHARGE: Final = "retail_surcharge"
 # (1.24.1). Grid fees and levies usually change on 1 January; from then on a
 # notice under Settings > Repairs asks to check them (formula_check.py).
 CONF_RETAIL_FORMULA_YEAR: Final = "retail_formula_year"
+# How the formula was typed (1.25.0): as a VAT rate and a net amount, the way
+# a bill lists it, or as factor and surcharge. Both are stored as factor and
+# surcharge; this only decides which form opens. Entries from before have no
+# such key and keep the form they were set up in.
+CONF_RETAIL_INPUT: Final = "retail_input"
+RETAIL_INPUT_NET: Final = "net"
+RETAIL_INPUT_GROSS: Final = "gross"
+# Later formulas, each with the local day it starts on (formula_dates.py).
+CONF_RETAIL_CHANGES: Final = "retail_changes"
+# Only fields of the setup dialog, never stored.
+CONF_RETAIL_VAT: Final = "retail_vat"
+CONF_RETAIL_NET: Final = "retail_net_amount"
+CONF_RETAIL_SWITCH: Final = "retail_switch_input"
+CONF_RETAIL_ADD_CHANGE: Final = "retail_add_change"
+CONF_RETAIL_VALID_FROM: Final = "retail_valid_from"
+CONF_RETAIL_REMOVE_CHANGE: Final = "retail_remove_change"
+# The factor's limits, read as a VAT rate.
+MIN_RETAIL_VAT: Final = -99.0
+MAX_RETAIL_VAT: Final = 900.0
+# Bills are in cents, the price sensors in euro. No household pays 2 EUR/kWh
+# on top of the exchange price, so an amount above that was typed in cents.
+MAX_PLAUSIBLE_SURCHARGE: Final[dict[str, float]] = {
+    "EUR": 2.0,
+    "CHF": 2.0,
+    "GBP": 2.0,
+}
 DEFAULT_RETAIL_SURCHARGE: Final = 0.0
 MIN_RETAIL_SURCHARGE: Final = -100.0
 MAX_RETAIL_SURCHARGE: Final = 100.0

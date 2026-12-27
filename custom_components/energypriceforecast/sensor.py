@@ -823,11 +823,21 @@ class EnergyPriceForecastRetailPriceSensor(
         """Where the price comes from, and with a formula, which one."""
         coordinator = self.coordinator
         if coordinator.retail_source == RETAIL_SOURCE_FORMULA:
+            # The formula of today, not the first one ever entered: with a
+            # "valid from" date the numbers in use change by themselves.
+            dates = coordinator.formula_dates
+            now = dt_util.utcnow()
+            factor, surcharge = dates.at(now)
             attributes: dict[str, Any] = {
                 "retail_source": RETAIL_SOURCE_FORMULA,
-                "formula_factor": coordinator.retail_factor,
-                "formula_surcharge": coordinator.retail_surcharge,
+                "formula_factor": factor,
+                "formula_surcharge": surcharge,
             }
+            upcoming = dates.upcoming(now.astimezone(dates.zone).date())
+            if upcoming:
+                attributes["formula_changes"] = [
+                    change.as_dict() for change in upcoming
+                ]
             if coordinator.tariff_expected:
                 # What the network costs right now, without VAT - the number
                 # to hold against the price sheet when the retail price looks

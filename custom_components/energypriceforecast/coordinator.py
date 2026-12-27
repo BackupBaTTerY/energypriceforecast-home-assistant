@@ -50,6 +50,7 @@ from .planning import (
     select_most_expensive_hours,
     window_is_settled,
 )
+from .formula_dates import FormulaChange, FormulaDates
 from .retail_formula import apply_to_series, apply_to_summary
 from .retail_formula import plan_basis as formula_plan_basis
 from .time_of_use import TariffSource
@@ -98,6 +99,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         retail_source: str = RETAIL_SOURCE_OFF,
         retail_factor: float = DEFAULT_RETAIL_FACTOR,
         retail_surcharge: float = DEFAULT_RETAIL_SURCHARGE,
+        retail_changes: tuple[FormulaChange, ...] = (),
         postal_code: str | None = None,
         update_interval_minutes: int = DEFAULT_UPDATE_INTERVAL_MINUTES,
         cheapest_hours_count: int = 0,
@@ -129,6 +131,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.retail_source = retail_source
         self.retail_factor = retail_factor
         self.retail_surcharge = retail_surcharge
+        self.retail_changes = retail_changes
         self.postal_code = postal_code
         self.cheapest_hours_count = cheapest_hours_count
         self.cheapest_hours_window_hours = cheapest_hours_window_hours
@@ -204,6 +207,13 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def retail_pricing(self) -> bool:
         """Whether there is a retail price at all, estimated or from a formula."""
         return self.retail_source != RETAIL_SOURCE_OFF
+
+    @property
+    def formula_dates(self) -> FormulaDates:
+        """The own formula and the later ones that replace it (1.25.0)."""
+        return FormulaDates(
+            self.retail_factor, self.retail_surcharge, self.retail_changes, self.zone
+        )
 
     @property
     def tariff_expected(self) -> bool:
@@ -660,6 +670,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # base series leaves the previous one in place, and with it the
             # previous retail series - the same as a failed estimate.
             await self._async_refresh_tariff(now)
+            dates = self.formula_dates
             if self.tariff_expected and self.tariff is None:
                 # A retail price without its network charge would be too
                 # low in every hour, and the plans would be priced on it.
@@ -672,6 +683,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.retail_factor,
                     self.retail_surcharge,
                     self.tariff,
+                    dates,
                 )
                 self.retail_summary = apply_to_summary(
                     summary,
@@ -679,6 +691,7 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.retail_surcharge,
                     self.tariff,
                     now,
+                    dates,
                 )
                 if fresh_prices is not None:
                     fresh_formula = apply_to_series(
@@ -686,12 +699,16 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         self.retail_factor,
                         self.retail_surcharge,
                         self.tariff,
+                        dates,
                     )
                     self.retail_forecast_reference = await self._async_capture_reference(
                         "retail",
                         fresh_formula,
                         formula_plan_basis(
-                            self.retail_factor, self.retail_surcharge, self.tariff
+                            self.retail_factor,
+                            self.retail_surcharge,
+                            self.tariff,
+                            dates,
                         ),
                     )
 
@@ -706,7 +723,10 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         plan_series = self.plan_series
         if self.retail_source == RETAIL_SOURCE_FORMULA:
             plan_price_mode = formula_plan_basis(
-                self.retail_factor, self.retail_surcharge, self.tariff
+                self.retail_factor,
+                self.retail_surcharge,
+                self.tariff,
+                self.formula_dates,
             )
         elif self.retail_source == RETAIL_SOURCE_ESTIMATE:
             # Every plan priced on the estimate was stored under "retail"

@@ -356,6 +356,25 @@ Copy
 [examples/price-chart-nine-days-plotly.yaml](../examples/price-chart-nine-days-plotly.yaml)
 and replace `sensor.CHANGE_ME` with your price series or retail price sensor.
 
+### The next 24 hours as bars: CO2 or price *(2.0.0)*
+
+For a quick look before you start the dishwasher: one bar per hour, from the
+running hour on, nothing from the past. The bars start at zero, and prices
+below zero hang down. A line below the bars marks the best three hours in a
+row, with the times above the chart; change `const RUN = 3` for a longer
+programme. The CO2 card also helps on a fixed or day and night tariff.
+
+- [examples/co2-bars-24h-plotly.yaml](../examples/co2-bars-24h-plotly.yaml):
+  replace `sensor.CHANGE_ME` with your *CO2 forecast series* sensor
+  (German: `sensor..._co2_prognosereihe`). CO2 is always a forecast.
+- [examples/price-bars-24h-plotly.yaml](../examples/price-bars-24h-plotly.yaml):
+  replace it with your price series or retail price sensor. Hatched bars are
+  a forecast, with no published price yet.
+
+The colours compare only the 24 hours shown. On a day with little change they
+still differ, so look at the height of the bars too. Both cards work with the
+current and the new forecast model.
+
 ### Showing the planned cheap hours in the chart
 
 The card above already does this: its first entry, *Cheapest hours*, marks

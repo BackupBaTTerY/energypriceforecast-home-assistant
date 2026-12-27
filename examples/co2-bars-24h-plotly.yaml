@@ -1,0 +1,126 @@
+type: custom:plotly-graph
+# CO2 intensity of the grid for the next 24 hours, one bar per hour, from now on.
+# Every value is a forecast; green is low and brown is high among the hours shown.
+# Needs Plotly Graph Card 4.0 or newer from HACS. Replace sensor.CHANGE_ME once,
+# below, with your CO2 forecast series sensor (it ends in
+# _co2_forecast_series, on a German instance in _co2_prognosereihe).
+title: CO2 intensity, next 24 hours
+hours_to_show: 24h
+# The window starts with the running hour, not with the past.
+time_offset: >-
+  $ex Math.round((Math.floor(Date.now() / 3600000) * 3600000 + 86400000 -
+  Date.now()) / 1000) + 's'
+# Seconds. Moves the window on even while the value stays the same for hours.
+refresh_interval: 300
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  height: 260
+  dragmode: false
+  # Tapping anywhere above or below a bar shows its value.
+  hovermode: x
+  margin:
+    r: 20
+  xaxis:
+    fixedrange: true
+    showgrid: false
+    # Three-hourly, on the clock of the dashboard.
+    dtick: 10800000
+    tickformat: '%H:%M'
+    anchor: y2
+  # The bars always start at zero: twice as high is twice as much.
+  yaxis:
+    domain: [0.08, 1]
+    rangemode: tozero
+    fixedrange: true
+    zeroline: true
+    zerolinewidth: 1
+    zerolinecolor: $ex css_vars['secondary-text-color'] || '#727272'
+  # A thin strip below the bars for the line that marks the best hours.
+  yaxis2:
+    overlaying: free
+    domain: [0, 0.05]
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+entities:
+  - entity: sensor.CHANGE_ME
+    type: bar
+    name: CO2 intensity
+    yaxis: 'y'
+    showlegend: false
+    unit_of_measurement: g CO2/kWh
+    filters:
+      - fn: |-
+          ({ meta, vars, hass }) => {
+            // How many hours in a row your appliance needs.
+            const RUN = 3;
+            const HOUR = 3600000;
+            const from = Math.floor(Date.now() / HOUR) * HOUR;
+            // Quarter-hours are averaged to full hours.
+            const byHour = new Map();
+            for (const list of [meta.raw_today, meta.raw_tomorrow, meta.raw_forecast]) {
+              for (const e of list ?? []) {
+                const start = Date.parse(e.start), end = Date.parse(e.end);
+                if (!(end > start) || typeof e.value !== 'number' || !Number.isFinite(e.value)) continue;
+                const at = Math.floor(start / HOUR) * HOUR;
+                if (at < from || at >= from + 24 * HOUR) continue;
+                const h = byHour.get(at) ?? { at, sum: 0, ms: 0, forecast: false };
+                h.sum += e.value * (end - start);
+                h.ms += end - start;
+                h.forecast = h.forecast || list === meta.raw_forecast;
+                byHour.set(at, h);
+              }
+            }
+            const hours = [...byHour.values()].sort((a, b) => a.at - b.at)
+              .map(h => ({ ...h, value: h.sum / h.ms }));
+
+            // Five steps, each a fifth of the hours shown: low to high.
+            const scale = hass?.themes?.darkMode
+              ? ['#34D399', '#1F7A5C', '#3A4357', '#6E5646', '#A07E62']
+              : ['#0E9F7A', '#7FD1B5', '#D9DDE3', '#A68A73', '#5B4636'];
+            const sorted = hours.map(h => h.value).sort((a, b) => a - b);
+            const cuts = [0.2, 0.4, 0.6, 0.8]
+              .map(q => sorted[Math.round(q * (sorted.length - 1))]);
+            const step = v => cuts.filter(c => v > c).length;
+            vars.colors = hours.map(h => scale[step(h.value)]);
+
+            // The hours in a row with the lowest average; none across a gap.
+            let best = null;
+            for (let i = 0; i + RUN <= hours.length; i++) {
+              if (hours[i + RUN - 1].at - hours[i].at !== (RUN - 1) * HOUR) continue;
+              const sum = hours.slice(i, i + RUN).reduce((s, h) => s + h.value, 0);
+              if (!best || sum < best.sum - 1e-9) best = { sum, at: hours[i].at };
+            }
+            const clock = t => new Date(t).toLocaleTimeString(hass?.locale?.language, {
+              hour: '2-digit', minute: '2-digit',
+              timeZone: hass?.locale?.time_zone === 'server' ? hass?.config?.time_zone : undefined });
+            vars.line = best ? [new Date(best.at), new Date(best.at + RUN * HOUR)] : [];
+            vars.label = best
+              ? `Cleanest ${RUN} hours: ${clock(best.at)}–${clock(best.at + RUN * HOUR)}`
+              : 'Cleanest hours';
+            return { xs: hours.map(h => new Date(h.at)), ys: hours.map(h => h.value),
+                     states: [], statistics: [] };
+          }
+    # Each bar fills its own hour, less a small gap.
+    offset: 150000
+    width: 3300000
+    marker:
+      color: $ex vars.colors
+      cornerradius: 3
+    hovertemplate: '<b>%{x|%a %H:%M}</b><br>%{y:.0f} g CO2/kWh<extra></extra>'
+  # The line under the best hours; its times are in the legend.
+  - entity: ''
+    name: $ex vars.label
+    yaxis: y2
+    unit_of_measurement: ''
+    hoverinfo: skip
+    x: $ex vars.line
+    'y': $ex vars.line.map(() => 0.5)
+    line:
+      width: 4
+      color: $ex css_vars['primary-text-color'] || '#212121'

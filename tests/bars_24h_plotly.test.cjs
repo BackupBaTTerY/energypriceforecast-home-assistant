@@ -1,0 +1,82 @@
+// The bar charts of the next 24 hours, exercised with their actual JavaScript.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+
+const HOUR = 3600000;
+const load = name => {
+  const yaml = fs.readFileSync(path.join(__dirname, '../examples', name), 'utf8');
+  const fn = (0, eval)(`(${yaml.match(/      - fn: \|-\r?\n((?:          .*\r?\n)+)/)[1]})`);
+  return { yaml, run: (meta, hass = {}) => { const vars = {}; return { ...fn({ meta, vars, hass }), vars }; } };
+};
+const co2 = load('co2-bars-24h-plotly.yaml');
+const price = load('price-bars-24h-plotly.yaml');
+const now = Math.floor(Date.now() / HOUR) * HOUR;
+const slot = (from, value, minutes = 60) => ({
+  start: new Date(from).toISOString(), end: new Date(from + minutes * 60000).toISOString(), value });
+const hours = values => values.map((v, i) => slot(now + i * HOUR, v));
+
+test('it starts with the running hour and ends after 24', () => {
+  const raw = Array.from({ length: 60 }, (_, i) => slot(now + (i - 12) * HOUR, i));
+  for (const chart of [co2, price]) {
+    const { xs, ys } = chart.run({ raw_today: raw.slice(0, 20), raw_forecast: raw.slice(20) });
+    assert.equal(xs.length, 24);
+    assert.equal(ys.length, 24);
+    assert.equal(+xs[0], now);
+    assert.equal(+xs[23], now + 23 * HOUR);
+  }
+});
+
+test('quarter-hours become the average of their hour, below zero too', () => {
+  const quarters = [-0.01, -0.03, 0.01, -0.05].map((v, i) => slot(now + i * HOUR / 4, v, 15));
+  const { ys } = price.run({ unit_of_measurement: 'EUR/kWh', raw_today: quarters });
+  assert.equal(ys.length, 1);
+  assert.ok(Math.abs(ys[0] + 2) < 1e-9);
+  assert.ok(Math.abs(price.run({ unit_of_measurement: 'DKK/kWh', raw_today: quarters }).ys[0] + 0.02) < 1e-9);
+});
+
+test('the line marks the lowest three hours in a row, never across a gap', () => {
+  const { vars } = co2.run({ raw_forecast: hours([90, 50, 80, 60, 61, 62, 99]) });
+  assert.deepEqual(vars.line.map(Number), [now + 3 * HOUR, now + 6 * HOUR]);
+  assert.match(vars.label, /^Cleanest 3 hours: \d\d:\d\d.*–\d\d:\d\d/);
+  const gap = hours([90, 90, 90, 10, 10, 10, 10]);
+  gap.splice(4, 1);
+  assert.deepEqual(co2.run({ raw_forecast: gap }).vars.line.map(Number), [now + HOUR, now + 4 * HOUR]);
+});
+
+test('only forecast hours of the price are hatched', () => {
+  const all = hours([0.1, 0.2, 0.3, 0.4]);
+  const { vars } = price.run({ raw_today: all.slice(0, 2), raw_forecast: all.slice(2) });
+  assert.deepEqual(vars.forecast, [false, false, true, true]);
+});
+
+test('colours go from low to high and follow the dark theme', () => {
+  for (const [chart, light, dark] of [[co2, '#0E9F7A', '#34D399'], [price, '#1D4ED8', '#3B82F6']]) {
+    const meta = { raw_forecast: hours([5, 1, 4, 2, 3, 6]) };
+    const day = chart.run(meta).vars.colors;
+    assert.equal(day[1], light);
+    assert.equal(day.length, 6);
+    assert.notEqual(day[5], day[1]);
+    assert.equal(chart.run(meta, { themes: { darkMode: true } }).vars.colors[1], dark);
+  }
+});
+
+test('nothing breaks without data', () => {
+  for (const chart of [co2, price]) {
+    for (const meta of [{}, { raw_today: null, raw_forecast: [slot(now, null), { start: 'x' }] }]) {
+      const { xs, ys, vars } = chart.run(meta);
+      assert.deepEqual([xs, ys, vars.line, vars.colors], [[], [], [], []]);
+    }
+  }
+});
+
+test('the axis includes zero and the window opens at the running hour', () => {
+  for (const { yaml } of [co2, price]) {
+    assert.match(yaml, /rangemode: tozero/);
+    const block = yaml.match(/time_offset: >-\r?\n((?:  .*\r?\n)+)/)[1].replace(/\s+/g, ' ').trim();
+    const seconds = parseInt((0, eval)(block.slice(3)), 10);
+    assert.ok(Math.abs(Date.now() + seconds * 1000 - 24 * HOUR - now) < 2000);
+    assert.equal(yaml.match(/entity: sensor\.CHANGE_ME/g).length, 1);
+  }
+});

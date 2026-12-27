@@ -39,7 +39,9 @@ test('quarter-hours become the average of their hour, below zero too', () => {
 test('the line marks the lowest three hours in a row, never across a gap', () => {
   const { vars } = co2.run({ raw_forecast: hours([90, 50, 80, 60, 61, 62, 99]) });
   assert.deepEqual(vars.line.map(Number), [now + 3 * HOUR, now + 6 * HOUR]);
-  assert.match(vars.label, /^Cleanest 3 hours: \d\d:\d\d.*–\d\d:\d\d/);
+  assert.match(vars.label, /^Cleanest 3 hours: \d\d:00–\d\d:00$/);
+  const american = co2.run({ raw_forecast: hours([5, 4, 3]) }, { locale: { language: 'en-US' } });
+  assert.doesNotMatch(american.vars.label, /[AP]M/);
   const gap = hours([90, 90, 90, 10, 10, 10, 10]);
   gap.splice(4, 1);
   assert.deepEqual(co2.run({ raw_forecast: gap }).vars.line.map(Number), [now + HOUR, now + 4 * HOUR]);

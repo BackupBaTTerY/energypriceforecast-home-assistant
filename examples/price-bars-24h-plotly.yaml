@@ -102,7 +102,7 @@ entities:
               if (!best || sum < best.sum - 1e-9) best = { sum, at: hours[i].at };
             }
             const clock = t => new Date(t).toLocaleTimeString(hass?.locale?.language, {
-              hour: '2-digit', minute: '2-digit',
+              hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
               timeZone: hass?.locale?.time_zone === 'server' ? hass?.config?.time_zone : undefined });
             vars.line = best ? [new Date(best.at), new Date(best.at + RUN * HOUR)] : [];
             vars.label = best

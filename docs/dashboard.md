@@ -619,8 +619,8 @@ sections:
           and state_attr(e, 'device_class') == 'problem' %}{% set ns.warn = e
           %}{% endif %}{% endfor %}{% set warn = ns.warn %}{% if warn and
           is_state(warn, 'on') %}<ha-alert alert-type="warning">Estimated
-          price: the official prices for this hour were never
-          published.</ha-alert>{% elif warn %}{% set pu = state_attr(warn,
+          price: no published price is available here for this
+          hour.</ha-alert>{% elif warn %}{% set pu = state_attr(warn,
           'published_until') %}<ha-icon icon="mdi:check-decagram"
           style="color: var(--success-color)"></ha-icon> {% if pu is string
           %}Official prices until **{{ as_timestamp(pu) |

@@ -1,0 +1,41 @@
+name: Release when live
+
+# Publishes one prepared version on 1 January 2027, as soon as the API it needs
+# answers for every zone. Off unless the repository variable TIMED_RELEASE_SHA
+# names the approved commit. See .github/scripts/release_when_live.py.
+
+on:
+  schedule:
+    - cron: "12,27,42,57 23 31 12 *"
+    - cron: "12,27,42,57 0-13 1 1 *"
+    # After the deadline: fails if nothing was published, so GitHub sends a mail.
+    - cron: "55 14 1 1 *"
+  # By hand it only checks and never publishes.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  checks: read
+
+concurrency:
+  group: hacs-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: vars.TIMED_RELEASE_SHA != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ vars.TIMED_RELEASE_SHA }}
+          persist-credentials: false
+      - name: Check the API and publish once
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_SHA: ${{ vars.TIMED_RELEASE_SHA }}
+        run: >-
+          python3 .github/scripts/release_when_live.py
+          ${{ github.event_name == 'workflow_dispatch' && '--dry-run' || '' }}

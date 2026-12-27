@@ -78,7 +78,6 @@ entities:
             }
             const hours = [...byHour.values()].sort((a, b) => a.at - b.at)
               .map(h => ({ ...h, value: h.sum / h.ms }));
-
             // Five steps, each a fifth of the hours shown: low to high.
             const scale = hass?.themes?.darkMode
               ? ['#34D399', '#1F7A5C', '#3A4357', '#6E5646', '#A07E62']
@@ -88,7 +87,6 @@ entities:
               .map(q => sorted[Math.round(q * (sorted.length - 1))]);
             const step = v => cuts.filter(c => v > c).length;
             vars.colors = hours.map(h => scale[step(h.value)]);
-
             // The hours in a row with the lowest average; none across a gap.
             let best = null;
             for (let i = 0; i + RUN <= hours.length; i++) {

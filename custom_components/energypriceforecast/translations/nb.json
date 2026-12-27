@@ -12,16 +12,54 @@
           "postal_code": "Brukes til å finne den lokale nettleien."
         }
       },
+      "retail_net": {
+        "title": "Din egen pris",
+        "description": "Forbrukerpris = (spotpris + nettobeløp) pluss mva., i {unit}. Legg inn tallene slik de står på regningen.",
+        "data": {
+          "retail_vat": "Mva.",
+          "retail_net_amount": "Påslag per kWh ekskl. mva.",
+          "retail_add_change": "Prisene endres på en senere dato",
+          "retail_switch_input": "Legg inn faktor og påslag i stedet"
+        },
+        "data_description": {
+          "retail_vat": "Mva-satsen din i prosent, f.eks. 25. Legg inn 0 hvis du ikke betaler mva.",
+          "retail_net_amount": "Summen av alle poster per kWh på regningen unntatt spotprisen, uten mva.: leverandørpåslag, elavgift og energiledd i nettleien. I prissensorenes enhet, så 44 øre blir 0.44. Faste månedsbeløp hører ikke med. Nettleie som varierer med tid på døgnet, legges i stedet inn under «Tidsavhengig nettleie».",
+          "retail_add_change": "Spør på neste side om de nye tallene og dagen de gjelder fra. Timer fra den dagen beregnes med dem, også i prognosen.",
+          "retail_switch_input": "Viser samme formel som faktor og påslag inkl. mva., f.eks. for et leverandørpåslag i prosent av spotprisen."
+        }
+      },
       "retail_formula": {
         "title": "Din egen formel",
-        "description": "Forbrukerpris = spotpris × faktor + påslag, i {unit}. Bare disse to tallene brukes.",
+        "description": "Forbrukerpris = spotpris × faktor + påslag, i {unit}.",
         "data": {
           "retail_factor": "Faktor",
-          "retail_surcharge": "Påslag per kWh inkl. mva."
+          "retail_surcharge": "Påslag per kWh inkl. mva.",
+          "retail_add_change": "Prisene endres på en senere dato",
+          "retail_switch_input": "Legg inn mva. og nettobeløp i stedet"
         },
         "data_description": {
           "retail_factor": "Ganger spotprisen, f.eks. 1.25 for 25 % mva.",
-          "retail_surcharge": "Fast beløp per kWh inklusive mva., lagt til etter faktoren, i prissensorenes enhet (NOK/kWh) – f.eks. 0.55 for 55 øre/kWh. Her hører leverandørpåslag, elavgift og energiledd i nettleien hjemme. Nettleie som varierer med tid på døgnet, legges i stedet inn under «Tidsavhengig nettleie»."
+          "retail_surcharge": "Fast beløp per kWh inklusive mva., lagt til etter faktoren, i prissensorenes enhet (NOK/kWh) – f.eks. 0.55 for 55 øre/kWh. Her hører leverandørpåslag, elavgift og energiledd i nettleien hjemme. Nettleie som varierer med tid på døgnet, legges i stedet inn under «Tidsavhengig nettleie».",
+          "retail_add_change": "Spør på neste side om de nye tallene og dagen de gjelder fra. Timer fra den dagen beregnes med dem, også i prognosen.",
+          "retail_switch_input": "Viser samme formel som mva-sats og beløp uten mva., slik det står på de fleste regninger."
+        }
+      },
+      "retail_change": {
+        "title": "Priser fra en senere dato",
+        "description": "Fra denne dagen kl. 0 erstatter disse tallene de tidligere. Beløp i {unit}.",
+        "data": {
+          "retail_valid_from": "Gjelder fra",
+          "retail_vat": "Mva.",
+          "retail_net_amount": "Påslag per kWh ekskl. mva.",
+          "retail_factor": "Faktor",
+          "retail_surcharge": "Påslag per kWh inkl. mva.",
+          "retail_remove_change": "Fjern denne endringen",
+          "retail_add_change": "Legg til enda en endring"
+        },
+        "data_description": {
+          "retail_valid_from": "Må være etter i dag. Tall som allerede gjelder, hører hjemme på siden før.",
+          "retail_remove_change": "Kryss av og send inn for å fjerne endringen.",
+          "retail_add_change": "For eksempel når elavgiften endres 1. januar og nettleien 1. februar."
         }
       },
       "tariff_prefill": {
@@ -123,7 +161,7 @@
           "window_hours": "Lengden på det billigste og grønneste sammenhengende tidsvinduet. Kvarter er mulig, for eksempel 3.5 for en lading som tar tre og en halv time. Prognosekvaliteten ved siden av oppgis for nærmeste hele time.",
           "api_key": "La stå tomt for offentlig tilgang. Nøkkelen lagres i Home Assistants konfigurasjonsoppføring.",
           "price_resolution": "Børsen prissetter hvert kvarter, men mange avtaler avregner fortsatt timesgjennomsnittet av kvarterene. Velg timesavtalen bare hvis regningen din gjør det samme; priser, planer og vinduer regner da i hele timer.",
-          "retail_source": "Estimat: vår antagelsesbaserte alt-inkludert-pris (nettleie, avgifter, mva.), kun for DE, NL, DK, AT og NO; Tyskland krever postnummer. Egen formel: spotpris × faktor + påslag, i alle markeder. I begge tilfeller bygges planene på forbrukerprisen.",
+          "retail_source": "Estimat: vår antagelsesbaserte alt-inkludert-pris (nettleie, avgifter, mva.), kun for DE, NL, DK, AT og NO; Tyskland krever postnummer. Egen formel: spotpris pluss dine egne påslag og mva., i alle markeder - tallene legges inn på neste side. I begge tilfeller bygges planene på forbrukerprisen.",
           "tou_source": "Nettleie som varierer med tid på døgnet, regnes med i den egne formelen - faktoren legger mva. på. Legg inn tidsrom og beløp fra prislisten din; i Norge kan de fylles ut fra netteieren din, i Danmark slås de opp automatisk. Krever «Egen formel» som forbrukerpris.",
           "local_currency": "Regner om prisene fra euro til tsjekkiske kroner (CZ), polske zloty (PL) eller svenske kroner (SE1-SE4) med ECBs daglige referansekurs. Danmark og Norge får alltid sin egen valuta; alle andre markeder forblir i euro. Et bytte endrer enheten til prissensorene, så Home Assistant starter langtidsstatistikken deres på nytt.",
           "update_interval_minutes": "Hvor ofte API-et spørres. Dataoppløsningen er 15 minutter, så kortere intervaller gir sjelden ny informasjon.",
@@ -137,7 +175,7 @@
       },
       "reconfigure": {
         "title": "Konfigurer prognose på nytt",
-        "description": "La API-nøkkelfeltet stå tomt for å beholde den lagrede nøkkelen.",
+        "description": "La API-nøkkelfeltet stå tomt for å beholde den lagrede nøkkelen.{formula}",
         "data": {
           "market": "Marked eller prissone",
           "horizon_hours": "Ønsket horisont",
@@ -159,7 +197,7 @@
           "horizon_hours": "API-et rapporterer den faktisk tillatte horisonten som en diagnostikksensor.",
           "window_hours": "Lengden på det billigste og grønneste sammenhengende tidsvinduet. Kvarter er mulig, for eksempel 3.5 for en lading som tar tre og en halv time. Prognosekvaliteten ved siden av oppgis for nærmeste hele time.",
           "price_resolution": "Børsen prissetter hvert kvarter, men mange avtaler avregner fortsatt timesgjennomsnittet av kvarterene. Velg timesavtalen bare hvis regningen din gjør det samme; priser, planer og vinduer regner da i hele timer.",
-          "retail_source": "Estimat: vår antagelsesbaserte alt-inkludert-pris (nettleie, avgifter, mva.), kun for DE, NL, DK, AT og NO; Tyskland krever postnummer. Egen formel: spotpris × faktor + påslag, i alle markeder. I begge tilfeller bygges planene på forbrukerprisen.",
+          "retail_source": "Estimat: vår antagelsesbaserte alt-inkludert-pris (nettleie, avgifter, mva.), kun for DE, NL, DK, AT og NO; Tyskland krever postnummer. Egen formel: spotpris pluss dine egne påslag og mva., i alle markeder - tallene legges inn på neste side. I begge tilfeller bygges planene på forbrukerprisen.",
           "tou_source": "Nettleie som varierer med tid på døgnet, regnes med i den egne formelen - faktoren legger mva. på. Legg inn tidsrom og beløp fra prislisten din; i Norge kan de fylles ut fra netteieren din, i Danmark slås de opp automatisk. Krever «Egen formel» som forbrukerpris.",
           "local_currency": "Regner om prisene fra euro til tsjekkiske kroner (CZ), polske zloty (PL) eller svenske kroner (SE1-SE4) med ECBs daglige referansekurs. Danmark og Norge får alltid sin egen valuta; alle andre markeder forblir i euro. Et bytte endrer enheten til prissensorene, så Home Assistant starter langtidsstatistikken deres på nytt.",
           "update_interval_minutes": "Hvor ofte API-et spørres. Dataoppløsningen er 15 minutter, så kortere intervaller gir sjelden ny informasjon.",
@@ -189,7 +227,10 @@
       "datahub_unavailable": "Energi Data Service kunne ikke nås. Send inn på nytt for å prøve igjen.",
       "cheapest_hours_exceeds_window": "Billigste timer per blokk kan ikke være større enn blokklengden.",
       "greenest_hours_exceeds_window": "Antallet reneste timer kan ikke være større enn blokklengden.",
-      "expensive_hours_exceeds_window": "Antallet dyre timer kan ikke være større enn blokklengden."
+      "expensive_hours_exceeds_window": "Antallet dyre timer kan ikke være større enn blokklengden.",
+      "retail_amount_in_cents": "Beløpet er for høyt. Legg det inn i prissensorenes enhet, ikke i cent: 0.1659 i stedet for 16,59.",
+      "retail_change_not_ahead": "Endringen må begynne etter i dag. Tall som allerede gjelder, hører hjemme på den første formelsiden.",
+      "retail_change_same_day": "Det finnes allerede en endring denne dagen."
     },
     "abort": {
       "reauth_successful": "API-nøkkelen er oppdatert.",
@@ -257,63 +298,173 @@
         "estimate": "Estimat (DE, NL, DK, AT, NO)",
         "formula": "Egen formel (alle markeder)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Formelen din nå: (spotpris + [net] [unit]) pluss [vat] % mva.",
+        "now_gross": "Formelen din nå: spotpris × [factor] + [surcharge] [unit]",
+        "later_net": "Fra [date]: (spotpris + [net] [unit]) pluss [vat] % mva.",
+        "later_gross": "Fra [date]: spotpris × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Nåværende pris"},
-      "current_co2": {"name": "Nåværende CO2-intensitet"},
-      "cheapest_window_average_price": {"name": "Gjennomsnittspris billigste tidsvindu"},
-      "cheapest_window_start": {"name": "Start på billigste tidsvindu"},
-      "cheapest_window_end": {"name": "Slutt på billigste tidsvindu"},
-      "greenest_window_average_co2": {"name": "Gjennomsnittlig CO2 grønneste tidsvindu"},
-      "greenest_window_start": {"name": "Start på grønneste tidsvindu"},
-      "greenest_window_end": {"name": "Slutt på grønneste tidsvindu"},
-      "combined_window_score": {"name": "Kombinert tidsvindu-score (foreldet)"},
-      "combined_score_now": {"name": "Kombinert score nå"},
-      "combined_window_start": {"name": "Start på kombinert vindu"},
-      "combined_window_end": {"name": "Slutt på kombinert vindu"},
-      "allowed_horizon": {"name": "Tillatt horisont"},
-      "used_horizon": {"name": "Brukt horisont"},
-      "api_key_state": {"name": "API-nøkkelstatus"},
-      "last_update": {"name": "Siste API-oppdatering"},
-      "price_series": {"name": "Prisserie"},
-      "co2_series": {"name": "CO2-prognoseserie"},
-      "retail_current_price": {"name": "Nåværende forbrukerpris"},
-      "cheapest_hours_next_start": {"name": "Neste billigste time"},
-      "weekend_hours_next_start": {"name": "Neste billigste helgetime"},
-      "expensive_hours_next_start": {"name": "Neste dyre time"},
-      "expensive_hours_average_price": {"name": "Gjennomsnittspris dyreste timer"},
-      "expensive_hours_surcharge": {"name": "Påslag dyreste timer"},
-      "greenest_hours_next_start": {"name": "Neste reneste time"},
-      "greenest_hours_average_co2": {"name": "Gjennomsnittlig CO2 for reneste timer"},
-      "greenest_hours_saving": {"name": "Besparelse for reneste timer"},
-      "retail_cheapest_window_average_price": {"name": "Gjennomsnittspris billigste tidsvindu (forbrukerpris)"},
-      "retail_cheapest_window_start": {"name": "Start på billigste tidsvindu (forbrukerpris)"},
-      "retail_cheapest_window_end": {"name": "Slutt på billigste tidsvindu (forbrukerpris)"},
-      "cheapest_window_remaining": {"name": "Gjenstående tid billigste tidsvindu"},
-      "greenest_window_remaining": {"name": "Gjenstående tid grønneste tidsvindu"},
-      "price_source": {"name": "Priskilde"},
-      "cheapest_hours_average_price": {"name": "Gjennomsnittspris billigste timer"},
-      "cheapest_hours_saving": {"name": "Besparelse billigste timer"},
-      "weekend_hours_average_price": {"name": "Gjennomsnittspris helgeplan"},
-      "weekend_hours_saving": {"name": "Besparelse helgeplan"},
-      "forecast_quality": {"name": "Prognosekvalitet"},
-      "forecast_accuracy": {"name": "Prognosens nøyaktighet"},
-      "cheaper_day_decision": {"name": "Valg av den billigste dagen"},
-      "news": {"name": "Nyheter"}
+      "current_price": {
+        "name": "Nåværende pris"
+      },
+      "current_co2": {
+        "name": "Nåværende CO2-intensitet"
+      },
+      "cheapest_window_average_price": {
+        "name": "Gjennomsnittspris billigste tidsvindu"
+      },
+      "cheapest_window_start": {
+        "name": "Start på billigste tidsvindu"
+      },
+      "cheapest_window_end": {
+        "name": "Slutt på billigste tidsvindu"
+      },
+      "greenest_window_average_co2": {
+        "name": "Gjennomsnittlig CO2 grønneste tidsvindu"
+      },
+      "greenest_window_start": {
+        "name": "Start på grønneste tidsvindu"
+      },
+      "greenest_window_end": {
+        "name": "Slutt på grønneste tidsvindu"
+      },
+      "combined_window_score": {
+        "name": "Kombinert tidsvindu-score (foreldet)"
+      },
+      "combined_score_now": {
+        "name": "Kombinert score nå"
+      },
+      "combined_window_start": {
+        "name": "Start på kombinert vindu"
+      },
+      "combined_window_end": {
+        "name": "Slutt på kombinert vindu"
+      },
+      "allowed_horizon": {
+        "name": "Tillatt horisont"
+      },
+      "used_horizon": {
+        "name": "Brukt horisont"
+      },
+      "api_key_state": {
+        "name": "API-nøkkelstatus"
+      },
+      "last_update": {
+        "name": "Siste API-oppdatering"
+      },
+      "price_series": {
+        "name": "Prisserie"
+      },
+      "co2_series": {
+        "name": "CO2-prognoseserie"
+      },
+      "retail_current_price": {
+        "name": "Nåværende forbrukerpris"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Neste billigste time"
+      },
+      "weekend_hours_next_start": {
+        "name": "Neste billigste helgetime"
+      },
+      "expensive_hours_next_start": {
+        "name": "Neste dyre time"
+      },
+      "expensive_hours_average_price": {
+        "name": "Gjennomsnittspris dyreste timer"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Påslag dyreste timer"
+      },
+      "greenest_hours_next_start": {
+        "name": "Neste reneste time"
+      },
+      "greenest_hours_average_co2": {
+        "name": "Gjennomsnittlig CO2 for reneste timer"
+      },
+      "greenest_hours_saving": {
+        "name": "Besparelse for reneste timer"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Gjennomsnittspris billigste tidsvindu (forbrukerpris)"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Start på billigste tidsvindu (forbrukerpris)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Slutt på billigste tidsvindu (forbrukerpris)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Gjenstående tid billigste tidsvindu"
+      },
+      "greenest_window_remaining": {
+        "name": "Gjenstående tid grønneste tidsvindu"
+      },
+      "price_source": {
+        "name": "Priskilde"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Gjennomsnittspris billigste timer"
+      },
+      "cheapest_hours_saving": {
+        "name": "Besparelse billigste timer"
+      },
+      "weekend_hours_average_price": {
+        "name": "Gjennomsnittspris helgeplan"
+      },
+      "weekend_hours_saving": {
+        "name": "Besparelse helgeplan"
+      },
+      "forecast_quality": {
+        "name": "Prognosekvalitet"
+      },
+      "forecast_accuracy": {
+        "name": "Prognosens nøyaktighet"
+      },
+      "cheaper_day_decision": {
+        "name": "Valg av den billigste dagen"
+      },
+      "news": {
+        "name": "Nyheter"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Billigste tidsvindu aktivt"},
-      "greenest_window_active": {"name": "Grønneste tidsvindu aktivt"},
-      "is_in_cheapest_hours": {"name": "Billigste timer aktive"},
-      "is_in_weekend_hours": {"name": "Billigste helgetimer aktive"},
-      "is_in_expensive_hours": {"name": "Dyreste timer aktive"},
-      "is_in_greenest_hours": {"name": "Reneste timer aktive"},
-      "prices_unpublished": {"name": "Publiserte priser mangler"},
-      "price_spike_possible": {"name": "Pristopp mulig"},
-      "combined_window_active": {"name": "Kombinert vindu aktivt"},
-      "retail_cheapest_window_active": {"name": "Billigste tidsvindu aktivt (forbrukerpris)"}
+      "cheapest_window_active": {
+        "name": "Billigste tidsvindu aktivt"
+      },
+      "greenest_window_active": {
+        "name": "Grønneste tidsvindu aktivt"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Billigste timer aktive"
+      },
+      "is_in_weekend_hours": {
+        "name": "Billigste helgetimer aktive"
+      },
+      "is_in_expensive_hours": {
+        "name": "Dyreste timer aktive"
+      },
+      "is_in_greenest_hours": {
+        "name": "Reneste timer aktive"
+      },
+      "prices_unpublished": {
+        "name": "Publiserte priser mangler"
+      },
+      "price_spike_possible": {
+        "name": "Pristopp mulig"
+      },
+      "combined_window_active": {
+        "name": "Kombinert vindu aktivt"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Billigste tidsvindu aktivt (forbrukerpris)"
+      }
     }
   },
   "issues": {
@@ -328,6 +479,20 @@
           "confirm": {
             "title": "Sjekk formelen for {year}",
             "description": "Nettleie, avgifter og skatter endres som regel 1. januar. Din egen formel for {market} følger ikke med av seg selv: Den regner fortsatt med faktor **{factor}** og påslag **{surcharge}** per kWh.\n\nSammenlign påslaget med prisene fra strømleverandøren og nettselskapet ditt for {year}.\n\n- **Stemmer fortsatt?** Send inn, så kommer denne meldingen først igjen neste år.\n- **Må endres?** Lukk vinduet og endre tallene under **Innstillinger > Enheter og tjenester > Energy Price Forecast EU > ⋮ > Rekonfigurer**. Det fjerner også meldingen."
+          }
+        },
+        "abort": {
+          "entry_removed": "Dette markedet er ikke lenger satt opp."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Sjekk formelen for sluttbrukerprisen i {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Sjekk formelen for {year}",
+            "description": "Nettleie, avgifter og skatter endres som regel 1. januar. Din egen formel for {market} følger ikke med av seg selv: Den regner fortsatt med **{net}** per kWh uten mva. og **{vat} %** mva.\n\nSammenlign påslaget med prisene fra strømleverandøren og nettselskapet ditt for {year}.\n\n- **Stemmer fortsatt?** Send inn, så kommer denne meldingen først igjen neste år.\n- **Må endres?** Lukk vinduet og endre tallene under **Innstillinger > Enheter og tjenester > Energy Price Forecast EU > ⋮ > Rekonfigurer**. Det fjerner også meldingen."
           }
         },
         "abort": {

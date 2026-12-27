@@ -12,16 +12,54 @@
           "postal_code": "Dient der Ermittlung des lokalen Netzentgelts."
         }
       },
+      "retail_net": {
+        "title": "Dein eigener Preis",
+        "description": "Endkundenpreis = (Börsenpreis + Nettobetrag) plus MwSt., in {unit}. Trag die Zahlen so ein, wie sie auf deiner Rechnung stehen.",
+        "data": {
+          "retail_vat": "MwSt.",
+          "retail_net_amount": "Aufschläge je kWh ohne MwSt.",
+          "retail_add_change": "Preise ändern sich zu einem späteren Datum",
+          "retail_switch_input": "Stattdessen Faktor und Aufschlag eingeben"
+        },
+        "data_description": {
+          "retail_vat": "Dein Steuersatz in Prozent, z. B. 19. Trag 0 ein, wenn du keine zahlst.",
+          "retail_net_amount": "Die Summe aller Posten je kWh auf deiner Rechnung außer dem Börsenpreis, netto: Beschaffungskosten des Anbieters, Netzentgelt, Stromsteuer und Umlagen. In der Einheit der Preissensoren, aus 16,59 ct wird also 0.1659. Monatliche Grundgebühren gehören nicht dazu. Netzentgelte, die sich mit der Tageszeit ändern, gehören stattdessen zu „Zeitabhängige Netzentgelte“.",
+          "retail_add_change": "Fragt auf der nächsten Seite nach den neuen Zahlen und dem Tag, ab dem sie gelten. Stunden ab diesem Tag werden damit berechnet, auch in der Prognose.",
+          "retail_switch_input": "Zeigt dieselbe Formel als Faktor und Aufschlag inkl. MwSt., z. B. für einen Anbieteraufschlag in Prozent des Börsenpreises."
+        }
+      },
       "retail_formula": {
         "title": "Deine eigene Formel",
-        "description": "Endkundenpreis = Börsenpreis × Faktor + Aufschlag, in {unit}. Verwendet werden nur diese beiden Zahlen.",
+        "description": "Endkundenpreis = Börsenpreis × Faktor + Aufschlag, in {unit}.",
         "data": {
           "retail_factor": "Faktor",
-          "retail_surcharge": "Aufschlag je kWh inkl. MwSt."
+          "retail_surcharge": "Aufschlag je kWh inkl. MwSt.",
+          "retail_add_change": "Preise ändern sich zu einem späteren Datum",
+          "retail_switch_input": "Stattdessen MwSt. und Nettobeträge eingeben"
         },
         "data_description": {
           "retail_factor": "Multipliziert den Börsenpreis, z. B. 1.21 für 21 % MwSt.",
-          "retail_surcharge": "Fester Betrag je kWh inklusive MwSt., der nach dem Faktor addiert wird, in der Einheit der Preissensoren – z. B. 0.1350 für 13,50 ct/kWh. Hierher gehören Lieferantenaufschlag, Stromsteuer und Netzentgelt je kWh. Netzentgelte, die sich mit der Tageszeit ändern, gehören stattdessen zu „Zeitabhängige Netzentgelte“."
+          "retail_surcharge": "Fester Betrag je kWh inklusive MwSt., der nach dem Faktor addiert wird, in der Einheit der Preissensoren – z. B. 0.1350 für 13,50 ct/kWh. Hierher gehören Lieferantenaufschlag, Stromsteuer und Netzentgelt je kWh. Netzentgelte, die sich mit der Tageszeit ändern, gehören stattdessen zu „Zeitabhängige Netzentgelte“.",
+          "retail_add_change": "Fragt auf der nächsten Seite nach den neuen Zahlen und dem Tag, ab dem sie gelten. Stunden ab diesem Tag werden damit berechnet, auch in der Prognose.",
+          "retail_switch_input": "Zeigt dieselbe Formel als Steuersatz und Betrag ohne MwSt., so wie es auf den meisten Rechnungen steht."
+        }
+      },
+      "retail_change": {
+        "title": "Preise ab einem späteren Datum",
+        "description": "Ab diesem Tag, 0 Uhr, ersetzen diese Zahlen die bisherigen. Beträge in {unit}.",
+        "data": {
+          "retail_valid_from": "Gültig ab",
+          "retail_vat": "MwSt.",
+          "retail_net_amount": "Aufschläge je kWh ohne MwSt.",
+          "retail_factor": "Faktor",
+          "retail_surcharge": "Aufschlag je kWh inkl. MwSt.",
+          "retail_remove_change": "Diese Änderung verwerfen",
+          "retail_add_change": "Weitere Änderung hinzufügen"
+        },
+        "data_description": {
+          "retail_valid_from": "Muss nach heute liegen. Zahlen, die schon gelten, gehören auf die Seite davor.",
+          "retail_remove_change": "Ankreuzen und absenden, um die Änderung zu entfernen.",
+          "retail_add_change": "Zum Beispiel, wenn sich die Stromsteuer am 1. Januar und das Netzentgelt am 1. Februar ändert."
         }
       },
       "tariff_prefill": {
@@ -123,7 +161,7 @@
           "window_hours": "Länge des günstigsten und des grünsten zusammenhängenden Zeitfensters. Viertelstunden sind möglich, etwa 3.5 für eine Ladung, die dreieinhalb Stunden dauert. Die Prognosequalität daneben wird für die nächstliegende volle Stunde ausgewiesen.",
           "api_key": "Für den öffentlichen Zugang leer lassen. Der Schlüssel wird im Home-Assistant-Konfigurationseintrag gespeichert.",
           "price_resolution": "Die Börse rechnet je Viertelstunde, viele Verträge rechnen aber weiterhin das Stundenmittel ab. Wähle den stündlichen Tarif nur, wenn deine Rechnung das auch tut; Preise, Pläne und Fenster rechnen dann mit ganzen Stunden.",
-          "retail_source": "Schätzung: unser annahmenbasierter Gesamtpreis (Netzentgelt, Abgaben, MwSt.), nur für DE, NL, DK, AT und NO; Deutschland braucht eine Postleitzahl. Eigene Formel: Börsenpreis × Faktor + Aufschlag, in jedem Markt. In beiden Fällen werden die Pläne auf dem Endkundenpreis gebildet.",
+          "retail_source": "Schätzung: unser annahmenbasierter Gesamtpreis (Netzentgelt, Abgaben, MwSt.), nur für DE, NL, DK, AT und NO; Deutschland braucht eine Postleitzahl. Eigene Formel: Börsenpreis plus deine eigenen Aufschläge und MwSt., in jedem Markt - die Zahlen werden auf der nächsten Seite abgefragt. In beiden Fällen werden die Pläne auf dem Endkundenpreis gebildet.",
           "tou_source": "Netzentgelte, die sich mit der Tageszeit ändern, werden in der eigenen Formel mitgerechnet - deren Faktor schlägt die MwSt. darauf. Zeitfenster und Beträge aus dem Preisblatt eintragen; in Norwegen lassen sie sich vom Netzbetreiber vorbelegen, in Dänemark werden sie automatisch nachgeschlagen. Setzt „Eigene Formel“ als Endkundenpreis voraus.",
           "local_currency": "Rechnet die Preise mit dem täglichen Referenzkurs der EZB von Euro in tschechische Kronen (CZ), polnische Złoty (PL) oder schwedische Kronen (SE1-SE4) um. Dänemark und Norwegen bekommen immer ihre eigene Währung, alle anderen Märkte bleiben in Euro. Ein Wechsel ändert die Einheit der Preissensoren, Home Assistant beginnt deren Langzeitstatistik dann neu.",
           "update_interval_minutes": "Wie oft die API abgefragt wird. Die Datenauflösung liegt bei 15 Minuten, kürzere Intervalle liefern daher selten neue Informationen.",
@@ -137,7 +175,7 @@
       },
       "reconfigure": {
         "title": "Prognose neu konfigurieren",
-        "description": "Lass das API-Key-Feld leer, um den aktuell gespeicherten Schlüssel zu behalten.",
+        "description": "Lass das API-Key-Feld leer, um den aktuell gespeicherten Schlüssel zu behalten.{formula}",
         "data": {
           "market": "Markt oder Preiszone",
           "horizon_hours": "Gewünschter Horizont",
@@ -159,7 +197,7 @@
           "horizon_hours": "Den tatsächlich erlaubten Horizont zeigt die Integration als Diagnose-Sensor an.",
           "window_hours": "Länge des günstigsten und des grünsten zusammenhängenden Zeitfensters. Viertelstunden sind möglich, etwa 3.5 für eine Ladung, die dreieinhalb Stunden dauert. Die Prognosequalität daneben wird für die nächstliegende volle Stunde ausgewiesen.",
           "price_resolution": "Die Börse rechnet je Viertelstunde, viele Verträge rechnen aber weiterhin das Stundenmittel ab. Wähle den stündlichen Tarif nur, wenn deine Rechnung das auch tut; Preise, Pläne und Fenster rechnen dann mit ganzen Stunden.",
-          "retail_source": "Schätzung: unser annahmenbasierter Gesamtpreis (Netzentgelt, Abgaben, MwSt.), nur für DE, NL, DK, AT und NO; Deutschland braucht eine Postleitzahl. Eigene Formel: Börsenpreis × Faktor + Aufschlag, in jedem Markt. In beiden Fällen werden die Pläne auf dem Endkundenpreis gebildet.",
+          "retail_source": "Schätzung: unser annahmenbasierter Gesamtpreis (Netzentgelt, Abgaben, MwSt.), nur für DE, NL, DK, AT und NO; Deutschland braucht eine Postleitzahl. Eigene Formel: Börsenpreis plus deine eigenen Aufschläge und MwSt., in jedem Markt - die Zahlen werden auf der nächsten Seite abgefragt. In beiden Fällen werden die Pläne auf dem Endkundenpreis gebildet.",
           "tou_source": "Netzentgelte, die sich mit der Tageszeit ändern, werden in der eigenen Formel mitgerechnet - deren Faktor schlägt die MwSt. darauf. Zeitfenster und Beträge aus dem Preisblatt eintragen; in Norwegen lassen sie sich vom Netzbetreiber vorbelegen, in Dänemark werden sie automatisch nachgeschlagen. Setzt „Eigene Formel“ als Endkundenpreis voraus.",
           "local_currency": "Rechnet die Preise mit dem täglichen Referenzkurs der EZB von Euro in tschechische Kronen (CZ), polnische Złoty (PL) oder schwedische Kronen (SE1-SE4) um. Dänemark und Norwegen bekommen immer ihre eigene Währung, alle anderen Märkte bleiben in Euro. Ein Wechsel ändert die Einheit der Preissensoren, Home Assistant beginnt deren Langzeitstatistik dann neu.",
           "update_interval_minutes": "Wie oft die API abgefragt wird. Die Datenauflösung liegt bei 15 Minuten, kürzere Intervalle liefern daher selten neue Informationen.",
@@ -189,7 +227,10 @@
       "datahub_unavailable": "Energi Data Service war nicht erreichbar. Erneut absenden, um es noch einmal zu versuchen.",
       "cheapest_hours_exceeds_window": "Die günstigsten Stunden je Block dürfen nicht größer als die Blocklänge sein.",
       "greenest_hours_exceeds_window": "Die Anzahl der saubersten Stunden darf die Blocklänge nicht überschreiten.",
-      "expensive_hours_exceeds_window": "Die Anzahl der teuersten Stunden darf die Blocklänge nicht überschreiten."
+      "expensive_hours_exceeds_window": "Die Anzahl der teuersten Stunden darf die Blocklänge nicht überschreiten.",
+      "retail_amount_in_cents": "Dieser Betrag ist zu hoch. Bitte in der Einheit der Preissensoren eingeben, nicht in Cent: 0.1659 statt 16,59.",
+      "retail_change_not_ahead": "Die Änderung muss nach heute beginnen. Zahlen, die schon gelten, gehören auf die erste Formelseite.",
+      "retail_change_same_day": "Für diesen Tag gibt es schon eine Änderung."
     },
     "abort": {
       "reauth_successful": "Der API-Key wurde aktualisiert.",
@@ -257,63 +298,173 @@
         "estimate": "Schätzung (DE, NL, DK, AT, NO)",
         "formula": "Eigene Formel (alle Märkte)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Deine Formel jetzt: (Börsenpreis + [net] [unit]) plus [vat] % MwSt.",
+        "now_gross": "Deine Formel jetzt: Börsenpreis × [factor] + [surcharge] [unit]",
+        "later_net": "Ab [date]: (Börsenpreis + [net] [unit]) plus [vat] % MwSt.",
+        "later_gross": "Ab [date]: Börsenpreis × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Aktueller Strompreis"},
-      "current_co2": {"name": "Aktuelle CO2-Intensität"},
-      "cheapest_window_average_price": {"name": "Durchschnittspreis günstigstes Fenster"},
-      "cheapest_window_start": {"name": "Start günstigstes Fenster"},
-      "cheapest_window_end": {"name": "Ende günstigstes Fenster"},
-      "greenest_window_average_co2": {"name": "Durchschnittliches CO2 grünstes Fenster"},
-      "greenest_window_start": {"name": "Start grünstes Fenster"},
-      "greenest_window_end": {"name": "Ende grünstes Fenster"},
-      "combined_window_score": {"name": "Kombinierter Fenster-Score (veraltet)"},
-      "combined_score_now": {"name": "Kombi-Score jetzt"},
-      "combined_window_start": {"name": "Kombi-Fenster Start"},
-      "combined_window_end": {"name": "Kombi-Fenster Ende"},
-      "allowed_horizon": {"name": "Erlaubter Horizont"},
-      "used_horizon": {"name": "Genutzter Horizont"},
-      "api_key_state": {"name": "API-Key-Status"},
-      "last_update": {"name": "Letzte API-Aktualisierung"},
-      "price_series": {"name": "Preisreihe"},
-      "co2_series": {"name": "CO2-Prognosereihe"},
-      "retail_current_price": {"name": "Aktueller Endkundenpreis"},
-      "cheapest_hours_next_start": {"name": "Nächste günstige Stunde"},
-      "weekend_hours_next_start": {"name": "Nächste günstige Wochenendstunde"},
-      "expensive_hours_next_start": {"name": "Nächste teure Stunde"},
-      "expensive_hours_average_price": {"name": "Durchschnittspreis teuerste Stunden"},
-      "expensive_hours_surcharge": {"name": "Aufschlag teuerste Stunden"},
-      "greenest_hours_next_start": {"name": "Nächste sauberste Stunde"},
-      "greenest_hours_average_co2": {"name": "Sauberste Stunden Durchschnitts-CO2"},
-      "greenest_hours_saving": {"name": "Sauberste Stunden Ersparnis"},
-      "retail_cheapest_window_average_price": {"name": "Durchschnittspreis günstigstes Fenster (Endkundenpreis)"},
-      "retail_cheapest_window_start": {"name": "Start günstigstes Fenster (Endkundenpreis)"},
-      "retail_cheapest_window_end": {"name": "Ende günstigstes Fenster (Endkundenpreis)"},
-      "cheapest_window_remaining": {"name": "Restzeit günstigstes Fenster"},
-      "greenest_window_remaining": {"name": "Restzeit grünstes Fenster"},
-      "price_source": {"name": "Preisquelle"},
-      "cheapest_hours_average_price": {"name": "Durchschnittspreis günstigste Stunden"},
-      "cheapest_hours_saving": {"name": "Ersparnis günstigste Stunden"},
-      "weekend_hours_average_price": {"name": "Durchschnittspreis Wochenendplan"},
-      "weekend_hours_saving": {"name": "Ersparnis Wochenendplan"},
-      "forecast_quality": {"name": "Prognosegüte"},
-      "forecast_accuracy": {"name": "Prognosegenauigkeit"},
-      "cheaper_day_decision": {"name": "Entscheidung günstigerer Tag"},
-      "news": {"name": "Neuigkeiten"}
+      "current_price": {
+        "name": "Aktueller Strompreis"
+      },
+      "current_co2": {
+        "name": "Aktuelle CO2-Intensität"
+      },
+      "cheapest_window_average_price": {
+        "name": "Durchschnittspreis günstigstes Fenster"
+      },
+      "cheapest_window_start": {
+        "name": "Start günstigstes Fenster"
+      },
+      "cheapest_window_end": {
+        "name": "Ende günstigstes Fenster"
+      },
+      "greenest_window_average_co2": {
+        "name": "Durchschnittliches CO2 grünstes Fenster"
+      },
+      "greenest_window_start": {
+        "name": "Start grünstes Fenster"
+      },
+      "greenest_window_end": {
+        "name": "Ende grünstes Fenster"
+      },
+      "combined_window_score": {
+        "name": "Kombinierter Fenster-Score (veraltet)"
+      },
+      "combined_score_now": {
+        "name": "Kombi-Score jetzt"
+      },
+      "combined_window_start": {
+        "name": "Kombi-Fenster Start"
+      },
+      "combined_window_end": {
+        "name": "Kombi-Fenster Ende"
+      },
+      "allowed_horizon": {
+        "name": "Erlaubter Horizont"
+      },
+      "used_horizon": {
+        "name": "Genutzter Horizont"
+      },
+      "api_key_state": {
+        "name": "API-Key-Status"
+      },
+      "last_update": {
+        "name": "Letzte API-Aktualisierung"
+      },
+      "price_series": {
+        "name": "Preisreihe"
+      },
+      "co2_series": {
+        "name": "CO2-Prognosereihe"
+      },
+      "retail_current_price": {
+        "name": "Aktueller Endkundenpreis"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Nächste günstige Stunde"
+      },
+      "weekend_hours_next_start": {
+        "name": "Nächste günstige Wochenendstunde"
+      },
+      "expensive_hours_next_start": {
+        "name": "Nächste teure Stunde"
+      },
+      "expensive_hours_average_price": {
+        "name": "Durchschnittspreis teuerste Stunden"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Aufschlag teuerste Stunden"
+      },
+      "greenest_hours_next_start": {
+        "name": "Nächste sauberste Stunde"
+      },
+      "greenest_hours_average_co2": {
+        "name": "Sauberste Stunden Durchschnitts-CO2"
+      },
+      "greenest_hours_saving": {
+        "name": "Sauberste Stunden Ersparnis"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Durchschnittspreis günstigstes Fenster (Endkundenpreis)"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Start günstigstes Fenster (Endkundenpreis)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Ende günstigstes Fenster (Endkundenpreis)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Restzeit günstigstes Fenster"
+      },
+      "greenest_window_remaining": {
+        "name": "Restzeit grünstes Fenster"
+      },
+      "price_source": {
+        "name": "Preisquelle"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Durchschnittspreis günstigste Stunden"
+      },
+      "cheapest_hours_saving": {
+        "name": "Ersparnis günstigste Stunden"
+      },
+      "weekend_hours_average_price": {
+        "name": "Durchschnittspreis Wochenendplan"
+      },
+      "weekend_hours_saving": {
+        "name": "Ersparnis Wochenendplan"
+      },
+      "forecast_quality": {
+        "name": "Prognosegüte"
+      },
+      "forecast_accuracy": {
+        "name": "Prognosegenauigkeit"
+      },
+      "cheaper_day_decision": {
+        "name": "Entscheidung günstigerer Tag"
+      },
+      "news": {
+        "name": "Neuigkeiten"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Günstigstes Fenster aktiv"},
-      "greenest_window_active": {"name": "Grünstes Fenster aktiv"},
-      "is_in_cheapest_hours": {"name": "Günstigste Stunden aktiv"},
-      "is_in_weekend_hours": {"name": "Günstigste Wochenendstunden aktiv"},
-      "is_in_expensive_hours": {"name": "Teuerste Stunden aktiv"},
-      "is_in_greenest_hours": {"name": "Sauberste Stunden aktiv"},
-      "prices_unpublished": {"name": "Veröffentlichte Preise fehlen"},
-      "price_spike_possible": {"name": "Preisspitze möglich"},
-      "combined_window_active": {"name": "Kombi-Fenster aktiv"},
-      "retail_cheapest_window_active": {"name": "Günstigstes Fenster aktiv (Endkundenpreis)"}
+      "cheapest_window_active": {
+        "name": "Günstigstes Fenster aktiv"
+      },
+      "greenest_window_active": {
+        "name": "Grünstes Fenster aktiv"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Günstigste Stunden aktiv"
+      },
+      "is_in_weekend_hours": {
+        "name": "Günstigste Wochenendstunden aktiv"
+      },
+      "is_in_expensive_hours": {
+        "name": "Teuerste Stunden aktiv"
+      },
+      "is_in_greenest_hours": {
+        "name": "Sauberste Stunden aktiv"
+      },
+      "prices_unpublished": {
+        "name": "Veröffentlichte Preise fehlen"
+      },
+      "price_spike_possible": {
+        "name": "Preisspitze möglich"
+      },
+      "combined_window_active": {
+        "name": "Kombi-Fenster aktiv"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Günstigstes Fenster aktiv (Endkundenpreis)"
+      }
     }
   },
   "issues": {
@@ -328,6 +479,20 @@
           "confirm": {
             "title": "Formel für {year} prüfen",
             "description": "Netzentgelte, Umlagen und Steuern ändern sich meist zum 1. Januar. Deine eigene Formel für {market} passt sich nicht von selbst an: Sie rechnet weiter mit dem Faktor **{factor}** und dem Aufschlag **{surcharge}** pro kWh.\n\nVergleiche den Aufschlag mit den Preisen deines Stromanbieters und Netzbetreibers für {year}.\n\n- **Stimmt noch?** Absenden, dann kommt dieser Hinweis erst im nächsten Jahr wieder.\n- **Muss geändert werden?** Dieses Fenster schließen und die Zahlen unter **Einstellungen > Geräte & Dienste > Energy Price Forecast EU > ⋮ > Neu konfigurieren** ändern. Auch das entfernt den Hinweis."
+          }
+        },
+        "abort": {
+          "entry_removed": "Dieser Markt ist nicht mehr eingerichtet."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Endkundenpreis-Formel für {market} prüfen ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Formel für {year} prüfen",
+            "description": "Netzentgelte, Umlagen und Steuern ändern sich meist zum 1. Januar. Deine eigene Formel für {market} passt sich nicht von selbst an: Sie rechnet weiter mit **{net}** pro kWh netto und **{vat} %** MwSt.\n\nVergleiche den Aufschlag mit den Preisen deines Stromanbieters und Netzbetreibers für {year}.\n\n- **Stimmt noch?** Absenden, dann kommt dieser Hinweis erst im nächsten Jahr wieder.\n- **Muss geändert werden?** Dieses Fenster schließen und die Zahlen unter **Einstellungen > Geräte & Dienste > Energy Price Forecast EU > ⋮ > Neu konfigurieren** ändern. Auch das entfernt den Hinweis."
           }
         },
         "abort": {

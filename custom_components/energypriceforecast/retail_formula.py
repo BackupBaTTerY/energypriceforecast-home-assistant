@@ -22,6 +22,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
+from .formula_dates import FormulaDates
 from .time_of_use import TariffSource, mean_rate
 
 # The flat summary fields that carry an amount, and the window each one is
@@ -84,6 +85,7 @@ def apply_to_series(
     factor: float,
     surcharge: float,
     tariff: TariffSource | None = None,
+    dates: FormulaDates | None = None,
 ) -> dict[str, Any] | None:
     """The price series with every value turned into its retail price.
 
@@ -94,6 +96,8 @@ def apply_to_series(
     rather than priced without it. A missing hour is visible - the plans
     refuse to cover a block with a gap - while an hour silently short of its
     network charge would quietly move a plan into the most expensive hours.
+
+    With ``dates``, each slot takes the formula of its own day (1.25.0).
     """
     if not series:
         return None
@@ -107,6 +111,10 @@ def apply_to_series(
             rate = _slot_rate(tariff, entry)
             if rate is None:
                 continue
+        if dates is not None:
+            start = _moment(entry.get("start"))
+            if start is not None:
+                factor, surcharge = dates.at(start)
         entries.append(
             {
                 **entry,
@@ -122,13 +130,15 @@ def apply_to_summary(
     surcharge: float,
     tariff: TariffSource | None = None,
     now: datetime | None = None,
+    dates: FormulaDates | None = None,
 ) -> dict[str, Any] | None:
     """The summary with its flat price amounts turned into retail prices.
 
     Each amount gets the network charge of the hours it covers: the current
     price the rate of this moment, a window average the average rate across
     that window. Where the tariff has no rate, the amount is cleared instead
-    of being reported too low.
+    of being reported too low. With ``dates``, each amount likewise gets the
+    formula of the day it lies on.
     """
     if not summary:
         return None
@@ -137,11 +147,18 @@ def apply_to_summary(
         if not _is_number(flat.get(field)):
             continue
         rate: float | None = 0.0
+        start = end = None
+        if window is not None:
+            start, end = (_moment(flat.get(name)) for name in window)
+        if dates is not None:
+            if start is not None and end is not None:
+                factor, surcharge = dates.mean(start, end)
+            elif now is not None:
+                factor, surcharge = dates.at(now)
         if tariff is not None:
             if window is None:
                 rate = tariff.rate_at(now) if now is not None else None
             else:
-                start, end = (_moment(flat.get(name)) for name in window)
                 rate = (
                     mean_rate(tariff, start, end)
                     if start is not None and end is not None
@@ -155,12 +172,20 @@ def apply_to_summary(
     return {**summary, "flat": flat}
 
 
-def plan_basis(factor: float, surcharge: float, tariff: TariffSource | None = None) -> str:
+def plan_basis(
+    factor: float,
+    surcharge: float,
+    tariff: TariffSource | None = None,
+    dates: FormulaDates | None = None,
+) -> str:
     """The part of a stored plan's key that names the prices it was built on.
 
     A stored plan keeps its averages in the prices it was built on, so a plan
     priced with one formula - or with one network tariff - must not be shown
-    after either of them changed.
+    after either of them changed. Later formulas are named too, but only when
+    there are any: every key written before 1.25.0 stays as it was.
     """
     basis = f"formula|{factor:g}|{surcharge:g}"
+    if dates is not None and dates.changes:
+        basis = f"{basis}|{dates.key()}"
     return f"{basis}|{tariff.key()}" if tariff is not None else basis

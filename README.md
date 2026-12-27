@@ -152,8 +152,8 @@ integration shows the figures for yours as entities.
 - Optional "cleanest hours" plan *(1.2.0)* - the same block, the same locking,
   but picked on grid CO2 intensity instead of price
 - Optional retail price - our assumption-based estimate for DE, NL, DK, AT
-  and NO, or *(1.6.0)* your own formula, day-ahead × factor + surcharge, in
-  every market. Plans and savings are then computed on the price you
+  and NO, or *(1.6.0)* your own formula - day-ahead price, your surcharges
+  and VAT - in every market, with a start date for later changes *(1.25.0)*. Plans and savings are then computed on the price you
   actually pay
 - Optional time-of-day grid charges *(1.7.0)* - windows and amounts from
   your price sheet, prefilled in Norway, looked up in Denmark - so plans
@@ -570,11 +570,13 @@ NOK, CHF and RON anyway. [Details](https://github.com/BackupBaTTerY/energypricef
 The day-ahead price is not what you pay. Under **Retail price** choose
 **Off**, our **Estimate** of the all-in price (DE, NL, DK1, DK2, AT,
 NO1-NO5; Germany needs a postal code for the local grid fee) or your **Own
-formula** - day-ahead price × factor + surcharge, in every market. The plans
-are then built on the price you actually pay. Grid fees and levies usually
-change on 1 January, and a formula does not follow them by itself: since
-*1.24.1* a notice under **Settings > Repairs** asks every new year to check
-its numbers.
+formula** in every market: since *1.25.0* you enter your VAT rate and your
+surcharges per kWh without VAT, as your bill lists them, or a factor and a
+surcharge including VAT. The plans are then built on the price you actually
+pay. If taxes or grid charges change on a known day, enter the new numbers
+with that day ahead of time; every hour uses the formula of its own day. If
+you have not, a notice under **Settings > Repairs** asks every new year to
+check the numbers *(1.24.1)*.
 [Details](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/tariffs.md#retail-price-estimate-or-your-own-formula-160)
 
 ## Time-of-day grid charges *(1.7.0)*
@@ -1030,7 +1032,7 @@ Entities (English display names):
 - Cheapest hours active (binary sensor): on during the N cheapest hours of each block; they need not be contiguous. Next cheapest hour carries the whole plan in its hours attribute. Only exists when a cheapest-hours count is set. Weekend cheapest hours active, Most expensive hours active and Cleanest hours active work the same way.
 - A plan is locked once picked. It is re-picked once when published prices replace the forecast it was built on. While the forecast does not cover a whole block, the plan entities are unavailable, not off.
 - Combined score now (sensor): 0-100, higher is better, price and CO2 together.
-- Current retail price (sensor, only if enabled): the price I pay, from the integration's estimate (DE, NL, DK, AT, NO) or my own formula, including time-of-day grid charges. Same raw_* attributes. With an own formula, a notice under Settings > Repairs asks each 1 January to check its factor and surcharge.
+- Current retail price (sensor, only if enabled): the price I pay, from the integration's estimate (DE, NL, DK, AT, NO) or my own formula, including time-of-day grid charges. Same raw_* attributes. With an own formula, later changes can be entered with a valid-from date, and a notice under Settings > Repairs asks each 1 January to check the numbers unless new ones were already entered.
 - Published prices missing (binary sensor): on while the current slot is still a forecast. While it is on and no own price source is set, Home Assistant also lists a notice under Settings > Repairs.
 - Price spike possible (binary sensor, disabled by default, AT BE CZ DE DK1 DK2 FR NL): about one mark in seven is a real spike over a year; use it only for cheap precautions.
 - Forecast quality, Forecast accuracy, Cheaper day decision (sensors): measured forecast quality for my market.
@@ -1073,7 +1075,8 @@ Using the facts above, help me set up the integration so it shows what I actuall
 
 I will paste my electricity contract or price sheet (or describe it). From it, work out:
 - whether my energy price follows the exchange hourly, per quarter hour, or not at all - if not at all, tell me the retail formula does not apply to me;
-- the factor and the surcharge for the integration's retail formula (day-ahead price x factor + surcharge), with VAT and fixed per-kWh charges included the way my contract adds them;
+- my VAT rate in percent and the sum of all fixed per-kWh charges without VAT, for the integration's retail formula ((day-ahead price + net amount) plus VAT), in the unit of the price sensors, e.g. 0.1659 EUR/kWh for 16.59 ct - or, if my supplier adds a percentage of the exchange price, a factor and a surcharge including VAT (day-ahead price x factor + surcharge);
+- any charge that changes on a known later date, with that date and the new sum;
 - whether my grid charge changes with the time of day, and if so the windows and amounts for the time-of-day grid charges setting.
 
 Show the calculation step by step with one example hour, and say which setting each number goes into. If something on the sheet is unclear, ask instead of guessing. If I also use Nord Pool or ENTSO-e as my own price source, remind me that sensor must stay at the bare exchange price, because VAT and charges come from this formula.

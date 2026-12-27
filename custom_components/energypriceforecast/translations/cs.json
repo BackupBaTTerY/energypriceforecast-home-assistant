@@ -12,16 +12,54 @@
           "postal_code": "Slouží k určení místního poplatku za síť."
         }
       },
+      "retail_net": {
+        "title": "Vaše vlastní cena",
+        "description": "Maloobchodní cena = (burzovní cena + částka bez DPH) plus DPH, v {unit}. Zadejte čísla tak, jak jsou na vyúčtování.",
+        "data": {
+          "retail_vat": "DPH",
+          "retail_net_amount": "Příplatky za kWh bez DPH",
+          "retail_add_change": "Ceny se později změní",
+          "retail_switch_input": "Zadat raději koeficient a příplatek"
+        },
+        "data_description": {
+          "retail_vat": "Vaše sazba DPH v procentech, např. 21. Zadejte 0, pokud DPH neplatíte.",
+          "retail_net_amount": "Součet všech položek za kWh na vyúčtování kromě burzovní ceny, bez DPH: přirážka dodavatele, poplatky za síť a daň z elektřiny. V jednotce cenových senzorů – s místní měnou v Kč/kWh, jinak v EUR/kWh. Stálé měsíční platby sem nepatří. Poplatky za síť, které se mění podle denní doby, patří do „Poplatky za síť podle denní doby“.",
+          "retail_add_change": "Na další stránce se zeptá na nová čísla a den, od kterého platí. Hodiny od tohoto dne se počítají s nimi, i v předpovědi.",
+          "retail_switch_input": "Zobrazí stejný vzorec jako koeficient a příplatek včetně DPH, např. pro přirážku dodavatele v procentech burzovní ceny."
+        }
+      },
       "retail_formula": {
         "title": "Váš vlastní vzorec",
-        "description": "Maloobchodní cena = burzovní cena × koeficient + příplatek, v {unit}. Použijí se jen tato dvě čísla.",
+        "description": "Maloobchodní cena = burzovní cena × koeficient + příplatek, v {unit}.",
         "data": {
           "retail_factor": "Koeficient",
-          "retail_surcharge": "Příplatek za kWh vč. DPH"
+          "retail_surcharge": "Příplatek za kWh vč. DPH",
+          "retail_add_change": "Ceny se později změní",
+          "retail_switch_input": "Zadat raději DPH a částky bez DPH"
         },
         "data_description": {
           "retail_factor": "Násobí burzovní cenu, např. 1.21 pro 21 % DPH.",
-          "retail_surcharge": "Pevná částka za kWh včetně DPH přičtená po koeficientu, v jednotce cenových senzorů – s místní měnou v Kč/kWh, jinak v EUR/kWh. Patří sem přirážka dodavatele, daň z elektřiny a poplatky za síť za kWh. Poplatky za síť, které se mění podle denní doby, patří místo toho do „Poplatky za síť podle denní doby“."
+          "retail_surcharge": "Pevná částka za kWh včetně DPH přičtená po koeficientu, v jednotce cenových senzorů – s místní měnou v Kč/kWh, jinak v EUR/kWh. Patří sem přirážka dodavatele, daň z elektřiny a poplatky za síť za kWh. Poplatky za síť, které se mění podle denní doby, patří místo toho do „Poplatky za síť podle denní doby“.",
+          "retail_add_change": "Na další stránce se zeptá na nová čísla a den, od kterého platí. Hodiny od tohoto dne se počítají s nimi, i v předpovědi.",
+          "retail_switch_input": "Zobrazí stejný vzorec jako sazbu DPH a částku bez DPH, jak je na většině vyúčtování."
+        }
+      },
+      "retail_change": {
+        "title": "Ceny od pozdějšího data",
+        "description": "Od tohoto dne od 0:00 nahradí tato čísla předchozí. Částky v {unit}.",
+        "data": {
+          "retail_valid_from": "Platí od",
+          "retail_vat": "DPH",
+          "retail_net_amount": "Příplatky za kWh bez DPH",
+          "retail_factor": "Koeficient",
+          "retail_surcharge": "Příplatek za kWh vč. DPH",
+          "retail_remove_change": "Odstranit tuto změnu",
+          "retail_add_change": "Přidat další změnu"
+        },
+        "data_description": {
+          "retail_valid_from": "Musí být po dnešku. Čísla, která už platí, patří na předchozí stránku.",
+          "retail_remove_change": "Zaškrtněte a odešlete, změna se odstraní.",
+          "retail_add_change": "Například když se daně mění 1. ledna a poplatky za síť 1. února."
         }
       },
       "tariff_prefill": {
@@ -123,7 +161,7 @@
           "window_hours": "Délka nejlevnějšího a nejzelenějšího souvislého časového okna. Lze zadat i čtvrthodiny, například 3.5 pro nabíjení trvající tři a půl hodiny. Údaj o kvalitě predikce vedle se uvádí pro nejbližší celou hodinu.",
           "api_key": "Ponechte prázdné pro veřejný přístup. Klíč se ukládá do konfiguračního záznamu Home Assistant.",
           "price_resolution": "Burza oceňuje každou čtvrthodinu, ale mnoho smluv stále účtuje hodinový průměr těchto čtvrthodin. Hodinový tarif zvolte jen tehdy, když to tak dělá i vaše vyúčtování; ceny, plány a okna pak počítají s celými hodinami.",
-          "retail_source": "Odhad: naše kompletní cena založená na předpokladech (poplatek za síť, poplatky, DPH), jen pro DE, NL, DK, AT a NO; Německo vyžaduje PSČ. Vlastní vzorec: burzovní cena × koeficient + příplatek, na každém trhu. V obou případech se plány sestavují podle maloobchodní ceny.",
+          "retail_source": "Odhad: naše kompletní cena založená na předpokladech (poplatek za síť, poplatky, DPH), jen pro DE, NL, DK, AT a NO; Německo vyžaduje PSČ. Vlastní vzorec: burzovní cena plus vaše vlastní příplatky a DPH, na každém trhu - čísla se zadávají na další stránce. V obou případech se plány sestavují podle maloobchodní ceny.",
           "tou_source": "Poplatky za síť, které se mění podle denní doby, se započítají do vlastního vzorce - jeho koeficient k nim přičte DPH. Zadejte časová pásma a částky ze svého ceníku; v Norsku je lze předvyplnit podle provozovatele sítě, v Dánsku se vyhledají automaticky. Vyžaduje „Vlastní vzorec“ jako maloobchodní cenu.",
           "local_currency": "Přepočítá ceny z eur na české koruny (CZ), polské zloté (PL) nebo švédské koruny (SE1-SE4) podle denního referenčního kurzu ECB. Dánsko a Norsko dostávají vždy vlastní měnu, ostatní trhy zůstávají v eurech. Změna mění jednotku cenových senzorů, Home Assistant proto začne jejich dlouhodobé statistiky znovu.",
           "update_interval_minutes": "Jak často se API dotazuje. Rozlišení dat je 15 minut, kratší intervaly proto zřídka přinášejí nové informace.",
@@ -137,7 +175,7 @@
       },
       "reconfigure": {
         "title": "Znovu nakonfigurovat předpověď",
-        "description": "Ponechte pole API klíče prázdné, chcete-li zachovat aktuálně uložený klíč.",
+        "description": "Ponechte pole API klíče prázdné, chcete-li zachovat aktuálně uložený klíč.{formula}",
         "data": {
           "market": "Trh nebo cenová zóna",
           "horizon_hours": "Požadovaný horizont",
@@ -159,7 +197,7 @@
           "horizon_hours": "API hlásí skutečně povolený horizont jako diagnostický senzor.",
           "window_hours": "Délka nejlevnějšího a nejzelenějšího souvislého časového okna. Lze zadat i čtvrthodiny, například 3.5 pro nabíjení trvající tři a půl hodiny. Údaj o kvalitě predikce vedle se uvádí pro nejbližší celou hodinu.",
           "price_resolution": "Burza oceňuje každou čtvrthodinu, ale mnoho smluv stále účtuje hodinový průměr těchto čtvrthodin. Hodinový tarif zvolte jen tehdy, když to tak dělá i vaše vyúčtování; ceny, plány a okna pak počítají s celými hodinami.",
-          "retail_source": "Odhad: naše kompletní cena založená na předpokladech (poplatek za síť, poplatky, DPH), jen pro DE, NL, DK, AT a NO; Německo vyžaduje PSČ. Vlastní vzorec: burzovní cena × koeficient + příplatek, na každém trhu. V obou případech se plány sestavují podle maloobchodní ceny.",
+          "retail_source": "Odhad: naše kompletní cena založená na předpokladech (poplatek za síť, poplatky, DPH), jen pro DE, NL, DK, AT a NO; Německo vyžaduje PSČ. Vlastní vzorec: burzovní cena plus vaše vlastní příplatky a DPH, na každém trhu - čísla se zadávají na další stránce. V obou případech se plány sestavují podle maloobchodní ceny.",
           "tou_source": "Poplatky za síť, které se mění podle denní doby, se započítají do vlastního vzorce - jeho koeficient k nim přičte DPH. Zadejte časová pásma a částky ze svého ceníku; v Norsku je lze předvyplnit podle provozovatele sítě, v Dánsku se vyhledají automaticky. Vyžaduje „Vlastní vzorec“ jako maloobchodní cenu.",
           "local_currency": "Přepočítá ceny z eur na české koruny (CZ), polské zloté (PL) nebo švédské koruny (SE1-SE4) podle denního referenčního kurzu ECB. Dánsko a Norsko dostávají vždy vlastní měnu, ostatní trhy zůstávají v eurech. Změna mění jednotku cenových senzorů, Home Assistant proto začne jejich dlouhodobé statistiky znovu.",
           "update_interval_minutes": "Jak často se API dotazuje. Rozlišení dat je 15 minut, kratší intervaly proto zřídka přinášejí nové informace.",
@@ -189,7 +227,10 @@
       "datahub_unavailable": "Energi Data Service není dostupná. Odešlete znovu a zkuste to ještě jednou.",
       "cheapest_hours_exceeds_window": "Nejlevnější hodiny na blok nesmí být větší než délka bloku.",
       "greenest_hours_exceeds_window": "Počet nejčistších hodin nesmí být větší než délka bloku.",
-      "expensive_hours_exceeds_window": "Počet nejdražších hodin nesmí být větší než délka bloku."
+      "expensive_hours_exceeds_window": "Počet nejdražších hodin nesmí být větší než délka bloku.",
+      "retail_amount_in_cents": "Tato částka je příliš vysoká. Zadejte ji v jednotce cenových senzorů, ne v centech: 0.1659 místo 16,59.",
+      "retail_change_not_ahead": "Změna musí začít po dnešku. Čísla, která už platí, patří na první stránku vzorce.",
+      "retail_change_same_day": "Na tento den už změna existuje."
     },
     "abort": {
       "reauth_successful": "API klíč byl aktualizován.",
@@ -257,63 +298,173 @@
         "estimate": "Odhad (DE, NL, DK, AT, NO)",
         "formula": "Vlastní vzorec (všechny trhy)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Váš vzorec nyní: (burzovní cena + [net] [unit]) plus [vat] % DPH",
+        "now_gross": "Váš vzorec nyní: burzovní cena × [factor] + [surcharge] [unit]",
+        "later_net": "Od [date]: (burzovní cena + [net] [unit]) plus [vat] % DPH",
+        "later_gross": "Od [date]: burzovní cena × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Aktuální cena"},
-      "current_co2": {"name": "Aktuální intenzita CO2"},
-      "cheapest_window_average_price": {"name": "Průměrná cena nejlevnějšího okna"},
-      "cheapest_window_start": {"name": "Začátek nejlevnějšího okna"},
-      "cheapest_window_end": {"name": "Konec nejlevnějšího okna"},
-      "greenest_window_average_co2": {"name": "Průměrné CO2 nejzelenějšího okna"},
-      "greenest_window_start": {"name": "Začátek nejzelenějšího okna"},
-      "greenest_window_end": {"name": "Konec nejzelenějšího okna"},
-      "combined_window_score": {"name": "Kombinované skóre okna (zastaralé)"},
-      "combined_score_now": {"name": "Kombinované skóre nyní"},
-      "combined_window_start": {"name": "Začátek kombinovaného okna"},
-      "combined_window_end": {"name": "Konec kombinovaného okna"},
-      "allowed_horizon": {"name": "Povolený horizont"},
-      "used_horizon": {"name": "Využitý horizont"},
-      "api_key_state": {"name": "Stav API klíče"},
-      "last_update": {"name": "Poslední aktualizace API"},
-      "price_series": {"name": "Cenová řada"},
-      "co2_series": {"name": "Řada předpovědi CO2"},
-      "retail_current_price": {"name": "Aktuální maloobchodní cena"},
-      "cheapest_hours_next_start": {"name": "Další nejlevnější hodina"},
-      "weekend_hours_next_start": {"name": "Další nejlevnější víkendová hodina"},
-      "expensive_hours_next_start": {"name": "Další drahá hodina"},
-      "expensive_hours_average_price": {"name": "Průměrná cena nejdražších hodin"},
-      "expensive_hours_surcharge": {"name": "Příplatek nejdražších hodin"},
-      "greenest_hours_next_start": {"name": "Další nejčistší hodina"},
-      "greenest_hours_average_co2": {"name": "Průměrné CO2 nejčistších hodin"},
-      "greenest_hours_saving": {"name": "Úspora nejčistších hodin"},
-      "retail_cheapest_window_average_price": {"name": "Průměrná cena nejlevnějšího okna (maloobchodní)"},
-      "retail_cheapest_window_start": {"name": "Začátek nejlevnějšího okna (maloobchodní)"},
-      "retail_cheapest_window_end": {"name": "Konec nejlevnějšího okna (maloobchodní)"},
-      "cheapest_window_remaining": {"name": "Zbývající čas nejlevnějšího okna"},
-      "greenest_window_remaining": {"name": "Zbývající čas nejzelenějšího okna"},
-      "price_source": {"name": "Zdroj ceny"},
-      "cheapest_hours_average_price": {"name": "Průměrná cena nejlevnějších hodin"},
-      "cheapest_hours_saving": {"name": "Úspora nejlevnějších hodin"},
-      "weekend_hours_average_price": {"name": "Průměrná cena víkendového plánu"},
-      "weekend_hours_saving": {"name": "Úspora víkendového plánu"},
-      "forecast_quality": {"name": "Kvalita předpovědi"},
-      "forecast_accuracy": {"name": "Přesnost předpovědi"},
-      "cheaper_day_decision": {"name": "Volba levnějšího dne"},
-      "news": {"name": "Novinky"}
+      "current_price": {
+        "name": "Aktuální cena"
+      },
+      "current_co2": {
+        "name": "Aktuální intenzita CO2"
+      },
+      "cheapest_window_average_price": {
+        "name": "Průměrná cena nejlevnějšího okna"
+      },
+      "cheapest_window_start": {
+        "name": "Začátek nejlevnějšího okna"
+      },
+      "cheapest_window_end": {
+        "name": "Konec nejlevnějšího okna"
+      },
+      "greenest_window_average_co2": {
+        "name": "Průměrné CO2 nejzelenějšího okna"
+      },
+      "greenest_window_start": {
+        "name": "Začátek nejzelenějšího okna"
+      },
+      "greenest_window_end": {
+        "name": "Konec nejzelenějšího okna"
+      },
+      "combined_window_score": {
+        "name": "Kombinované skóre okna (zastaralé)"
+      },
+      "combined_score_now": {
+        "name": "Kombinované skóre nyní"
+      },
+      "combined_window_start": {
+        "name": "Začátek kombinovaného okna"
+      },
+      "combined_window_end": {
+        "name": "Konec kombinovaného okna"
+      },
+      "allowed_horizon": {
+        "name": "Povolený horizont"
+      },
+      "used_horizon": {
+        "name": "Využitý horizont"
+      },
+      "api_key_state": {
+        "name": "Stav API klíče"
+      },
+      "last_update": {
+        "name": "Poslední aktualizace API"
+      },
+      "price_series": {
+        "name": "Cenová řada"
+      },
+      "co2_series": {
+        "name": "Řada předpovědi CO2"
+      },
+      "retail_current_price": {
+        "name": "Aktuální maloobchodní cena"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Další nejlevnější hodina"
+      },
+      "weekend_hours_next_start": {
+        "name": "Další nejlevnější víkendová hodina"
+      },
+      "expensive_hours_next_start": {
+        "name": "Další drahá hodina"
+      },
+      "expensive_hours_average_price": {
+        "name": "Průměrná cena nejdražších hodin"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Příplatek nejdražších hodin"
+      },
+      "greenest_hours_next_start": {
+        "name": "Další nejčistší hodina"
+      },
+      "greenest_hours_average_co2": {
+        "name": "Průměrné CO2 nejčistších hodin"
+      },
+      "greenest_hours_saving": {
+        "name": "Úspora nejčistších hodin"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Průměrná cena nejlevnějšího okna (maloobchodní)"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Začátek nejlevnějšího okna (maloobchodní)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Konec nejlevnějšího okna (maloobchodní)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Zbývající čas nejlevnějšího okna"
+      },
+      "greenest_window_remaining": {
+        "name": "Zbývající čas nejzelenějšího okna"
+      },
+      "price_source": {
+        "name": "Zdroj ceny"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Průměrná cena nejlevnějších hodin"
+      },
+      "cheapest_hours_saving": {
+        "name": "Úspora nejlevnějších hodin"
+      },
+      "weekend_hours_average_price": {
+        "name": "Průměrná cena víkendového plánu"
+      },
+      "weekend_hours_saving": {
+        "name": "Úspora víkendového plánu"
+      },
+      "forecast_quality": {
+        "name": "Kvalita předpovědi"
+      },
+      "forecast_accuracy": {
+        "name": "Přesnost předpovědi"
+      },
+      "cheaper_day_decision": {
+        "name": "Volba levnějšího dne"
+      },
+      "news": {
+        "name": "Novinky"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Nejlevnější okno aktivní"},
-      "greenest_window_active": {"name": "Nejzelenější okno aktivní"},
-      "is_in_cheapest_hours": {"name": "Nejlevnější hodiny aktivní"},
-      "is_in_weekend_hours": {"name": "Nejlevnější víkendové hodiny aktivní"},
-      "is_in_expensive_hours": {"name": "Nejdražší hodiny aktivní"},
-      "is_in_greenest_hours": {"name": "Nejčistší hodiny aktivní"},
-      "prices_unpublished": {"name": "Chybí zveřejněné ceny"},
-      "price_spike_possible": {"name": "Možná cenová špička"},
-      "combined_window_active": {"name": "Kombinované okno aktivní"},
-      "retail_cheapest_window_active": {"name": "Nejlevnější okno aktivní (maloobchodní)"}
+      "cheapest_window_active": {
+        "name": "Nejlevnější okno aktivní"
+      },
+      "greenest_window_active": {
+        "name": "Nejzelenější okno aktivní"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Nejlevnější hodiny aktivní"
+      },
+      "is_in_weekend_hours": {
+        "name": "Nejlevnější víkendové hodiny aktivní"
+      },
+      "is_in_expensive_hours": {
+        "name": "Nejdražší hodiny aktivní"
+      },
+      "is_in_greenest_hours": {
+        "name": "Nejčistší hodiny aktivní"
+      },
+      "prices_unpublished": {
+        "name": "Chybí zveřejněné ceny"
+      },
+      "price_spike_possible": {
+        "name": "Možná cenová špička"
+      },
+      "combined_window_active": {
+        "name": "Kombinované okno aktivní"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Nejlevnější okno aktivní (maloobchodní)"
+      }
     }
   },
   "issues": {
@@ -328,6 +479,20 @@
           "confirm": {
             "title": "Zkontrolujte vzorec pro rok {year}",
             "description": "Síťové poplatky, příspěvky a daně se obvykle mění k 1. lednu. Váš vlastní vzorec pro {market} se jim sám nepřizpůsobí: stále počítá s koeficientem **{factor}** a přirážkou **{surcharge}** za kWh.\n\nPorovnejte přirážku s cenami svého dodavatele a distributora pro rok {year}.\n\n- **Stále platí?** Odešlete a toto upozornění se vrátí až příští rok.\n- **Je třeba změnit?** Zavřete okno a upravte čísla v **Nastavení > Zařízení a služby > Energy Price Forecast EU > ⋮ > Překonfigurovat**. Tím upozornění také zmizí."
+          }
+        },
+        "abort": {
+          "entry_removed": "Tento trh už není nastaven."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Zkontrolujte vzorec koncové ceny pro {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Zkontrolujte vzorec pro rok {year}",
+            "description": "Síťové poplatky, příspěvky a daně se obvykle mění k 1. lednu. Váš vlastní vzorec pro {market} se jim sám nepřizpůsobí: stále počítá s částkou **{net}** za kWh bez DPH a s **{vat} %** DPH.\n\nPorovnejte přirážku s cenami svého dodavatele a distributora pro rok {year}.\n\n- **Stále platí?** Odešlete a toto upozornění se vrátí až příští rok.\n- **Je třeba změnit?** Zavřete okno a upravte čísla v **Nastavení > Zařízení a služby > Energy Price Forecast EU > ⋮ > Překonfigurovat**. Tím upozornění také zmizí."
           }
         },
         "abort": {

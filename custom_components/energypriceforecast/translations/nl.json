@@ -12,16 +12,54 @@
           "postal_code": "Wordt gebruikt om de plaatselijke netkosten op te zoeken."
         }
       },
+      "retail_net": {
+        "title": "Je eigen prijs",
+        "description": "Consumentenprijs = (beursprijs + nettobedrag) plus btw, in {unit}. Vul de getallen in zoals ze op je rekening staan.",
+        "data": {
+          "retail_vat": "Btw",
+          "retail_net_amount": "Toeslagen per kWh excl. btw",
+          "retail_add_change": "Prijzen veranderen op een latere datum",
+          "retail_switch_input": "In plaats daarvan factor en toeslag invullen"
+        },
+        "data_description": {
+          "retail_vat": "Je btw-tarief in procenten, bijv. 21. Vul 0 in als je geen btw betaalt.",
+          "retail_net_amount": "De som van alle posten per kWh op je rekening behalve de beursprijs, zonder btw: inkoopvergoeding van je leverancier, energiebelasting en eventuele netkosten. In de eenheid van de prijssensoren, dus 11,16 ct wordt 0.1116. Vaste maandkosten horen er niet bij. Netkosten die met het tijdstip veranderen, horen bij \"Tijdsafhankelijke netkosten\".",
+          "retail_add_change": "Vraagt op de volgende pagina naar de nieuwe getallen en de dag waarop ze ingaan. Uren vanaf die dag worden ermee berekend, ook in de voorspelling.",
+          "retail_switch_input": "Toont dezelfde formule als factor en toeslag inclusief btw, bijv. voor een leverancierstoeslag in procenten van de beursprijs."
+        }
+      },
       "retail_formula": {
         "title": "Je eigen formule",
-        "description": "Consumentenprijs = beursprijs × factor + toeslag, in {unit}. Alleen deze twee getallen worden gebruikt.",
+        "description": "Consumentenprijs = beursprijs × factor + toeslag, in {unit}.",
         "data": {
           "retail_factor": "Factor",
-          "retail_surcharge": "Toeslag per kWh incl. btw"
+          "retail_surcharge": "Toeslag per kWh incl. btw",
+          "retail_add_change": "Prijzen veranderen op een latere datum",
+          "retail_switch_input": "In plaats daarvan btw en nettobedragen invullen"
         },
         "data_description": {
           "retail_factor": "Vermenigvuldigt de beursprijs, bijv. 1.21 voor 21% btw.",
-          "retail_surcharge": "Vast bedrag per kWh inclusief btw, opgeteld na de factor, in de eenheid van de prijssensoren – bijv. 0.1350 voor 13,50 ct/kWh. Hier horen de inkoopvergoeding van je leverancier, de energiebelasting en eventuele netkosten per kWh. Netkosten die met het tijdstip veranderen, horen in plaats daarvan bij \"Tijdsafhankelijke netkosten\"."
+          "retail_surcharge": "Vast bedrag per kWh inclusief btw, opgeteld na de factor, in de eenheid van de prijssensoren – bijv. 0.1350 voor 13,50 ct/kWh. Hier horen de inkoopvergoeding van je leverancier, de energiebelasting en eventuele netkosten per kWh. Netkosten die met het tijdstip veranderen, horen in plaats daarvan bij \"Tijdsafhankelijke netkosten\".",
+          "retail_add_change": "Vraagt op de volgende pagina naar de nieuwe getallen en de dag waarop ze ingaan. Uren vanaf die dag worden ermee berekend, ook in de voorspelling.",
+          "retail_switch_input": "Toont dezelfde formule als btw-tarief en bedrag zonder btw, zoals het op de meeste rekeningen staat."
+        }
+      },
+      "retail_change": {
+        "title": "Prijzen vanaf een latere datum",
+        "description": "Vanaf deze dag, 0:00 uur, vervangen deze getallen de eerdere. Bedragen in {unit}.",
+        "data": {
+          "retail_valid_from": "Geldig vanaf",
+          "retail_vat": "Btw",
+          "retail_net_amount": "Toeslagen per kWh excl. btw",
+          "retail_factor": "Factor",
+          "retail_surcharge": "Toeslag per kWh incl. btw",
+          "retail_remove_change": "Deze wijziging verwijderen",
+          "retail_add_change": "Nog een wijziging toevoegen"
+        },
+        "data_description": {
+          "retail_valid_from": "Moet na vandaag liggen. Getallen die al gelden, horen op de vorige pagina.",
+          "retail_remove_change": "Aanvinken en verzenden om de wijziging te verwijderen.",
+          "retail_add_change": "Bijvoorbeeld als de energiebelasting op 1 januari verandert en je leverancier op 1 februari."
         }
       },
       "tariff_prefill": {
@@ -123,7 +161,7 @@
           "window_hours": "Lengte van het goedkoopste en groenste aaneengesloten tijdvak. Kwartieren kunnen ook, bijvoorbeeld 3.5 voor een lading van drieënhalf uur. Het cijfer voor de prognosekwaliteit ernaast geldt voor het dichtstbijzijnde hele uur.",
           "api_key": "Laat leeg voor publieke toegang. De sleutel wordt opgeslagen in het Home Assistant-configuratie-item.",
           "price_resolution": "De beurs rekent per kwartier, maar veel contracten rekenen nog steeds het uurgemiddelde van die kwartieren af. Kies het uurtarief alleen als je rekening dat ook doet; prijzen, plannen en vensters werken dan met hele uren.",
-          "retail_source": "Schatting: onze op aannames gebaseerde alles-in prijs (netkosten, heffingen, btw), alleen voor DE, NL, DK, AT en NO; Duitsland heeft een postcode nodig. Eigen formule: beursprijs × factor + toeslag, in elke markt. In beide gevallen worden de plannen op de consumentenprijs gebaseerd.",
+          "retail_source": "Schatting: onze op aannames gebaseerde alles-in prijs (netkosten, heffingen, btw), alleen voor DE, NL, DK, AT en NO; Duitsland heeft een postcode nodig. Eigen formule: beursprijs plus je eigen toeslagen en btw, in elke markt - de getallen worden op de volgende pagina gevraagd. In beide gevallen worden de plannen op de consumentenprijs gebaseerd.",
           "tou_source": "Netkosten die met het tijdstip veranderen, worden in je eigen formule meegerekend - de factor telt er de btw bij op. Vul de tijdvakken en bedragen van je tariefblad in; in Noorwegen kunnen ze vanuit je netbeheerder worden ingevuld, in Denemarken worden ze automatisch opgezocht. Vereist \"Eigen formule\" als consumentenprijs.",
           "local_currency": "Rekent de prijzen met de dagelijkse referentiekoers van de ECB om van euro naar Tsjechische kronen (CZ), Poolse zloty (PL) of Zweedse kronen (SE1-SE4). Denemarken en Noorwegen krijgen altijd hun eigen valuta; alle andere markten blijven in euro. Omschakelen verandert de eenheid van de prijssensoren, waardoor Home Assistant hun langetermijnstatistieken opnieuw begint.",
           "update_interval_minutes": "Hoe vaak de API wordt bevraagd. De gegevensresolutie is 15 minuten, dus kortere intervallen leveren zelden nieuwe informatie op.",
@@ -137,7 +175,7 @@
       },
       "reconfigure": {
         "title": "Prognose opnieuw configureren",
-        "description": "Laat het API-sleutelveld leeg om de huidige opgeslagen sleutel te behouden.",
+        "description": "Laat het API-sleutelveld leeg om de huidige opgeslagen sleutel te behouden.{formula}",
         "data": {
           "market": "Markt of prijszone",
           "horizon_hours": "Gewenste horizon",
@@ -159,7 +197,7 @@
           "horizon_hours": "De API meldt de daadwerkelijk toegestane horizon als een diagnostische sensor.",
           "window_hours": "Lengte van het goedkoopste en groenste aaneengesloten tijdvak. Kwartieren kunnen ook, bijvoorbeeld 3.5 voor een lading van drieënhalf uur. Het cijfer voor de prognosekwaliteit ernaast geldt voor het dichtstbijzijnde hele uur.",
           "price_resolution": "De beurs rekent per kwartier, maar veel contracten rekenen nog steeds het uurgemiddelde van die kwartieren af. Kies het uurtarief alleen als je rekening dat ook doet; prijzen, plannen en vensters werken dan met hele uren.",
-          "retail_source": "Schatting: onze op aannames gebaseerde alles-in prijs (netkosten, heffingen, btw), alleen voor DE, NL, DK, AT en NO; Duitsland heeft een postcode nodig. Eigen formule: beursprijs × factor + toeslag, in elke markt. In beide gevallen worden de plannen op de consumentenprijs gebaseerd.",
+          "retail_source": "Schatting: onze op aannames gebaseerde alles-in prijs (netkosten, heffingen, btw), alleen voor DE, NL, DK, AT en NO; Duitsland heeft een postcode nodig. Eigen formule: beursprijs plus je eigen toeslagen en btw, in elke markt - de getallen worden op de volgende pagina gevraagd. In beide gevallen worden de plannen op de consumentenprijs gebaseerd.",
           "tou_source": "Netkosten die met het tijdstip veranderen, worden in je eigen formule meegerekend - de factor telt er de btw bij op. Vul de tijdvakken en bedragen van je tariefblad in; in Noorwegen kunnen ze vanuit je netbeheerder worden ingevuld, in Denemarken worden ze automatisch opgezocht. Vereist \"Eigen formule\" als consumentenprijs.",
           "local_currency": "Rekent de prijzen met de dagelijkse referentiekoers van de ECB om van euro naar Tsjechische kronen (CZ), Poolse zloty (PL) of Zweedse kronen (SE1-SE4). Denemarken en Noorwegen krijgen altijd hun eigen valuta; alle andere markten blijven in euro. Omschakelen verandert de eenheid van de prijssensoren, waardoor Home Assistant hun langetermijnstatistieken opnieuw begint.",
           "update_interval_minutes": "Hoe vaak de API wordt bevraagd. De gegevensresolutie is 15 minuten, dus kortere intervallen leveren zelden nieuwe informatie op.",
@@ -189,7 +227,10 @@
       "datahub_unavailable": "Energi Data Service was niet bereikbaar. Verstuur opnieuw om het nog eens te proberen.",
       "cheapest_hours_exceeds_window": "Goedkoopste uren per blok mag niet groter zijn dan de bloklengte.",
       "greenest_hours_exceeds_window": "Het aantal schoonste uren mag niet groter zijn dan de bloklengte.",
-      "expensive_hours_exceeds_window": "Het aantal duurste uren mag niet groter zijn dan de bloklengte."
+      "expensive_hours_exceeds_window": "Het aantal duurste uren mag niet groter zijn dan de bloklengte.",
+      "retail_amount_in_cents": "Dit bedrag is te hoog. Vul het in de eenheid van de prijssensoren in, niet in centen: 0.1116 in plaats van 11,16.",
+      "retail_change_not_ahead": "De wijziging moet na vandaag ingaan. Getallen die al gelden, horen op de eerste formulepagina.",
+      "retail_change_same_day": "Voor deze dag is er al een wijziging."
     },
     "abort": {
       "reauth_successful": "De API-sleutel is bijgewerkt.",
@@ -257,63 +298,173 @@
         "estimate": "Schatting (DE, NL, DK, AT, NO)",
         "formula": "Eigen formule (alle markten)"
       }
+    },
+    "retail_formula_note": {
+      "options": {
+        "now_net": "Je formule nu: (beursprijs + [net] [unit]) plus [vat]% btw",
+        "now_gross": "Je formule nu: beursprijs × [factor] + [surcharge] [unit]",
+        "later_net": "Vanaf [date]: (beursprijs + [net] [unit]) plus [vat]% btw",
+        "later_gross": "Vanaf [date]: beursprijs × [factor] + [surcharge] [unit]"
+      }
     }
   },
   "entity": {
     "sensor": {
-      "current_price": {"name": "Huidige prijs"},
-      "current_co2": {"name": "Huidige CO2-intensiteit"},
-      "cheapest_window_average_price": {"name": "Gemiddelde prijs goedkoopste tijdvak"},
-      "cheapest_window_start": {"name": "Start goedkoopste tijdvak"},
-      "cheapest_window_end": {"name": "Einde goedkoopste tijdvak"},
-      "greenest_window_average_co2": {"name": "Gemiddelde CO2 groenste tijdvak"},
-      "greenest_window_start": {"name": "Start groenste tijdvak"},
-      "greenest_window_end": {"name": "Einde groenste tijdvak"},
-      "combined_window_score": {"name": "Gecombineerde tijdvak-score (verouderd)"},
-      "combined_score_now": {"name": "Gecombineerde score nu"},
-      "combined_window_start": {"name": "Start gecombineerd venster"},
-      "combined_window_end": {"name": "Einde gecombineerd venster"},
-      "allowed_horizon": {"name": "Toegestane horizon"},
-      "used_horizon": {"name": "Gebruikte horizon"},
-      "api_key_state": {"name": "API-sleutelstatus"},
-      "last_update": {"name": "Laatste API-update"},
-      "price_series": {"name": "Prijsreeks"},
-      "co2_series": {"name": "CO2-prognosereeks"},
-      "retail_current_price": {"name": "Huidige consumentenprijs"},
-      "cheapest_hours_next_start": {"name": "Volgend goedkoopste uur"},
-      "weekend_hours_next_start": {"name": "Volgend goedkoopste weekenduur"},
-      "expensive_hours_next_start": {"name": "Volgend duur uur"},
-      "expensive_hours_average_price": {"name": "Gemiddelde prijs duurste uren"},
-      "expensive_hours_surcharge": {"name": "Toeslag duurste uren"},
-      "greenest_hours_next_start": {"name": "Volgend schoonste uur"},
-      "greenest_hours_average_co2": {"name": "Schoonste uren gemiddelde CO2"},
-      "greenest_hours_saving": {"name": "Schoonste uren besparing"},
-      "retail_cheapest_window_average_price": {"name": "Gemiddelde prijs goedkoopste tijdvak (consumentenprijs)"},
-      "retail_cheapest_window_start": {"name": "Start goedkoopste tijdvak (consumentenprijs)"},
-      "retail_cheapest_window_end": {"name": "Einde goedkoopste tijdvak (consumentenprijs)"},
-      "cheapest_window_remaining": {"name": "Resterende tijd goedkoopste tijdvak"},
-      "greenest_window_remaining": {"name": "Resterende tijd groenste tijdvak"},
-      "price_source": {"name": "Prijsbron"},
-      "cheapest_hours_average_price": {"name": "Gemiddelde prijs goedkoopste uren"},
-      "cheapest_hours_saving": {"name": "Besparing goedkoopste uren"},
-      "weekend_hours_average_price": {"name": "Gemiddelde prijs weekendplan"},
-      "weekend_hours_saving": {"name": "Besparing weekendplan"},
-      "forecast_quality": {"name": "Prognosekwaliteit"},
-      "forecast_accuracy": {"name": "Nauwkeurigheid van de prognose"},
-      "cheaper_day_decision": {"name": "Keuze goedkoopste dag"},
-      "news": {"name": "Nieuws"}
+      "current_price": {
+        "name": "Huidige prijs"
+      },
+      "current_co2": {
+        "name": "Huidige CO2-intensiteit"
+      },
+      "cheapest_window_average_price": {
+        "name": "Gemiddelde prijs goedkoopste tijdvak"
+      },
+      "cheapest_window_start": {
+        "name": "Start goedkoopste tijdvak"
+      },
+      "cheapest_window_end": {
+        "name": "Einde goedkoopste tijdvak"
+      },
+      "greenest_window_average_co2": {
+        "name": "Gemiddelde CO2 groenste tijdvak"
+      },
+      "greenest_window_start": {
+        "name": "Start groenste tijdvak"
+      },
+      "greenest_window_end": {
+        "name": "Einde groenste tijdvak"
+      },
+      "combined_window_score": {
+        "name": "Gecombineerde tijdvak-score (verouderd)"
+      },
+      "combined_score_now": {
+        "name": "Gecombineerde score nu"
+      },
+      "combined_window_start": {
+        "name": "Start gecombineerd venster"
+      },
+      "combined_window_end": {
+        "name": "Einde gecombineerd venster"
+      },
+      "allowed_horizon": {
+        "name": "Toegestane horizon"
+      },
+      "used_horizon": {
+        "name": "Gebruikte horizon"
+      },
+      "api_key_state": {
+        "name": "API-sleutelstatus"
+      },
+      "last_update": {
+        "name": "Laatste API-update"
+      },
+      "price_series": {
+        "name": "Prijsreeks"
+      },
+      "co2_series": {
+        "name": "CO2-prognosereeks"
+      },
+      "retail_current_price": {
+        "name": "Huidige consumentenprijs"
+      },
+      "cheapest_hours_next_start": {
+        "name": "Volgend goedkoopste uur"
+      },
+      "weekend_hours_next_start": {
+        "name": "Volgend goedkoopste weekenduur"
+      },
+      "expensive_hours_next_start": {
+        "name": "Volgend duur uur"
+      },
+      "expensive_hours_average_price": {
+        "name": "Gemiddelde prijs duurste uren"
+      },
+      "expensive_hours_surcharge": {
+        "name": "Toeslag duurste uren"
+      },
+      "greenest_hours_next_start": {
+        "name": "Volgend schoonste uur"
+      },
+      "greenest_hours_average_co2": {
+        "name": "Schoonste uren gemiddelde CO2"
+      },
+      "greenest_hours_saving": {
+        "name": "Schoonste uren besparing"
+      },
+      "retail_cheapest_window_average_price": {
+        "name": "Gemiddelde prijs goedkoopste tijdvak (consumentenprijs)"
+      },
+      "retail_cheapest_window_start": {
+        "name": "Start goedkoopste tijdvak (consumentenprijs)"
+      },
+      "retail_cheapest_window_end": {
+        "name": "Einde goedkoopste tijdvak (consumentenprijs)"
+      },
+      "cheapest_window_remaining": {
+        "name": "Resterende tijd goedkoopste tijdvak"
+      },
+      "greenest_window_remaining": {
+        "name": "Resterende tijd groenste tijdvak"
+      },
+      "price_source": {
+        "name": "Prijsbron"
+      },
+      "cheapest_hours_average_price": {
+        "name": "Gemiddelde prijs goedkoopste uren"
+      },
+      "cheapest_hours_saving": {
+        "name": "Besparing goedkoopste uren"
+      },
+      "weekend_hours_average_price": {
+        "name": "Gemiddelde prijs weekendplan"
+      },
+      "weekend_hours_saving": {
+        "name": "Besparing weekendplan"
+      },
+      "forecast_quality": {
+        "name": "Prognosekwaliteit"
+      },
+      "forecast_accuracy": {
+        "name": "Nauwkeurigheid van de prognose"
+      },
+      "cheaper_day_decision": {
+        "name": "Keuze goedkoopste dag"
+      },
+      "news": {
+        "name": "Nieuws"
+      }
     },
     "binary_sensor": {
-      "cheapest_window_active": {"name": "Goedkoopste tijdvak actief"},
-      "greenest_window_active": {"name": "Groenste tijdvak actief"},
-      "is_in_cheapest_hours": {"name": "Goedkoopste uren actief"},
-      "is_in_weekend_hours": {"name": "Goedkoopste weekenduren actief"},
-      "is_in_expensive_hours": {"name": "Duurste uren actief"},
-      "is_in_greenest_hours": {"name": "Schoonste uren actief"},
-      "prices_unpublished": {"name": "Gepubliceerde prijzen ontbreken"},
-      "price_spike_possible": {"name": "Prijspiek mogelijk"},
-      "combined_window_active": {"name": "Gecombineerd venster actief"},
-      "retail_cheapest_window_active": {"name": "Goedkoopste tijdvak actief (consumentenprijs)"}
+      "cheapest_window_active": {
+        "name": "Goedkoopste tijdvak actief"
+      },
+      "greenest_window_active": {
+        "name": "Groenste tijdvak actief"
+      },
+      "is_in_cheapest_hours": {
+        "name": "Goedkoopste uren actief"
+      },
+      "is_in_weekend_hours": {
+        "name": "Goedkoopste weekenduren actief"
+      },
+      "is_in_expensive_hours": {
+        "name": "Duurste uren actief"
+      },
+      "is_in_greenest_hours": {
+        "name": "Schoonste uren actief"
+      },
+      "prices_unpublished": {
+        "name": "Gepubliceerde prijzen ontbreken"
+      },
+      "price_spike_possible": {
+        "name": "Prijspiek mogelijk"
+      },
+      "combined_window_active": {
+        "name": "Gecombineerd venster actief"
+      },
+      "retail_cheapest_window_active": {
+        "name": "Goedkoopste tijdvak actief (consumentenprijs)"
+      }
     }
   },
   "issues": {
@@ -328,6 +479,20 @@
           "confirm": {
             "title": "Controleer je formule voor {year}",
             "description": "Netkosten, heffingen en belastingen veranderen meestal op 1 januari. Je eigen formule voor {market} past zich daar niet vanzelf op aan: die rekent nog met factor **{factor}** en toeslag **{surcharge}** per kWh.\n\nVergelijk de toeslag met de tarieven van je leverancier en netbeheerder voor {year}.\n\n- **Klopt nog?** Verzenden, dan komt deze melding pas volgend jaar terug.\n- **Moet anders?** Sluit dit venster en pas de getallen aan onder **Instellingen > Apparaten & diensten > Energy Price Forecast EU > ⋮ > Opnieuw configureren**. Ook dat haalt de melding weg."
+          }
+        },
+        "abort": {
+          "entry_removed": "Deze markt is niet meer ingesteld."
+        }
+      }
+    },
+    "formula_check_net": {
+      "title": "Controleer je formule voor de eindklantprijs van {market} ({year})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Controleer je formule voor {year}",
+            "description": "Netkosten, heffingen en belastingen veranderen meestal op 1 januari. Je eigen formule voor {market} past zich daar niet vanzelf op aan: die rekent nog met **{net}** per kWh zonder btw en **{vat}%** btw.\n\nVergelijk de toeslag met de tarieven van je leverancier en netbeheerder voor {year}.\n\n- **Klopt nog?** Verzenden, dan komt deze melding pas volgend jaar terug.\n- **Moet anders?** Sluit dit venster en pas de getallen aan onder **Instellingen > Apparaten & diensten > Energy Price Forecast EU > ⋮ > Opnieuw configureren**. Ook dat haalt de melding weg."
           }
         },
         "abort": {

@@ -64,6 +64,7 @@ from .coordinator import EnergyPriceForecastCoordinator
 from .dk_datahub import DatahubError, async_load_rates
 from .formula_check import async_clear_notice as async_clear_formula_notice
 from .formula_check import async_update_notice as async_update_formula_notice
+from .formula_dates import stored_changes
 from .late_prices import async_clear_notice, async_update_notice
 from .time_of_use import HourlyTable, TariffSource, schedule_from_config
 
@@ -147,6 +148,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         retail_surcharge=entry.data.get(
             CONF_RETAIL_SURCHARGE, DEFAULT_RETAIL_SURCHARGE
         ),
+        retail_changes=stored_changes(entry.data),
         postal_code=entry.data.get(CONF_POSTAL_CODE),
         update_interval_minutes=entry.data.get(
             CONF_UPDATE_INTERVAL_MINUTES, DEFAULT_UPDATE_INTERVAL_MINUTES

@@ -35,6 +35,12 @@ REQUIRED_SECTIONS = (
     ("config", "step", "retail_postal", "data"),
     ("config", "step", "retail_formula", "data"),
     ("config", "step", "retail_formula", "data_description"),
+    # The net form and the "valid from" page of 1.25.0.
+    ("config", "step", "retail_net", "data"),
+    ("config", "step", "retail_net", "data_description"),
+    ("config", "step", "retail_change", "data"),
+    ("config", "step", "retail_change", "data_description"),
+    ("selector", "retail_formula_note", "options"),
     # The network tariff steps of 1.7.0: a missing label shows the raw key.
     ("config", "step", "tariff_prefill", "data"),
     ("config", "step", "tariff_windows", "data"),
@@ -48,6 +54,7 @@ REQUIRED_SECTIONS = (
     ("issues", "late_prices"),
     # The yearly formula check of 1.24.1, with its confirm step.
     ("issues", "formula_check"),
+    ("issues", "formula_check_net"),
 )
 
 

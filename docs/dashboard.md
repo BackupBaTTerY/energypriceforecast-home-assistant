@@ -346,7 +346,7 @@ The comparison idea was inspired by
 
 ### Nine days with the range (new model) *(1.26.0)*
 
-With the [new forecast model](../README.md#current-or-new-forecast-model-1250)
+With the [new forecast model](../README.md#current-or-new-forecast-model-1260)
 and *All 9 days* as the horizon, this chart shows the whole forecast with the
 range around it as a light band. Grey marks the last days in zones where they
 are only a rough level. On the current model the chart works too, but without

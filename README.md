@@ -173,7 +173,7 @@ integration shows the figures for yours as entities.
 AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5,
 PL, PT, RO, SE1-SE4, SI, SK and the seven Italian price zones: ITN, IT_CNOR,
 IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD. With the
-[new forecast model](#current-or-new-forecast-model-1250) also EE, LV, LT and
+[new forecast model](#current-or-new-forecast-model-1260) also EE, LV, LT and
 IE.
 
 **Estonia, Latvia, Lithuania and Ireland join in 1.26.0**, in euro and only
@@ -648,7 +648,7 @@ There are two forecasts to choose from, in the setup dialog and later under
   it is not available for your market, the integration says so.
 
 A chart with all nine days and the range as a band is under
-[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-1250).
+[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-1260).
 
 ### Who gains from five days
 

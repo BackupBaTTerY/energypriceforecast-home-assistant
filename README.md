@@ -1073,7 +1073,7 @@ price sensor - carry the price slots in `raw_today`, `raw_tomorrow` and
 (HACS: *Plotly Graph Card*); the earlier versions for
 apexcharts-card are still in the guide. Ready to use:
 
-- [The easy way](docs/dashboard.md#the-easy-way-210): an action returns the dashboard
+- [The easy way](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#the-easy-way-210): an action returns the dashboard
   or a single card with your own sensor names filled in *(2.1.0)*
 - [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-dashboard-view-that-answers-what-to-do-now-1130) - the view in the
   screenshot at the top, as one paste

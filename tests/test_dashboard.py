@@ -133,6 +133,8 @@ async def test_without_retail_pricing_the_series_sensor_takes_over(hass) -> None
     assert "average" in hass.states.get(series).attributes
     chart = _chart(view)
     assert "Cheapest hours" not in _names(chart)
+    assert "Blue bands" not in text and "Red bands: evenings" in text
+    assert "8 of 10" not in text
     assert {e["entity"] for e in chart["entities"]} == {series, ""}
 
 
@@ -150,7 +152,9 @@ async def test_the_new_model_shows_its_range_and_nine_days(hass) -> None:
         {"forecast_model": "v2", "horizon_hours": 240},
         summary_extra={"meta": {"used_horizon_hours": 240}},
     )
-    chart = _chart(await _get(hass))
+    view = await _get(hass)
+    assert "the range that 8 of 10 prices are meant to fall into" in json.dumps(view)
+    chart = _chart(view)
     assert chart["hours_to_show"] == "10d"
     names = _names(chart)
     first = names.index("Range, lower end")

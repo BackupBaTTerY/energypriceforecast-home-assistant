@@ -172,6 +172,17 @@ def fill_dashboard(
                 " price, so your tariff scales it.",
                 "",
             )
+        # The caption names only what the chart shows.
+        if plan is None:
+            text = text.replace(
+                "Blue bands: the planned cheap hours; red bands:", "Red bands:"
+            )
+        if range_card is not None:
+            text = text.replace(
+                "orange: the forecast for the days after.",
+                "orange: the forecast for the days after, with the range that 8 of"
+                " 10 prices are meant to fall into.",
+            )
         return text
 
     plan = find("next_cheapest_hour")

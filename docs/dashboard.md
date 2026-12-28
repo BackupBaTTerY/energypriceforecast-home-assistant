@@ -9,11 +9,12 @@ the [README](../README.md).
 The integration fills in your own sensor names. You only copy and paste.
 
 1. Install **Plotly Graph Card** 4.0 or newer from HACS.
-2. Open **Developer Tools > Actions**, choose *Energy Price Forecast EU: Get
-   dashboard with my sensors* and click **Perform action**.
-3. Copy the response with the button below it.
+2. Open **Settings > Tools > Actions** (**Developer Tools > Actions** in older
+   versions of Home Assistant), choose *Get dashboard with my sensors* and
+   click **Perform action**.
+3. Copy the response with the copy symbol at its top right.
 4. Open your dashboard, click the pencil, then **+** next to the view tabs.
-   Open the three-dot menu, choose **Edit in YAML**, replace everything with
+   Open the three-dot menu, switch to the YAML editor, replace everything with
    what you copied and save.
 
 Under *Template* you can also get a single card: the next 24 hours of price or

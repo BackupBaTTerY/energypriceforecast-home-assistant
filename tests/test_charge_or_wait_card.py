@@ -1,5 +1,6 @@
 """The charge-or-wait card, rendered by Home Assistant's own template engine."""
 
+import ast
 from datetime import timedelta
 from pathlib import Path
 
@@ -83,6 +84,44 @@ async def test_charging_soon_says_why_only_when_later_was_too_unsure(hass) -> No
 async def test_a_running_window_says_now(hass) -> None:
     text = await _render(hass, "charge_soon", starts_in=-1, reason="advice_kept")
     assert "Charge now" in text and "within the next" not in text
+
+
+def _texts() -> dict:
+    """The language block of the card, read as the literal it is."""
+    content = yaml.safe_load(CARD.read_text(encoding="utf-8"))["content"]
+    block = content.split("{% set texts = ", 1)[1].split(" %}", 1)[0]
+    return ast.literal_eval(block)
+
+
+def test_every_language_has_every_text() -> None:
+    texts = _texts()
+    assert len(texts) == 20
+    for language, text in texts.items():
+        assert text.keys() == texts["en"].keys(), language
+        assert len(text["days"]) == len(text["short"]) == 7, language
+        assert "{when}" in text["sentence"] and "{saving}" in text["sentence"]
+        assert "{day}" in text["when"] and "{time}" in text["when"]
+
+
+@pytest.mark.parametrize("language", _texts())
+async def test_every_language_renders_both_answers(hass, language) -> None:
+    text = await _render(
+        hass,
+        "wait",
+        language,
+        certainty_percent=92,
+        expected_saving=0.0587,
+        expected_saving_total=2.35,
+        energy_kwh=40,
+    )
+    assert f"</ha-icon> {_texts()[language]['wait']}\n" in text
+    assert ("**2.35 €**" if language == "en" else "**2,35 €**") in text
+    assert "{" not in text and "}" not in text
+    text = await _render(
+        hass, "charge_soon", language, starts_in=5, reason="not_sure_enough"
+    )
+    assert _texts()[language]["unsure"] in text
+    assert "{" not in text and "}" not in text
 
 
 @pytest.mark.parametrize("state", [None, "unavailable", "unknown"])

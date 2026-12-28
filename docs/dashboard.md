@@ -383,8 +383,8 @@ save. It needs the new forecast model and no extra card from HACS.
 Copy
 [examples/charge-or-wait-card.yaml](../examples/charge-or-wait-card.yaml) and
 replace `sensor.CHANGE_ME` with your *Charge or wait* sensor (German:
-`sensor..._laden_oder_warten`). For German text set `language = 'de'`. Without
-an energy in kWh under **Reconfigure** the card shows the saving per kWh.
+`sensor..._laden_oder_warten`). Set your language in the line below it, for
+example `language = 'de'`; 20 are included. Without an energy in kWh under **Reconfigure** the card shows the saving per kWh.
 
 ### Showing the planned cheap hours in the chart
 

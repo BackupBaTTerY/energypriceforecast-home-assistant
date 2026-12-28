@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Startuur van het blok (lokale tijd)",
           "weekend_hours_count": "Goedkoopste uren voor het weekendplan (0 om uit te schakelen)",
           "greenest_hours_count": "Schoonste uren per blok (0 = uit)",
-          "expensive_hours_count": "Duurste uren per blok (0 = uit)"
+          "expensive_hours_count": "Duurste uren per blok (0 = uit)",
+          "charge_energy_kwh": "Energie per laadbeurt voor \"Laden of wachten\" (0 = geen bedrag)",
+          "max_wait_days": "Bij \"Laden of wachten\" hoogstens zoveel dagen wachten"
         },
         "data_description": {
           "forecast_model": "Het nieuwe model kijkt tot negen in plaats van vijf dagen vooruit en geeft bij elke voorspelde prijs een marge. Zonder API-sleutel tonen beide de prijs voor 48 uur. Je kunt altijd terug; je entiteiten en geplande uren blijven behouden.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Lokaal uur van de dag (0-23) waarop elk blok begint. 0 betekent dat blokken om middernacht beginnen; bij een blok van 24 uur is dit simpelweg het begin van elke kalenderdag.",
           "weekend_hours_count": "Een apart plan voor een vast blok van zaterdag 00:00 tot maandag 00:00, onafhankelijk van het bovenstaande blok - handig voor een laadpaal die alleen weekendflexibiliteit mag gebruiken. Wordt op dezelfde manier gekozen en vastgezet, maar vereist dat het hele weekend door de prognose wordt gedekt (ook al verstreken uren) voordat het wordt vastgezet, zodat een plan na een late herstart nooit onvolledig is.",
           "greenest_hours_count": "Dezelfde blokken als hierboven, maar de uren worden gekozen op de CO2-intensiteit van het net in plaats van op prijs. Dezelfde regels: eenmaal gekozen blijft het plan staan, en zolang de prognose het blok niet dekt wordt er geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
-          "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte."
+          "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
+          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is de vensterlengte hierboven.",
+          "max_wait_days": "Alleen met het nieuwe prognosemodel. Geteld vanaf de eerste keer dat de sensor wachten adviseert. Daarna noemt hij het goedkoopste venster dat nog overblijft."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Startuur van het blok (lokale tijd)",
           "weekend_hours_count": "Goedkoopste uren voor het weekendplan (0 om uit te schakelen)",
           "greenest_hours_count": "Schoonste uren per blok (0 = uit)",
-          "expensive_hours_count": "Duurste uren per blok (0 = uit)"
+          "expensive_hours_count": "Duurste uren per blok (0 = uit)",
+          "charge_energy_kwh": "Energie per laadbeurt voor \"Laden of wachten\" (0 = geen bedrag)",
+          "max_wait_days": "Bij \"Laden of wachten\" hoogstens zoveel dagen wachten"
         },
         "data_description": {
           "forecast_model": "Het nieuwe model kijkt tot negen in plaats van vijf dagen vooruit en geeft bij elke voorspelde prijs een marge. Zonder API-sleutel tonen beide de prijs voor 48 uur. Je kunt altijd terug; je entiteiten en geplande uren blijven behouden.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Lokaal uur van de dag (0-23) waarop elk blok begint. 0 betekent dat blokken om middernacht beginnen; bij een blok van 24 uur is dit simpelweg het begin van elke kalenderdag.",
           "weekend_hours_count": "Een apart plan voor een vast blok van zaterdag 00:00 tot maandag 00:00, onafhankelijk van het bovenstaande blok - handig voor een laadpaal die alleen weekendflexibiliteit mag gebruiken. Wordt op dezelfde manier gekozen en vastgezet, maar vereist dat het hele weekend door de prognose wordt gedekt (ook al verstreken uren) voordat het wordt vastgezet, zodat een plan na een late herstart nooit onvolledig is.",
           "greenest_hours_count": "Dezelfde blokken als hierboven, maar de uren worden gekozen op de CO2-intensiteit van het net in plaats van op prijs. Dezelfde regels: eenmaal gekozen blijft het plan staan, en zolang de prognose het blok niet dekt wordt er geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
-          "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte."
+          "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
+          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is de vensterlengte hierboven.",
+          "max_wait_days": "Alleen met het nieuwe prognosemodel. Geteld vanaf de eerste keer dat de sensor wachten adviseert. Daarna noemt hij het goedkoopste venster dat nog overblijft."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "Nieuws"
+      },
+      "charge_or_wait": {
+        "name": "Laden of wachten",
+        "state": {
+          "charge_soon": "Binnenkort laden",
+          "wait": "Wachten"
+        }
       }
     },
     "binary_sensor": {

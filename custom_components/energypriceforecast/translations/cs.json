@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Počáteční hodina bloku (místní čas)",
           "weekend_hours_count": "Nejlevnější hodiny pro víkendový plán (0 pro vypnutí)",
           "greenest_hours_count": "Nejčistší hodiny na blok (0 = vypnuto)",
-          "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)"
+          "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)",
+          "charge_energy_kwh": "Energie na jedno nabití pro „Nabíjet, nebo počkat“ (0 = bez částky)",
+          "max_wait_days": "U „Nabíjet, nebo počkat“ čekat nejvýše tolik dní"
         },
         "data_description": {
           "forecast_model": "Nový model vidí až devět dní dopředu místo pěti a ke každé předpovězené ceně uvádí rozpětí. Bez API klíče ukazují oba cenu na 48 hodin. Kdykoli se můžete vrátit; entity a naplánované hodiny zůstanou.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Místní hodina dne (0-23), kdy každý blok začíná. 0 znamená, že bloky začínají o půlnoci; u 24hodinového bloku je to prostě začátek každého kalendářního dne.",
           "weekend_hours_count": "Samostatný plán pro pevný blok od soboty 00:00 do pondělí 00:00, nezávislý na výše uvedeném bloku - užitečné pro nabíječku, která má využívat pouze víkendovou flexibilitu. Vybírá se a zamyká stejným způsobem, ale vyžaduje, aby prognóza pokrývala celý víkend (včetně již uplynulých hodin), než se zamkne, takže plán vytvořený po pozdním restartu nikdy není částečný.",
           "greenest_hours_count": "Stejné bloky jako výše, ale hodiny se vybírají podle emisní náročnosti sítě místo podle ceny. Stejná pravidla: jednou vybraný plán se už nemění a dokud předpověď blok nepokryje, žádný plán se nezveřejní. Nesmí být větší než délka bloku.",
-          "expensive_hours_count": "Stejné bloky jako výše, čtené z druhé strany: hodiny, ze kterých má spotřebič ven, nebo do kterých se má vybíjet baterie. Stejná pravidla – jednou zvolený blok se už nepřeskládá a dokud předpověď blok nepokryje, nepublikuje se žádný plán. Nesmí být větší než délka bloku."
+          "expensive_hours_count": "Stejné bloky jako výše, čtené z druhé strany: hodiny, ze kterých má spotřebič ven, nebo do kterých se má vybíjet baterie. Stejná pravidla – jednou zvolený blok se už nepřeskládá a dokud předpověď blok nepokryje, nepublikuje se žádný plán. Nesmí být větší než délka bloku.",
+          "charge_energy_kwh": "Jen s novým modelem předpovědi. Senzor „Nabíjet, nebo počkat“ pak ukazuje i to, kolik čekání při tomto množství pravděpodobně ušetří. Doba nabíjení je délka okna výše.",
+          "max_wait_days": "Jen s novým modelem předpovědi. Počítá se od chvíle, kdy senzor poprvé doporučí počkat. Potom uvede nejlevnější okno, které ještě zbývá."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Počáteční hodina bloku (místní čas)",
           "weekend_hours_count": "Nejlevnější hodiny pro víkendový plán (0 pro vypnutí)",
           "greenest_hours_count": "Nejčistší hodiny na blok (0 = vypnuto)",
-          "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)"
+          "expensive_hours_count": "Nejdražší hodiny v bloku (0 = vypnuto)",
+          "charge_energy_kwh": "Energie na jedno nabití pro „Nabíjet, nebo počkat“ (0 = bez částky)",
+          "max_wait_days": "U „Nabíjet, nebo počkat“ čekat nejvýše tolik dní"
         },
         "data_description": {
           "forecast_model": "Nový model vidí až devět dní dopředu místo pěti a ke každé předpovězené ceně uvádí rozpětí. Bez API klíče ukazují oba cenu na 48 hodin. Kdykoli se můžete vrátit; entity a naplánované hodiny zůstanou.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Místní hodina dne (0-23), kdy každý blok začíná. 0 znamená, že bloky začínají o půlnoci; u 24hodinového bloku je to prostě začátek každého kalendářního dne.",
           "weekend_hours_count": "Samostatný plán pro pevný blok od soboty 00:00 do pondělí 00:00, nezávislý na výše uvedeném bloku - užitečné pro nabíječku, která má využívat pouze víkendovou flexibilitu. Vybírá se a zamyká stejným způsobem, ale vyžaduje, aby prognóza pokrývala celý víkend (včetně již uplynulých hodin), než se zamkne, takže plán vytvořený po pozdním restartu nikdy není částečný.",
           "greenest_hours_count": "Stejné bloky jako výše, ale hodiny se vybírají podle emisní náročnosti sítě místo podle ceny. Stejná pravidla: jednou vybraný plán se už nemění a dokud předpověď blok nepokryje, žádný plán se nezveřejní. Nesmí být větší než délka bloku.",
-          "expensive_hours_count": "Stejné bloky jako výše, čtené z druhé strany: hodiny, ze kterých má spotřebič ven, nebo do kterých se má vybíjet baterie. Stejná pravidla – jednou zvolený blok se už nepřeskládá a dokud předpověď blok nepokryje, nepublikuje se žádný plán. Nesmí být větší než délka bloku."
+          "expensive_hours_count": "Stejné bloky jako výše, čtené z druhé strany: hodiny, ze kterých má spotřebič ven, nebo do kterých se má vybíjet baterie. Stejná pravidla – jednou zvolený blok se už nepřeskládá a dokud předpověď blok nepokryje, nepublikuje se žádný plán. Nesmí být větší než délka bloku.",
+          "charge_energy_kwh": "Jen s novým modelem předpovědi. Senzor „Nabíjet, nebo počkat“ pak ukazuje i to, kolik čekání při tomto množství pravděpodobně ušetří. Doba nabíjení je délka okna výše.",
+          "max_wait_days": "Jen s novým modelem předpovědi. Počítá se od chvíle, kdy senzor poprvé doporučí počkat. Potom uvede nejlevnější okno, které ještě zbývá."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "Novinky"
+      },
+      "charge_or_wait": {
+        "name": "Nabíjet, nebo počkat",
+        "state": {
+          "charge_soon": "Nabíjet brzy",
+          "wait": "Počkat"
+        }
       }
     },
     "binary_sensor": {

@@ -282,6 +282,16 @@ CONF_GREENEST_HOURS_COUNT: Final = "greenest_hours_count"
 DEFAULT_GREENEST_HOURS_COUNT: Final = 0
 MAX_GREENEST_HOURS_COUNT: Final = 48
 
+# "Charge or wait" (2.1.0), only with the new forecast model. The energy
+# turns the saving into an amount; 0 leaves the amount out.
+CONF_CHARGE_ENERGY_KWH: Final = "charge_energy_kwh"
+DEFAULT_CHARGE_ENERGY_KWH: Final = 0
+MAX_CHARGE_ENERGY_KWH: Final = 200
+CONF_MAX_WAIT_DAYS: Final = "max_wait_days"
+DEFAULT_MAX_WAIT_DAYS: Final = 5
+MIN_MAX_WAIT_DAYS: Final = 2
+MAX_MAX_WAIT_DAYS: Final = 9
+
 # The combined window's score arrives as 0..1 with 0 being the best window in
 # the horizon - an internal ranking key that was exposed unchanged and read
 # backwards by everyone. Rescaled to 0..100 with 100 being best.

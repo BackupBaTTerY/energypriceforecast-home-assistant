@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from .api import EnergyPriceForecastApi, api_urls, requested_currency
 from .const import (
     CONF_API_KEY,
+    CONF_CHARGE_ENERGY_KWH,
     CONF_CHEAPEST_HOURS_COUNT,
     CONF_CHEAPEST_HOURS_START_HOUR,
     CONF_CHEAPEST_HOURS_WINDOW_HOURS,
@@ -22,6 +23,7 @@ from .const import (
     CONF_HORIZON_HOURS,
     CONF_LOCAL_CURRENCY,
     CONF_MARKET,
+    CONF_MAX_WAIT_DAYS,
     CONF_OWN_PRICE_ENTITY,
     CONF_POSTAL_CODE,
     CONF_PRICE_RESOLUTION,
@@ -36,12 +38,14 @@ from .const import (
     CONF_GREENEST_HOURS_COUNT,
     CONF_WEEKEND_HOURS_COUNT,
     CONF_WINDOW_HOURS,
+    DEFAULT_CHARGE_ENERGY_KWH,
     DEFAULT_CHEAPEST_HOURS_COUNT,
     DEFAULT_CHEAPEST_HOURS_START_HOUR,
     DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS,
     DEFAULT_FORECAST_MODEL,
     DEFAULT_HORIZON_HOURS,
     DEFAULT_LOCAL_CURRENCY,
+    DEFAULT_MAX_WAIT_DAYS,
     DEFAULT_RETAIL_FACTOR,
     DEFAULT_PRICE_RESOLUTION,
     DEFAULT_RETAIL_SURCHARGE,
@@ -176,6 +180,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         greenest_hours_count=entry.data.get(
             CONF_GREENEST_HOURS_COUNT, DEFAULT_GREENEST_HOURS_COUNT
         ),
+        window_hours=entry.data[CONF_WINDOW_HOURS],
+        charge_energy_kwh=entry.data.get(
+            CONF_CHARGE_ENERGY_KWH, DEFAULT_CHARGE_ENERGY_KWH
+        ),
+        max_wait_days=entry.data.get(CONF_MAX_WAIT_DAYS, DEFAULT_MAX_WAIT_DAYS),
         currency=currency,
         price_resolution=entry.data.get(
             CONF_PRICE_RESOLUTION, DEFAULT_PRICE_RESOLUTION
@@ -267,3 +276,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     async_clear_notice(hass, entry)
     async_clear_formula_notice(hass, entry)
     await Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_forecast_reference").async_remove()
+    await Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_charge_or_wait").async_remove()

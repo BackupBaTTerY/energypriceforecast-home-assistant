@@ -24,12 +24,16 @@ from .api import (
     EnergyPriceForecastApiError,
     EnergyPriceForecastAuthError,
 )
+from .charge_or_wait import Advice, Slots, State, advise, usable_table
 from .const import (
+    DEFAULT_CHARGE_ENERGY_KWH,
     DEFAULT_FORECAST_MODEL,
+    DEFAULT_MAX_WAIT_DAYS,
     DEFAULT_RETAIL_FACTOR,
     DEFAULT_PRICE_RESOLUTION,
     DEFAULT_RETAIL_SURCHARGE,
     DEFAULT_UPDATE_INTERVAL_MINUTES,
+    DEFAULT_WINDOW_HOURS,
     DOMAIN,
     FORECAST_MODEL_NEW,
     NAME,
@@ -108,6 +112,9 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         weekend_hours_count: int = 0,
         expensive_hours_count: int = 0,
         greenest_hours_count: int = 0,
+        window_hours: float = DEFAULT_WINDOW_HOURS,
+        charge_energy_kwh: float = DEFAULT_CHARGE_ENERGY_KWH,
+        max_wait_days: int = DEFAULT_MAX_WAIT_DAYS,
         currency: str | None = None,
         price_resolution: str = DEFAULT_PRICE_RESOLUTION,
         tariff: TariffSource | None = None,
@@ -139,6 +146,9 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.weekend_hours_count = weekend_hours_count
         self.expensive_hours_count = expensive_hours_count
         self.greenest_hours_count = greenest_hours_count
+        self.window_hours = window_hours
+        self.charge_energy_kwh = charge_energy_kwh
+        self.max_wait_days = max_wait_days
         self.currency = currency
         # Read by the entities: a contract that settles by the hour has one
         # price per hour, so its entities move on the hour and not four times
@@ -186,6 +196,13 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._reference_cache: dict[str, Any] | None = None
         self.price_forecast_reference: list[dict[str, Any]] = []
         self.retail_forecast_reference: list[dict[str, Any]] = []
+        # "Charge or wait", and what has to survive a restart of it: see
+        # charge_or_wait.py. Kept with the settings it was given for.
+        self.charge_advice: Advice | None = None
+        self._advice_store = Store[dict[str, Any]](
+            hass, 1, f"{DOMAIN}_{entry.entry_id}_charge_or_wait"
+        )
+        self._advice_state: dict[str, Any] | None = None
         # Which request last succeeded and which failed. A failed series
         # keeps its previous data on purpose; this is how the diagnostics
         # and the series attributes can still say that it is old.
@@ -657,6 +674,65 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._async_derive(self.data, now, None)
         self.async_update_listeners()
 
+    def _exchange_price_factor(self, now: datetime) -> float | None:
+        """What one unit of the exchange price adds to the user's price.
+
+        The factor of the own formula, or the VAT of the estimate. None when
+        the estimate does not say: guessing would show a wrong certainty.
+        """
+        if self.retail_source == RETAIL_SOURCE_FORMULA:
+            return self.formula_dates.at(now)[0]
+        if self.retail_source == RETAIL_SOURCE_ESTIMATE:
+            vat = ((self.retail_data or {}).get("assumptions") or {}).get("vat_percent")
+            if isinstance(vat, bool) or not isinstance(vat, (int, float)):
+                return None
+            return 1 + vat / 100
+        return 1.0
+
+    async def _async_update_charge_advice(
+        self, summary: dict[str, Any], now: datetime, plan_basis: str
+    ) -> None:
+        """Charge soon or wait, in the prices the plans are built on.
+
+        A network charge that changes with the time of day is part of the
+        difference between two windows but not of the forecast's error, so
+        with one the certainty shown is on the careful side.
+        """
+        self.charge_advice = None
+        series = self.plan_series
+        table = usable_table(summary)
+        factor = self._exchange_price_factor(now)
+        if (
+            self.forecast_model != FORECAST_MODEL_NEW
+            or not series
+            or table is None
+            or table.get("unit") != series.get("unit")
+            or not factor
+            or factor <= 0
+        ):
+            return
+        if self._advice_state is None:
+            stored = await self._advice_store.async_load()
+            self._advice_state = stored if isinstance(stored, dict) else {}
+        # Other settings are another question: nothing is carried over.
+        basis = f"{plan_basis}|{self.window_hours:g}|{self.max_wait_days}"
+        state = State()
+        if self._advice_state.get("basis") == basis:
+            state = State.from_dict(self._advice_state)
+        self.charge_advice, state = advise(
+            Slots(series["entries"]),
+            table,
+            now.replace(second=0, microsecond=0),
+            window_hours=self.window_hours,
+            max_wait_days=self.max_wait_days,
+            factor=factor,
+            state=state,
+        )
+        fresh = {"basis": basis, **state.as_dict()}
+        if fresh != self._advice_state:
+            self._advice_state = fresh
+            await self._advice_store.async_save(fresh)
+
     async def _async_derive(
         self,
         summary: dict[str, Any],
@@ -745,6 +821,8 @@ class EnergyPriceForecastCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         plan_basis = (
             f"{plan_price_mode}|{self.currency}" if self.currency else plan_price_mode
         )
+
+        await self._async_update_charge_advice(summary, now, plan_basis)
 
         if self.cheapest_hours_count > 0 and plan_series:
             window_start, window_end = fixed_repeating_window(

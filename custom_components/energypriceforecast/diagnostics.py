@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -54,6 +55,7 @@ async def async_get_config_entry_diagnostics(
         "retail_data": coordinator.retail_data,
         "cheapest_hours": coordinator.cheapest_hours,
         "cheapest_hours_window_average": coordinator.cheapest_hours_window_average,
+        "charge_or_wait": _charge_or_wait(coordinator),
         "weekend_hours": coordinator.weekend_hours,
         "weekend_hours_window_average": coordinator.weekend_hours_window_average,
         "last_update_success": coordinator.last_update_success,
@@ -61,6 +63,11 @@ async def async_get_config_entry_diagnostics(
         "series_continuity": _continuity(coordinator),
         "own_price_source": _own_source(coordinator),
     }
+
+
+def _charge_or_wait(coordinator: Any) -> dict[str, Any] | None:
+    advice = getattr(coordinator, "charge_advice", None)
+    return asdict(advice) if advice is not None else None
 
 
 def _own_source(coordinator: Any) -> dict[str, Any] | None:

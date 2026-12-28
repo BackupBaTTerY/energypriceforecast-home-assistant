@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Startstunde des Blocks (Ortszeit)",
           "weekend_hours_count": "Günstigste Stunden für den Wochenendplan (0 zum Deaktivieren)",
           "greenest_hours_count": "Sauberste Stunden je Block (0 = aus)",
-          "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)"
+          "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)",
+          "charge_energy_kwh": "Strommenge je Ladung für „Laden oder warten“ (0 = kein Betrag)",
+          "max_wait_days": "Bei „Laden oder warten“ höchstens so viele Tage warten"
         },
         "data_description": {
           "forecast_model": "Das neue Modell reicht bis zu neun statt fünf Tage voraus und gibt zu jedem Prognosepreis eine Spanne an. Ohne API-Key zeigen beide den Preis für 48 Stunden. Du kannst jederzeit zurückwechseln; Entitäten und geplante Stunden bleiben erhalten.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Ortszeit-Stunde (0-23), zu der jeder Block beginnt. 0 bedeutet, Blöcke beginnen um Mitternacht; bei einem 24-Stunden-Block ist das einfach der Beginn jedes Kalendertags.",
           "weekend_hours_count": "Ein eigener Plan für einen festen Block von Samstag 00:00 bis Montag 00:00, unabhängig vom obigen Block - nützlich für eine Wallbox, die nur die Wochenend-Flexibilität nutzen soll. Wird genauso ausgewählt und fixiert, erfordert aber, dass das gesamte Wochenende von der Prognose abgedeckt ist (auch bereits vergangene Stunden), bevor er fixiert wird - ein nach einem späten Neustart erstellter Plan ist dadurch nie unvollständig.",
           "greenest_hours_count": "Dieselben Blöcke wie oben, aber die Stunden werden nach der CO2-Intensität des Netzes statt nach dem Preis gewählt. Gleiche Regeln: einmal gewählt bleibt der Plan stehen, und solange die Prognose den Block nicht abdeckt, wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein.",
-          "expensive_hours_count": "Dieselben Blöcke wie oben, von der anderen Seite gelesen: die Stunden, aus denen ein Verbraucher heraus soll oder in die ein Speicher entladen darf. Gleiche Regeln – einmal gewählt wird ein Block nicht mehr umsortiert, und vor vollständiger Abdeckung wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein."
+          "expensive_hours_count": "Dieselben Blöcke wie oben, von der anderen Seite gelesen: die Stunden, aus denen ein Verbraucher heraus soll oder in die ein Speicher entladen darf. Gleiche Regeln – einmal gewählt wird ein Block nicht mehr umsortiert, und vor vollständiger Abdeckung wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein.",
+          "charge_energy_kwh": "Nur mit dem neuen Prognosemodell. Der Sensor „Laden oder warten“ zeigt dann auch, was das Warten bei dieser Strommenge voraussichtlich spart. Die Ladedauer ist die Fensterlänge weiter oben.",
+          "max_wait_days": "Nur mit dem neuen Prognosemodell. Gezählt ab dem ersten Mal, dass der Sensor zum Warten rät. Danach nennt er das günstigste Fenster, das noch bleibt."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Startstunde des Blocks (Ortszeit)",
           "weekend_hours_count": "Günstigste Stunden für den Wochenendplan (0 zum Deaktivieren)",
           "greenest_hours_count": "Sauberste Stunden je Block (0 = aus)",
-          "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)"
+          "expensive_hours_count": "Teuerste Stunden je Block (0 = aus)",
+          "charge_energy_kwh": "Strommenge je Ladung für „Laden oder warten“ (0 = kein Betrag)",
+          "max_wait_days": "Bei „Laden oder warten“ höchstens so viele Tage warten"
         },
         "data_description": {
           "forecast_model": "Das neue Modell reicht bis zu neun statt fünf Tage voraus und gibt zu jedem Prognosepreis eine Spanne an. Ohne API-Key zeigen beide den Preis für 48 Stunden. Du kannst jederzeit zurückwechseln; Entitäten und geplante Stunden bleiben erhalten.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Ortszeit-Stunde (0-23), zu der jeder Block beginnt. 0 bedeutet, Blöcke beginnen um Mitternacht; bei einem 24-Stunden-Block ist das einfach der Beginn jedes Kalendertags.",
           "weekend_hours_count": "Ein eigener Plan für einen festen Block von Samstag 00:00 bis Montag 00:00, unabhängig vom obigen Block - nützlich für eine Wallbox, die nur die Wochenend-Flexibilität nutzen soll. Wird genauso ausgewählt und fixiert, erfordert aber, dass das gesamte Wochenende von der Prognose abgedeckt ist (auch bereits vergangene Stunden), bevor er fixiert wird - ein nach einem späten Neustart erstellter Plan ist dadurch nie unvollständig.",
           "greenest_hours_count": "Dieselben Blöcke wie oben, aber die Stunden werden nach der CO2-Intensität des Netzes statt nach dem Preis gewählt. Gleiche Regeln: einmal gewählt bleibt der Plan stehen, und solange die Prognose den Block nicht abdeckt, wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein.",
-          "expensive_hours_count": "Dieselben Blöcke wie oben, von der anderen Seite gelesen: die Stunden, aus denen ein Verbraucher heraus soll oder in die ein Speicher entladen darf. Gleiche Regeln – einmal gewählt wird ein Block nicht mehr umsortiert, und vor vollständiger Abdeckung wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein."
+          "expensive_hours_count": "Dieselben Blöcke wie oben, von der anderen Seite gelesen: die Stunden, aus denen ein Verbraucher heraus soll oder in die ein Speicher entladen darf. Gleiche Regeln – einmal gewählt wird ein Block nicht mehr umsortiert, und vor vollständiger Abdeckung wird gar kein Plan veröffentlicht. Darf nicht größer als die Blocklänge sein.",
+          "charge_energy_kwh": "Nur mit dem neuen Prognosemodell. Der Sensor „Laden oder warten“ zeigt dann auch, was das Warten bei dieser Strommenge voraussichtlich spart. Die Ladedauer ist die Fensterlänge weiter oben.",
+          "max_wait_days": "Nur mit dem neuen Prognosemodell. Gezählt ab dem ersten Mal, dass der Sensor zum Warten rät. Danach nennt er das günstigste Fenster, das noch bleibt."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "Neuigkeiten"
+      },
+      "charge_or_wait": {
+        "name": "Laden oder warten",
+        "state": {
+          "charge_soon": "Bald laden",
+          "wait": "Warten"
+        }
       }
     },
     "binary_sensor": {

@@ -23,6 +23,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
+from .charge_or_wait import ADVICE_CHARGE, ADVICE_WAIT, Window
 from .const import (
     COMBINED_SCORE_SCALE,
     DOMAIN,
@@ -631,6 +632,9 @@ async def async_setup_entry(
     entities.append(EnergyPriceForecastAccuracySensor(coordinator, entry))
     entities.append(EnergyPriceForecastCheaperDaySensor(coordinator, entry))
     entities.append(EnergyPriceForecastNewsSensor(coordinator, entry))
+    # The hit rates behind it were measured for the new model only.
+    if coordinator.forecast_model == FORECAST_MODEL_NEW:
+        entities.append(EnergyPriceForecastChargeOrWaitSensor(coordinator, entry))
     if coordinator.retail_pricing:
         entities.append(EnergyPriceForecastRetailPriceSensor(coordinator, entry))
         entities.extend(
@@ -953,6 +957,71 @@ class EnergyPriceForecastCheapestHoursSensor(
                 }
                 for hour in hours
             ],
+        }
+
+
+class EnergyPriceForecastChargeOrWaitSensor(EnergyPriceForecastEntity, SensorEntity):
+    """Charge within the next 24 hours, or wait for a cheaper window (2.1.0).
+
+    Only with the new forecast model. The rule is in charge_or_wait.py. The
+    saving shown is what waiting really brought in similar cases, not the
+    larger difference the forecast promises.
+    """
+
+    _attr_translation_key = "charge_or_wait"
+    _attr_icon = "mdi:ev-station"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [ADVICE_CHARGE, ADVICE_WAIT]
+
+    def __init__(
+        self, coordinator: EnergyPriceForecastCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry, "charge_or_wait")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.charge_advice is not None
+
+    @property
+    def native_value(self) -> Any:
+        advice = self.coordinator.charge_advice
+        return advice.advice if advice else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        advice = self.coordinator.charge_advice
+        if advice is None:
+            return {}
+        unit = (self.coordinator.plan_series or {}).get("unit")
+        energy = self.coordinator.charge_energy_kwh
+
+        def window(prefix: str, value: Window | None) -> dict[str, Any]:
+            return {
+                f"{prefix}start": value.start.isoformat() if value else None,
+                f"{prefix}end": value.end.isoformat() if value else None,
+                f"{prefix}average_price": round(value.average, 4) if value else None,
+            }
+
+        return {
+            **window("", advice.window),
+            "certainty_percent": (
+                round(advice.hit_rate * 100) if advice.hit_rate is not None else None
+            ),
+            "expected_saving": (
+                round(advice.saving, 4) if advice.saving is not None else None
+            ),
+            "unit": unit,
+            "expected_saving_total": (
+                round(advice.saving * energy, 2)
+                if advice.saving is not None and energy
+                else None
+            ),
+            "currency": str(unit).split("/")[0] if unit else None,
+            "energy_kwh": energy or None,
+            "wait_until_at_most": (
+                advice.deadline.isoformat() if advice.deadline else None
+            ),
+            "reason": advice.reason,
         }
 
 

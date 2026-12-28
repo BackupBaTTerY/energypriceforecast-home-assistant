@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Heure de début du bloc (heure locale)",
           "weekend_hours_count": "Heures les moins chères pour le plan week-end (0 pour désactiver)",
           "greenest_hours_count": "Heures les plus propres par bloc (0 pour désactiver)",
-          "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)"
+          "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)",
+          "charge_energy_kwh": "Énergie par charge pour « Charger ou attendre » (0 = pas de montant)",
+          "max_wait_days": "Attendre au plus ce nombre de jours pour « Charger ou attendre »"
         },
         "data_description": {
           "forecast_model": "Le nouveau modèle prévoit jusqu'à neuf jours au lieu de cinq et donne une fourchette autour de chaque prix prévu. Sans clé API, les deux affichent les prix sur 48 heures. Vous pouvez revenir en arrière à tout moment ; vos entités et les heures planifiées sont conservées.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Heure locale de la journée (0-23) à laquelle chaque bloc commence. 0 signifie que les blocs commencent à minuit ; avec un bloc de 24 heures, il s'agit simplement du début de chaque jour calendaire.",
           "weekend_hours_count": "Un plan distinct pour un bloc fixe du samedi 00h00 au lundi 00h00, indépendant du bloc ci-dessus - utile pour une borne de recharge qui ne doit utiliser que la flexibilité du week-end. Choisi et verrouillé de la même manière, mais nécessite que le week-end entier soit couvert par la prévision (y compris les heures déjà passées) avant de se verrouiller, afin qu'un plan établi après un redémarrage tardif ne soit jamais partiel.",
           "greenest_hours_count": "Les mêmes blocs que ci-dessus, mais les heures sont choisies selon l'intensité CO2 du réseau plutôt que selon le prix. Mêmes règles : une fois choisi, le plan ne bouge plus, et tant que la prévision ne couvre pas le bloc, aucun plan n'est publié. Ne doit pas dépasser la durée du bloc.",
-          "expensive_hours_count": "Les mêmes blocs que ci-dessus, lus par l'autre bout : les heures dont il faut sortir un appareil, ou pendant lesquelles décharger une batterie. Mêmes règles – un bloc choisi n'est plus réorganisé, et aucun plan n'est publié tant que la prévision ne couvre pas le bloc. Ne doit pas dépasser la longueur du bloc."
+          "expensive_hours_count": "Les mêmes blocs que ci-dessus, lus par l'autre bout : les heures dont il faut sortir un appareil, ou pendant lesquelles décharger une batterie. Mêmes règles – un bloc choisi n'est plus réorganisé, et aucun plan n'est publié tant que la prévision ne couvre pas le bloc. Ne doit pas dépasser la longueur du bloc.",
+          "charge_energy_kwh": "Uniquement avec le nouveau modèle de prévision. Le capteur « Charger ou attendre » indique alors aussi ce que l'attente devrait faire économiser pour cette quantité. La durée de charge est la longueur de fenêtre ci-dessus.",
+          "max_wait_days": "Uniquement avec le nouveau modèle de prévision. Compté à partir du premier conseil d'attendre. Ensuite, le capteur indique la fenêtre la moins chère qui reste."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Heure de début du bloc (heure locale)",
           "weekend_hours_count": "Heures les moins chères pour le plan week-end (0 pour désactiver)",
           "greenest_hours_count": "Heures les plus propres par bloc (0 pour désactiver)",
-          "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)"
+          "expensive_hours_count": "Heures les plus chères par bloc (0 pour désactiver)",
+          "charge_energy_kwh": "Énergie par charge pour « Charger ou attendre » (0 = pas de montant)",
+          "max_wait_days": "Attendre au plus ce nombre de jours pour « Charger ou attendre »"
         },
         "data_description": {
           "forecast_model": "Le nouveau modèle prévoit jusqu'à neuf jours au lieu de cinq et donne une fourchette autour de chaque prix prévu. Sans clé API, les deux affichent les prix sur 48 heures. Vous pouvez revenir en arrière à tout moment ; vos entités et les heures planifiées sont conservées.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Heure locale de la journée (0-23) à laquelle chaque bloc commence. 0 signifie que les blocs commencent à minuit ; avec un bloc de 24 heures, il s'agit simplement du début de chaque jour calendaire.",
           "weekend_hours_count": "Un plan distinct pour un bloc fixe du samedi 00h00 au lundi 00h00, indépendant du bloc ci-dessus - utile pour une borne de recharge qui ne doit utiliser que la flexibilité du week-end. Choisi et verrouillé de la même manière, mais nécessite que le week-end entier soit couvert par la prévision (y compris les heures déjà passées) avant de se verrouiller, afin qu'un plan établi après un redémarrage tardif ne soit jamais partiel.",
           "greenest_hours_count": "Les mêmes blocs que ci-dessus, mais les heures sont choisies selon l'intensité CO2 du réseau plutôt que selon le prix. Mêmes règles : une fois choisi, le plan ne bouge plus, et tant que la prévision ne couvre pas le bloc, aucun plan n'est publié. Ne doit pas dépasser la durée du bloc.",
-          "expensive_hours_count": "Les mêmes blocs que ci-dessus, lus par l'autre bout : les heures dont il faut sortir un appareil, ou pendant lesquelles décharger une batterie. Mêmes règles – un bloc choisi n'est plus réorganisé, et aucun plan n'est publié tant que la prévision ne couvre pas le bloc. Ne doit pas dépasser la longueur du bloc."
+          "expensive_hours_count": "Les mêmes blocs que ci-dessus, lus par l'autre bout : les heures dont il faut sortir un appareil, ou pendant lesquelles décharger une batterie. Mêmes règles – un bloc choisi n'est plus réorganisé, et aucun plan n'est publié tant que la prévision ne couvre pas le bloc. Ne doit pas dépasser la longueur du bloc.",
+          "charge_energy_kwh": "Uniquement avec le nouveau modèle de prévision. Le capteur « Charger ou attendre » indique alors aussi ce que l'attente devrait faire économiser pour cette quantité. La durée de charge est la longueur de fenêtre ci-dessus.",
+          "max_wait_days": "Uniquement avec le nouveau modèle de prévision. Compté à partir du premier conseil d'attendre. Ensuite, le capteur indique la fenêtre la moins chère qui reste."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "Actualités"
+      },
+      "charge_or_wait": {
+        "name": "Charger ou attendre",
+        "state": {
+          "charge_soon": "Charger bientôt",
+          "wait": "Attendre"
+        }
       }
     },
     "binary_sensor": {

@@ -651,6 +651,40 @@ There are two forecasts to choose from, in the setup dialog and later under
 A chart with all nine days and the range as a band is under
 [Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-200).
 
+### Charge or wait *(2.1.0)*
+
+Only with the new model. For a car that does not have to be full tomorrow,
+the **Charge or wait** sensor compares the cheapest window of the next 24
+hours with the cheapest one after that, in the price you pay (your
+[retail price](#retail-price-estimate-or-your-own-formula-160) if you set
+one, otherwise the exchange price).
+
+| State | Meaning | `start` and `end` |
+| --- | --- | --- |
+| Charge soon (`charge_soon`) | no later window is likely enough to be cheaper | the window to charge in, starting within 24 hours |
+| Wait (`wait`) | waiting was cheaper in at least 7 of 10 similar cases | the later window |
+
+- **`certainty_percent`** is the share of similar cases in the past year in
+  which waiting really was cheaper. 100 means both windows have published
+  prices. A wait that has begun goes on down to 50.
+- **`expected_saving`** is what waiting brought on average in those cases, per
+  kWh. It is less than the difference between the two prices you see, because
+  the lowest of many forecast prices is often too low. A single case can also
+  end up more expensive.
+- **`expected_saving_total`** is that saving for one charge. Enter the energy
+  in kWh under **Reconfigure**.
+- **How long to wait at most** is set there too, 5 days by default. It counts
+  from the first time the sensor says wait (`wait_until_at_most`). When no
+  later window fits any more, the sensor names the cheapest one left.
+- The charging time is the best-window duration of the same dialog.
+- An advice to charge stays until its window is over. The integration does
+  not know whether the car has been charged, and starts comparing again
+  after that.
+
+An automation can charge when the state is `charge_soon` and the time is
+between `start` and `end`. With an API key the sensor looks up to nine days
+ahead, without one 48 hours, where waiting is worth it less often.
+
 ### Who gains from five days
 
 Only a load that can wait for days. An electric car that does not need a full
@@ -1076,6 +1110,7 @@ Entities (English display names):
 - Published prices missing (binary sensor): on while the current slot is still a forecast. While it is on and no own price source is set, Home Assistant also lists a notice under Settings > Repairs.
 - Price spike possible (binary sensor, disabled by default, AT BE CZ DE DK1 DK2 FR NL): about one mark in seven is a real spike over a year; use it only for cheap precautions.
 - Forecast quality, Forecast accuracy, Cheaper day decision (sensors): measured forecast quality for my market.
+- Charge or wait (sensor, only with the new forecast model): charge_soon or wait; attributes start, end, certainty_percent, expected_saving (per kWh), expected_saving_total (needs the energy in kWh set under Reconfigure), wait_until_at_most, reason.
 - News (sensor, disabled by default): title of the newest note about the forecast service (new models, markets, outages) in the instance language; attributes news_id, date, summary, details, url and items (the five newest notes).
 
 Ready-made blueprints: run a device on a plan; start an appliance at the cheapest time before a deadline; charge an EV or battery in the cheapest quarter hours before a deadline; tomorrow's price summary.

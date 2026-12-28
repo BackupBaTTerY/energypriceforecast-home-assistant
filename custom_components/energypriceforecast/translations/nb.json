@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Blokkens starttime (lokal tid)",
           "weekend_hours_count": "Billigste timer for helgeplanen (0 for å deaktivere)",
           "greenest_hours_count": "Reneste timer per blokk (0 slår av)",
-          "expensive_hours_count": "Dyreste timer per blokk (0 = av)"
+          "expensive_hours_count": "Dyreste timer per blokk (0 = av)",
+          "charge_energy_kwh": "Energi per lading for \"Lad eller vent\" (0 = ikke noe beløp)",
+          "max_wait_days": "Vent høyst så mange dager ved \"Lad eller vent\""
         },
         "data_description": {
           "forecast_model": "Den nye modellen ser opptil ni dager fram i stedet for fem og oppgir et intervall rundt hver prognosepris. Uten API-nøkkel viser begge prisen for 48 timer. Du kan når som helst bytte tilbake; entitetene og de planlagte timene beholdes.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Lokal time på døgnet (0-23) der hver blokk starter. 0 betyr at blokker starter ved midnatt; med en 24-timers blokk er dette rett og slett starten på hver kalenderdag.",
           "weekend_hours_count": "En egen plan for en fast blokk fra lørdag 00:00 til mandag 00:00, uavhengig av blokken over - nyttig for en ladeboks som kun skal bruke helgefleksibilitet. Velges og låses på samme måte, men krever at hele helgen er dekket av prognosen (også allerede passerte timer) før den låses, slik at en plan laget etter en sen omstart aldri er delvis.",
           "greenest_hours_count": "Samme blokker som over, men timene velges etter nettets CO2-intensitet i stedet for prisen. Samme regler: når planen først er valgt, flytter den seg ikke, og så lenge prognosen ikke dekker blokken, publiseres ingen plan. Kan ikke være større enn blokklengden.",
-          "expensive_hours_count": "Samme blokker som over, lest fra den andre enden: timene et forbruk skal holdes ute av, eller som et batteri kan utlades i. Samme regler – en valgt blokk blir ikke stokket om, og ingen plan publiseres før prognosen dekker blokken. Kan ikke være større enn blokklengden."
+          "expensive_hours_count": "Samme blokker som over, lest fra den andre enden: timene et forbruk skal holdes ute av, eller som et batteri kan utlades i. Samme regler – en valgt blokk blir ikke stokket om, og ingen plan publiseres før prognosen dekker blokken. Kan ikke være større enn blokklengden.",
+          "charge_energy_kwh": "Bare med den nye prognosemodellen. Sensoren \"Lad eller vent\" viser da også hva ventingen forventes å spare for denne mengden. Ladetiden er vinduslengden ovenfor.",
+          "max_wait_days": "Bare med den nye prognosemodellen. Telles fra første gang sensoren råder til å vente. Etter det nevner den det billigste vinduet som er igjen."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Blokkens starttime (lokal tid)",
           "weekend_hours_count": "Billigste timer for helgeplanen (0 for å deaktivere)",
           "greenest_hours_count": "Reneste timer per blokk (0 slår av)",
-          "expensive_hours_count": "Dyreste timer per blokk (0 = av)"
+          "expensive_hours_count": "Dyreste timer per blokk (0 = av)",
+          "charge_energy_kwh": "Energi per lading for \"Lad eller vent\" (0 = ikke noe beløp)",
+          "max_wait_days": "Vent høyst så mange dager ved \"Lad eller vent\""
         },
         "data_description": {
           "forecast_model": "Den nye modellen ser opptil ni dager fram i stedet for fem og oppgir et intervall rundt hver prognosepris. Uten API-nøkkel viser begge prisen for 48 timer. Du kan når som helst bytte tilbake; entitetene og de planlagte timene beholdes.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Lokal time på døgnet (0-23) der hver blokk starter. 0 betyr at blokker starter ved midnatt; med en 24-timers blokk er dette rett og slett starten på hver kalenderdag.",
           "weekend_hours_count": "En egen plan for en fast blokk fra lørdag 00:00 til mandag 00:00, uavhengig av blokken over - nyttig for en ladeboks som kun skal bruke helgefleksibilitet. Velges og låses på samme måte, men krever at hele helgen er dekket av prognosen (også allerede passerte timer) før den låses, slik at en plan laget etter en sen omstart aldri er delvis.",
           "greenest_hours_count": "Samme blokker som over, men timene velges etter nettets CO2-intensitet i stedet for prisen. Samme regler: når planen først er valgt, flytter den seg ikke, og så lenge prognosen ikke dekker blokken, publiseres ingen plan. Kan ikke være større enn blokklengden.",
-          "expensive_hours_count": "Samme blokker som over, lest fra den andre enden: timene et forbruk skal holdes ute av, eller som et batteri kan utlades i. Samme regler – en valgt blokk blir ikke stokket om, og ingen plan publiseres før prognosen dekker blokken. Kan ikke være større enn blokklengden."
+          "expensive_hours_count": "Samme blokker som over, lest fra den andre enden: timene et forbruk skal holdes ute av, eller som et batteri kan utlades i. Samme regler – en valgt blokk blir ikke stokket om, og ingen plan publiseres før prognosen dekker blokken. Kan ikke være større enn blokklengden.",
+          "charge_energy_kwh": "Bare med den nye prognosemodellen. Sensoren \"Lad eller vent\" viser da også hva ventingen forventes å spare for denne mengden. Ladetiden er vinduslengden ovenfor.",
+          "max_wait_days": "Bare med den nye prognosemodellen. Telles fra første gang sensoren råder til å vente. Etter det nevner den det billigste vinduet som er igjen."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "Nyheter"
+      },
+      "charge_or_wait": {
+        "name": "Lad eller vent",
+        "state": {
+          "charge_soon": "Lad snart",
+          "wait": "Vent"
+        }
       }
     },
     "binary_sensor": {

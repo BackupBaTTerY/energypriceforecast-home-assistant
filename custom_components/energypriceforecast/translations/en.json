@@ -155,7 +155,9 @@
           "cheapest_hours_start_hour": "Block start hour (local time)",
           "weekend_hours_count": "Cheapest hours for the weekend plan (0 to disable)",
           "greenest_hours_count": "Cleanest hours per block (0 to disable)",
-          "expensive_hours_count": "Most expensive hours per block (0 to disable)"
+          "expensive_hours_count": "Most expensive hours per block (0 to disable)",
+          "charge_energy_kwh": "Energy per charge for \"Charge or wait\" (0 = no amount)",
+          "max_wait_days": "Wait at most this many days for \"Charge or wait\""
         },
         "data_description": {
           "forecast_model": "The new model looks up to nine days ahead instead of five and gives a range around each forecast price. Without an API key both show prices for 48 hours. You can switch back at any time; your entities and planned hours stay.",
@@ -172,7 +174,9 @@
           "cheapest_hours_start_hour": "Local hour of day (0-23) at which each block starts. 0 means blocks start at midnight; with a 24-hour block this is simply the start of each calendar day.",
           "weekend_hours_count": "A separate plan for a fixed Saturday 00:00 to Monday 00:00 block, independent of the block above - useful for a car charger that should only use weekend flexibility. Picked and locked the same way, but requires the entire weekend to be covered by the forecast (including hours already in the past) before it locks in, so a plan built after a late reload is never partial.",
           "greenest_hours_count": "The same blocks as above, but the hours are picked on the grid's CO2 intensity instead of price. Same rules: once a block's plan has been picked it is not reshuffled, and no plan is published at all until the forecast covers the block. Must not be greater than the block length.",
-          "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length."
+          "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length.",
+          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is the window length above.",
+          "max_wait_days": "Only with the new forecast model. Counted from the first time the sensor says wait. After that it names the cheapest window left."
         }
       },
       "reconfigure": {
@@ -194,7 +198,9 @@
           "cheapest_hours_start_hour": "Block start hour (local time)",
           "weekend_hours_count": "Cheapest hours for the weekend plan (0 to disable)",
           "greenest_hours_count": "Cleanest hours per block (0 to disable)",
-          "expensive_hours_count": "Most expensive hours per block (0 to disable)"
+          "expensive_hours_count": "Most expensive hours per block (0 to disable)",
+          "charge_energy_kwh": "Energy per charge for \"Charge or wait\" (0 = no amount)",
+          "max_wait_days": "Wait at most this many days for \"Charge or wait\""
         },
         "data_description": {
           "forecast_model": "The new model looks up to nine days ahead instead of five and gives a range around each forecast price. Without an API key both show prices for 48 hours. You can switch back at any time; your entities and planned hours stay.",
@@ -210,7 +216,9 @@
           "cheapest_hours_start_hour": "Local hour of day (0-23) at which each block starts. 0 means blocks start at midnight; with a 24-hour block this is simply the start of each calendar day.",
           "weekend_hours_count": "A separate plan for a fixed Saturday 00:00 to Monday 00:00 block, independent of the block above - useful for a car charger that should only use weekend flexibility. Picked and locked the same way, but requires the entire weekend to be covered by the forecast (including hours already in the past) before it locks in, so a plan built after a late reload is never partial.",
           "greenest_hours_count": "The same blocks as above, but the hours are picked on the grid's CO2 intensity instead of price. Same rules: once a block's plan has been picked it is not reshuffled, and no plan is published at all until the forecast covers the block. Must not be greater than the block length.",
-          "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length."
+          "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length.",
+          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is the window length above.",
+          "max_wait_days": "Only with the new forecast model. Counted from the first time the sensor says wait. After that it names the cheapest window left."
         }
       }
     },
@@ -456,6 +464,13 @@
       },
       "news": {
         "name": "News"
+      },
+      "charge_or_wait": {
+        "name": "Charge or wait",
+        "state": {
+          "charge_soon": "Charge soon",
+          "wait": "Wait"
+        }
       }
     },
     "binary_sensor": {

@@ -504,3 +504,120 @@ def test_the_range_follows_a_formula_with_a_later_date() -> None:
 
     assert (before["value_low"], before["value_high"]) == pytest.approx((0.25, 0.35))
     assert (after["value_low"], after["value_high"]) == pytest.approx((0.23, 0.33))
+
+
+# --- Charge or wait (2.1.0) --------------------------------------------------
+
+HIT_RATES = {
+    "available": True,
+    "unit": "EUR/kWh",
+    "price_basis": "exchange_price_without_taxes_and_fees",
+    "minimum_hit_rate": 0.7,
+    "views": [
+        {
+            "from_hours": 0,
+            "steps": [
+                {"forecast_saving_from": 0, "hit_rate": 0.5, "mean_saving": 0},
+                {"forecast_saving_from": 0.05, "hit_rate": 0.9, "mean_saving": 0.04},
+            ],
+        }
+    ],
+}
+
+
+async def _charge_sensor(hass, model: str = "v2", table=HIT_RATES, **data):
+    entries = _entries(True)
+    for entry in entries[30:34]:
+        entry["value"] = 0.02
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="DE",
+        version=3,
+        data={
+            "market": "DE",
+            "horizon_hours": 48,
+            "window_hours": 4,
+            "update_interval_minutes": 30,
+            "retail_source": "off",
+            "forecast_model": model,
+            **data,
+        },
+    )
+    entry.add_to_hass(hass)
+    path = "custom_components.energypriceforecast.api.EnergyPriceForecastApi"
+    summary = {**_summary(True), "wait_or_charge": table}
+    prices = {**_prices(True), "entries": entries}
+    with (
+        patch(f"{path}.async_get_summary", new=AsyncMock(return_value=summary)),
+        patch(f"{path}.async_get_prices", new=AsyncMock(return_value=prices)),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_charge_or_wait"
+    )
+    return entry, entity_id and hass.states.get(entity_id)
+
+
+async def test_charge_or_wait_names_window_certainty_and_amount(hass, freezer) -> None:
+    freezer.move_to(NOW)
+    _, state = await _charge_sensor(hass, charge_energy_kwh=40)
+    assert state.state == "wait"
+    shown = state.attributes
+    assert shown["start"] == (NOW + timedelta(hours=30)).isoformat()
+    assert shown["end"] == (NOW + timedelta(hours=34)).isoformat()
+    assert (shown["certainty_percent"], shown["expected_saving"]) == (90, 0.04)
+    assert (shown["expected_saving_total"], shown["currency"]) == (1.6, "EUR")
+    assert shown["wait_until_at_most"] == (NOW + timedelta(days=5)).isoformat()
+
+
+async def test_charge_or_wait_uses_the_own_formula(hass, freezer) -> None:
+    """The factor scales the saving; the surcharge is in both windows."""
+    freezer.move_to(NOW)
+    _, state = await _charge_sensor(
+        hass, retail_source="formula", retail_factor=1.19, retail_surcharge=0.18
+    )
+    assert state.state == "wait"
+    assert state.attributes["expected_saving"] == round(0.04 * 1.19, 4)
+    assert state.attributes["average_price"] == round(0.02 * 1.19 + 0.18, 4)
+    assert state.attributes["expected_saving_total"] is None
+
+
+@pytest.mark.parametrize("table", [None, {**HIT_RATES, "unit": "CZK/kWh"}])
+async def test_charge_or_wait_is_unavailable_without_fitting_hit_rates(
+    hass, freezer, table
+) -> None:
+    freezer.move_to(NOW)
+    _, state = await _charge_sensor(hass, table=table)
+    assert state.state == "unavailable"
+
+
+async def test_charge_or_wait_exists_with_the_new_model_only(hass, freezer) -> None:
+    freezer.move_to(NOW)
+    _, state = await _charge_sensor(hass, model="v1")
+    assert state is None
+
+
+async def test_charge_or_wait_counts_patience_across_a_restart(
+    hass, freezer, hass_storage
+) -> None:
+    freezer.move_to(NOW)
+    entry, _ = await _charge_sensor(hass)
+    stored = hass_storage[f"{DOMAIN}_{entry.entry_id}_charge_or_wait"]["data"]
+    assert stored["waiting_since"] == NOW.isoformat()
+    path = "custom_components.energypriceforecast.api.EnergyPriceForecastApi"
+    freezer.move_to(NOW + timedelta(hours=2))
+    prices = {**_prices(True), "entries": entry.runtime_data.price_series["entries"]}
+    summary = {**_summary(True), "wait_or_charge": HIT_RATES}
+    with (
+        patch(f"{path}.async_get_summary", new=AsyncMock(return_value=summary)),
+        patch(f"{path}.async_get_prices", new=AsyncMock(return_value=prices)),
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.runtime_data.charge_advice.deadline == NOW + timedelta(days=5)
+
+
+def test_the_charge_settings_have_safe_defaults() -> None:
+    normalized = _normalize_input(FORM)
+    assert (normalized["charge_energy_kwh"], normalized["max_wait_days"]) == (0, 5)

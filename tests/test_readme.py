@@ -77,6 +77,8 @@ SETTING_SECTIONS = {
     "greenest_hours_count": "### Charging on clean power instead of cheap power",
     "expensive_hours_count": "### The hours to stay out of",
     "own_price_entity": "## Your own price source",
+    "charge_energy_kwh": "### Charge or wait",
+    "max_wait_days": "### Charge or wait",
 }
 
 

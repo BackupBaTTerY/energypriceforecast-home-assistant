@@ -45,6 +45,7 @@ from .api import (
 from .const import (
     API_DEFAULT_CURRENCY_BY_MARKET,
     CONF_API_KEY,
+    CONF_CHARGE_ENERGY_KWH,
     CONF_CHEAPEST_HOURS_COUNT,
     CONF_CHEAPEST_HOURS_START_HOUR,
     CONF_CHEAPEST_HOURS_WINDOW_HOURS,
@@ -54,6 +55,7 @@ from .const import (
     CONF_HORIZON_HOURS,
     CONF_LOCAL_CURRENCY,
     CONF_MARKET,
+    CONF_MAX_WAIT_DAYS,
     CONF_OWN_PRICE_ENTITY,
     CONF_POSTAL_CODE,
     CONF_PRICE_RESOLUTION,
@@ -92,6 +94,8 @@ from .const import (
     CONF_UPDATE_INTERVAL_MINUTES,
     CONF_WEEKEND_HOURS_COUNT,
     CONF_WINDOW_HOURS,
+    DEFAULT_CHARGE_ENERGY_KWH,
+    DEFAULT_MAX_WAIT_DAYS,
     DEFAULT_CHEAPEST_HOURS_COUNT,
     DEFAULT_CHEAPEST_HOURS_START_HOUR,
     DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS,
@@ -121,7 +125,10 @@ from .const import (
     MAX_CHEAPEST_HOURS_COUNT,
     MAX_CHEAPEST_HOURS_WINDOW_HOURS,
     MAX_EXPENSIVE_HOURS_COUNT,
+    MAX_CHARGE_ENERGY_KWH,
     MAX_GREENEST_HOURS_COUNT,
+    MAX_MAX_WAIT_DAYS,
+    MIN_MAX_WAIT_DAYS,
     MAX_HORIZON_HOURS,
     MAX_PLAUSIBLE_SURCHARGE,
     MAX_RETAIL_FACTOR,
@@ -407,6 +414,29 @@ def _schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
                 NumberSelectorConfig(
                     min=0,
                     max=MAX_GREENEST_HOURS_COUNT,
+                    step=1,
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Optional(
+                CONF_CHARGE_ENERGY_KWH,
+                default=defaults.get(CONF_CHARGE_ENERGY_KWH, DEFAULT_CHARGE_ENERGY_KWH),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=0,
+                    max=MAX_CHARGE_ENERGY_KWH,
+                    step=1,
+                    unit_of_measurement="kWh",
+                    mode=NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Optional(
+                CONF_MAX_WAIT_DAYS,
+                default=defaults.get(CONF_MAX_WAIT_DAYS, DEFAULT_MAX_WAIT_DAYS),
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=MIN_MAX_WAIT_DAYS,
+                    max=MAX_MAX_WAIT_DAYS,
                     step=1,
                     mode=NumberSelectorMode.BOX,
                 )
@@ -758,6 +788,12 @@ def _normalize_input(user_input: dict[str, Any]) -> dict[str, Any]:
     )
     normalized[CONF_GREENEST_HOURS_COUNT] = int(
         normalized.get(CONF_GREENEST_HOURS_COUNT, DEFAULT_GREENEST_HOURS_COUNT)
+    )
+    normalized[CONF_CHARGE_ENERGY_KWH] = int(
+        normalized.get(CONF_CHARGE_ENERGY_KWH, DEFAULT_CHARGE_ENERGY_KWH)
+    )
+    normalized[CONF_MAX_WAIT_DAYS] = int(
+        normalized.get(CONF_MAX_WAIT_DAYS, DEFAULT_MAX_WAIT_DAYS)
     )
     return normalized
 

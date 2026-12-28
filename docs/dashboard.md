@@ -374,6 +374,18 @@ The colours compare only the 24 hours shown. On a day with little change they
 still differ, so look at the height of the bars too. Both cards work with the
 current and the new forecast model.
 
+### Charge or wait *(2.1.0)*
+
+A small card for the [Charge or wait](../README.md#charge-or-wait-210) sensor:
+the advice, the window, how certain it is and what waiting is expected to
+save. It needs the new forecast model and no extra card from HACS.
+
+Copy
+[examples/charge-or-wait-card.yaml](../examples/charge-or-wait-card.yaml) and
+replace `sensor.CHANGE_ME` with your *Charge or wait* sensor (German:
+`sensor..._laden_oder_warten`). For German text set `language = 'de'`. Without
+an energy in kWh under **Reconfigure** the card shows the saving per kWh.
+
 ### Showing the planned cheap hours in the chart
 
 The card above already does this: its first entry, *Cheapest hours*, marks

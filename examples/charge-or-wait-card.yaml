@@ -1,0 +1,71 @@
+# Charge now or wait? Shows the advice, the window and the expected saving.
+#
+# For the "Charge or wait" sensor (2.1.0, new forecast model only). No extra
+# card is needed. Replace sensor.CHANGE_ME once with your own sensor; its name
+# ends in _charge_or_wait (German: _laden_oder_warten). For German text set
+# language = 'de'. The saving of a whole charge needs the energy in kWh under
+# Reconfigure, otherwise the card shows the saving per kWh.
+type: markdown
+content: |
+  {% set s = 'sensor.CHANGE_ME' %}
+  {% set language = 'en' %}
+  {% set texts = {
+    'en': {
+      'days': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      'wait': 'Wait', 'charge': 'Charge soon', 'now': 'Charge now', 'clock': '',
+      'until': 'Waiting until', 'saves': 'is expected to save about',
+      'soon': 'Best to charge within the next 24 hours.', 'running': 'The cheapest window is running.',
+      'unsure': 'Later may be a little cheaper, but that is not certain enough.',
+      'window': 'Window', 'to': 'to', 'certainty': 'Certainty', 'energy': 'Energy',
+      'none': 'No advice available right now.'},
+    'de': {
+      'days': ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+      'wait': 'Warten', 'charge': 'Bald laden', 'now': 'Jetzt laden', 'clock': ' Uhr',
+      'until': 'Warten bis', 'saves': 'spart voraussichtlich etwa',
+      'soon': 'Am besten in den nächsten 24 Stunden laden.', 'running': 'Das günstigste Fenster läuft gerade.',
+      'unsure': 'Später wird es vielleicht etwas günstiger, aber nicht sicher genug.',
+      'window': 'Fenster', 'to': 'bis', 'certainty': 'Sicherheit', 'energy': 'Lademenge',
+      'none': 'Gerade gibt es keine Empfehlung.'}
+  } %}
+  {% set t = texts[language] %}
+  {% set start = state_attr(s, 'start') %}
+  {% set end = state_attr(s, 'end') %}
+  {% if states(s) not in ['wait', 'charge_soon'] or not start or not end %}
+  {{ t.none }}
+  {% else %}
+  {% set start = as_local(as_datetime(start)) %}
+  {% set end = as_local(as_datetime(end)) %}
+  {% set wait = is_state(s, 'wait') %}
+  {% set running = not wait and start <= now() < end %}
+  {% set total = state_attr(s, 'expected_saving_total') %}
+  {% set each = state_attr(s, 'expected_saving') %}
+  {% set euro = state_attr(s, 'currency') == 'EUR' %}
+  {% if total is number %}
+  {% set saving = '%.2f' | format(total) ~ (' €' if euro else ' ' ~ state_attr(s, 'currency')) %}
+  {% elif each is number %}
+  {% set saving = '%.1f' | format(each * 100) ~ ' ct/kWh' if euro else '%.3f' | format(each) ~ ' ' ~ state_attr(s, 'unit') %}
+  {% else %}
+  {% set saving = none %}
+  {% endif %}
+  {% if saving and language == 'de' %}{% set saving = saving | replace('.', ',') %}{% endif %}
+  ## <ha-icon icon="{{ 'mdi:timer-sand' if wait else 'mdi:ev-station' }}"></ha-icon> {{ t.wait if wait else t.now if running else t.charge }}
+
+  {% if wait %}
+  {{ t.until }} **{{ t.days[start.weekday()] }}, {{ start.strftime('%H:%M') }}{{ t.clock }}**{% if saving %} {{ t.saves }} **{{ saving }}**{% endif %}.
+  {% elif running %}
+  {{ t.running }}
+  {% else %}
+  {{ t.soon }}{% if is_state_attr(s, 'reason', 'not_sure_enough') %} {{ t.unsure }}{% endif %}
+
+  {% endif %}
+
+  **{{ t.window }}:** {{ t.days[start.weekday()][:2 if language == 'de' else 3] }} {{ start.strftime('%d.%m., %H:%M' if language == 'de' else '%d/%m, %H:%M') }} {{ t.to }} {{ end.strftime('%H:%M') }}{{ t.clock }}
+
+  {% if wait and state_attr(s, 'certainty_percent') is number %}
+  **{{ t.certainty }}:** {{ state_attr(s, 'certainty_percent') }} %
+
+  {% endif %}
+  {% if state_attr(s, 'energy_kwh') %}
+  **{{ t.energy }}:** {{ state_attr(s, 'energy_kwh') }} kWh
+  {% endif %}
+  {% endif %}

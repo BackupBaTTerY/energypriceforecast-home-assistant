@@ -687,6 +687,9 @@ An automation can charge when the state is `charge_soon` and the time is
 between `start` and `end`. With an API key the sensor looks up to nine days
 ahead, without one 48 hours, where waiting is worth it less often.
 
+A card for the dashboard is ready to copy:
+[Charge or wait card](docs/dashboard.md#charge-or-wait-210).
+
 ### Who gains from five days
 
 Only a load that can wait for days. An electric car that does not need a full

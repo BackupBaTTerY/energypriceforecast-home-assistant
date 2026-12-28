@@ -585,10 +585,9 @@ Three things to adapt:
   everywhere. On a German instance the endings change too - see the
   [German entity IDs](entities.md#entity-ids-on-a-german-instance).
 - **Without retail pricing**, replace `_current_retail_price` with
-  `_current_price` in the tiles and with `_price_forecast_series` in the
-  chart (only that sensor carries the price slots), and drop the `_retail`
-  suffix on the window entities. The card then shows the exchange price
-  throughout.
+  `_price_forecast_series` everywhere, and in the window entities change
+  `_average_retail_price` to `_average_price` and drop `_retail` at the end.
+  The view then shows the exchange price throughout.
 - **Without a cheapest-hours plan**, remove the "Cheapest hours" entry from the
   chart; the plan tile already says what to do and needs no change.
 

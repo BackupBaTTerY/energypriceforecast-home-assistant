@@ -1031,9 +1031,8 @@ The price series sensor - and, with retail pricing, the current retail
 price sensor - carry the price slots in `raw_today`, `raw_tomorrow` and
 `raw_forecast`, made for chart cards. The examples use the community card
 [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
-(HACS: *Plotly Graph Card*); apexcharts-card, which they used before, was
-archived by its author in December 2026 and keeps working where it is
-installed - its versions are still in the guide. Ready to use:
+(HACS: *Plotly Graph Card*); the earlier versions for
+apexcharts-card are still in the guide. Ready to use:
 
 - [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-dashboard-view-that-answers-what-to-do-now-1130) - the view in the
   screenshot at the top, as one paste

@@ -7,10 +7,9 @@ the [README](../README.md).
 > **Which chart card?** The charts here use the community card
 > [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
 > (in HACS as *Plotly Graph Card*). Until December 2026 they used
-> [apexcharts-card](https://github.com/RomRider/apexcharts-card), which its
-> author has since archived: it keeps working where it is installed, but gets
-> no more fixes. If your dashboard already runs on it, nothing breaks - the
-> apexcharts version stays [further down](#still-on-apexcharts-card).
+> [apexcharts-card](https://github.com/RomRider/apexcharts-card). If your
+> dashboard already runs on it, you can keep it - the apexcharts version stays
+> [further down](#still-on-apexcharts-card).
 
 Two sensors carry `raw_today` / `raw_tomorrow` attributes - a list of price
 time slots, made for charting: the always-on price series sensor (day-ahead/spot
@@ -400,11 +399,12 @@ they simply stay empty.
 ### Still on apexcharts-card?
 
 <details>
-<summary>The earlier charts for apexcharts-card (archived December 2026)</summary>
+<summary>The earlier charts for apexcharts-card (version 2)</summary>
 
-These are the charts as they were before the switch. They keep working with
-an installed apexcharts-card 2.1.0 or newer, but the card itself gets no more
-fixes, so new setups should use the plotly card above.
+These are the charts as they were before the switch, made for apexcharts-card
+2.1.0 or newer. Version 3 of that card changed its default look, and the charts
+here have not been tested with it. New charts are only added for the plotly
+card above.
 
 The dashboard's chart for apexcharts-card - the same five series - is in
 [examples/price-chart-apexcharts.yaml](../examples/price-chart-apexcharts.yaml).
@@ -1176,7 +1176,7 @@ CO2 alongside the price.
 <summary>Show the copyable prompt</summary>
 
 ```
-Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the plotly-graph-card custom card (in HACS as "Plotly Graph Card", version 4.0 or newer). apexcharts-card was archived by its author in December 2026; use it only if I say my dashboard already runs on it.
+Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the plotly-graph-card custom card (in HACS as "Plotly Graph Card", version 4.0 or newer). Use apexcharts-card only if I say my dashboard already runs on it.
 
 The integration creates a sensor whose entity_id ends in "_price_series" (day-ahead/spot price, the exact name depends on my chosen market, for example sensor.energy_price_forecast_eu_de_price_forecast_series) and, if I enabled retail pricing, a second sensor ending in "_retail_current_price" (all-in price, either the integration's estimate or my own formula) with the same attribute shape. Each sensor's state is its current price; its attributes raw_today, raw_tomorrow and raw_forecast are each a list of objects shaped like {"start": ISO8601 timestamp, "end": ISO8601 timestamp, "value": number}. raw_today retains the published slots it has seen since local midnight so a chart keeps its history left of the Now marker; raw_tomorrow contains tomorrow's published prices once available. Both contain known prices, never estimates. raw_forecast holds only the entries beyond the published day-ahead window - the actual ML/weather-based forecast. The value's unit matches the market's currency (for example EUR/kWh).
 

@@ -78,6 +78,11 @@ test('many equal hours get the colour of their rank, not one too low', () => {
     // Without equal hours each colour gets a fifth.
     assert.deepEqual(Object.values(count(colors(Array.from({ length: 24 }, (_, i) => i)))), [5, 5, 4, 5, 5]);
     assert.equal(colors([7])[0], scale[2]);
+    // However many hours share the highest or lowest value, it never looks like the opposite.
+    for (let many = 1; many < 24; many++) {
+      const top = colors([...Array(24 - many).fill(50), ...Array(many).fill(80)]).map(c => scale.indexOf(c));
+      assert.ok(top[23] >= 2 && top[0] <= 2 && top[0] < top[23]);
+    }
     // A higher value never gets a lower colour, below zero too.
     const mixed = Array.from({ length: 24 }, (_, i) => Math.round(Math.sin(i * 7.3) * 80) / 10 + 4);
     const steps = colors(mixed).map(c => scale.indexOf(c));

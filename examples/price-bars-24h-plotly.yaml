@@ -89,9 +89,10 @@ entities:
               ? ['#3B82F6', '#2C5299', '#3A4357', '#A65F25', '#F7A341']
               : ['#1D4ED8', '#7EA6F2', '#D9DDE3', '#F2A65A', '#D9580D'];
             const sorted = hours.map(h => h.value).sort((a, b) => a - b);
-            // Equal hours share one colour, the one in the middle of their ranks.
-            const step = v => Math.floor(5 * (sorted.filter(x => x < v).length +
-              sorted.filter(x => x === v).length / 2) / sorted.length);
+            // Hours less than 1 % apart count as equal and share one colour.
+            const step = v => { const near = Math.abs(v) / 100;
+              return Math.floor(5 * (sorted.filter(x => x < v - near).length +
+                sorted.filter(x => x <= v + near).length) / 2 / sorted.length); };
             vars.colors = hours.map(h => scale[step(h.value)]);
             vars.forecast = hours.map(h => h.forecast);
             // The hours in a row with the lowest average; none across a gap.

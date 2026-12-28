@@ -175,7 +175,7 @@
           "weekend_hours_count": "En separat plan for en fast blok fra lørdag 00:00 til mandag 00:00, uafhængig af blokken ovenfor - nyttigt til en ladeboks, der kun må bruge weekend-fleksibilitet. Vælges og låses på samme måde, men kræver, at hele weekenden er dækket af prognosen (også allerede passerede timer), før den låses, så en plan lavet efter en sen genstart aldrig er delvis.",
           "greenest_hours_count": "Samme blokke som ovenfor, men timerne vælges efter nettets CO2-intensitet i stedet for prisen. Samme regler: når planen først er valgt, flytter den sig ikke, og så længe prognosen ikke dækker blokken, offentliggøres ingen plan. Må ikke være større end bloklængden.",
           "expensive_hours_count": "Samme blokke som ovenfor, læst fra den anden ende: de timer, et forbrug skal holdes ude af, eller som et batteri må aflades i. Samme regler – en valgt blok bliver ikke omrokeret, og der offentliggøres ingen plan, før prognosen dækker blokken. Må ikke være større end bloklængden.",
-          "charge_energy_kwh": "Kun med den nye prognosemodel. Sensoren \"Lad eller vent\" viser så også, hvad ventetiden forventes at spare for denne mængde. Opladningstiden er vinduets længde ovenfor.",
+          "charge_energy_kwh": "Kun med den nye prognosemodel. Sensoren \"Lad eller vent\" viser så også, hvad ventetiden forventes at spare for denne mængde. Opladningstiden er \"Varighed af det bedste tidsvindue\" ovenfor.",
           "max_wait_days": "Kun med den nye prognosemodel. Tælles fra første gang, sensoren råder til at vente. Derefter nævner den det billigste vindue, der er tilbage."
         }
       },
@@ -217,7 +217,7 @@
           "weekend_hours_count": "En separat plan for en fast blok fra lørdag 00:00 til mandag 00:00, uafhængig af blokken ovenfor - nyttigt til en ladeboks, der kun må bruge weekend-fleksibilitet. Vælges og låses på samme måde, men kræver, at hele weekenden er dækket af prognosen (også allerede passerede timer), før den låses, så en plan lavet efter en sen genstart aldrig er delvis.",
           "greenest_hours_count": "Samme blokke som ovenfor, men timerne vælges efter nettets CO2-intensitet i stedet for prisen. Samme regler: når planen først er valgt, flytter den sig ikke, og så længe prognosen ikke dækker blokken, offentliggøres ingen plan. Må ikke være større end bloklængden.",
           "expensive_hours_count": "Samme blokke som ovenfor, læst fra den anden ende: de timer, et forbrug skal holdes ude af, eller som et batteri må aflades i. Samme regler – en valgt blok bliver ikke omrokeret, og der offentliggøres ingen plan, før prognosen dækker blokken. Må ikke være større end bloklængden.",
-          "charge_energy_kwh": "Kun med den nye prognosemodel. Sensoren \"Lad eller vent\" viser så også, hvad ventetiden forventes at spare for denne mængde. Opladningstiden er vinduets længde ovenfor.",
+          "charge_energy_kwh": "Kun med den nye prognosemodel. Sensoren \"Lad eller vent\" viser så også, hvad ventetiden forventes at spare for denne mængde. Opladningstiden er \"Varighed af det bedste tidsvindue\" ovenfor.",
           "max_wait_days": "Kun med den nye prognosemodel. Tælles fra første gang, sensoren råder til at vente. Derefter nævner den det billigste vindue, der er tilbage."
         }
       }

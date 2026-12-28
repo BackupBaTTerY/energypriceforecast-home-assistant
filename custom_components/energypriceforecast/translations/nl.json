@@ -175,7 +175,7 @@
           "weekend_hours_count": "Een apart plan voor een vast blok van zaterdag 00:00 tot maandag 00:00, onafhankelijk van het bovenstaande blok - handig voor een laadpaal die alleen weekendflexibiliteit mag gebruiken. Wordt op dezelfde manier gekozen en vastgezet, maar vereist dat het hele weekend door de prognose wordt gedekt (ook al verstreken uren) voordat het wordt vastgezet, zodat een plan na een late herstart nooit onvolledig is.",
           "greenest_hours_count": "Dezelfde blokken als hierboven, maar de uren worden gekozen op de CO2-intensiteit van het net in plaats van op prijs. Dezelfde regels: eenmaal gekozen blijft het plan staan, en zolang de prognose het blok niet dekt wordt er geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
           "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
-          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is de vensterlengte hierboven.",
+          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is \"Duur van het beste tijdvak\" hierboven.",
           "max_wait_days": "Alleen met het nieuwe prognosemodel. Geteld vanaf de eerste keer dat de sensor wachten adviseert. Daarna noemt hij het goedkoopste venster dat nog overblijft."
         }
       },
@@ -217,7 +217,7 @@
           "weekend_hours_count": "Een apart plan voor een vast blok van zaterdag 00:00 tot maandag 00:00, onafhankelijk van het bovenstaande blok - handig voor een laadpaal die alleen weekendflexibiliteit mag gebruiken. Wordt op dezelfde manier gekozen en vastgezet, maar vereist dat het hele weekend door de prognose wordt gedekt (ook al verstreken uren) voordat het wordt vastgezet, zodat een plan na een late herstart nooit onvolledig is.",
           "greenest_hours_count": "Dezelfde blokken als hierboven, maar de uren worden gekozen op de CO2-intensiteit van het net in plaats van op prijs. Dezelfde regels: eenmaal gekozen blijft het plan staan, en zolang de prognose het blok niet dekt wordt er geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
           "expensive_hours_count": "Dezelfde blokken als hierboven, van de andere kant gelezen: de uren waar een apparaat uit moet blijven, of waarin een thuisbatterij mag ontladen. Dezelfde regels – een gekozen blok wordt niet opnieuw geschud, en vóór volledige dekking wordt geen plan gepubliceerd. Mag niet groter zijn dan de bloklengte.",
-          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is de vensterlengte hierboven.",
+          "charge_energy_kwh": "Alleen met het nieuwe prognosemodel. De sensor \"Laden of wachten\" toont dan ook wat wachten bij deze hoeveelheid naar verwachting bespaart. De laadduur is \"Duur van het beste tijdvak\" hierboven.",
           "max_wait_days": "Alleen met het nieuwe prognosemodel. Geteld vanaf de eerste keer dat de sensor wachten adviseert. Daarna noemt hij het goedkoopste venster dat nog overblijft."
         }
       }

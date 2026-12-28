@@ -175,7 +175,7 @@
           "weekend_hours_count": "A separate plan for a fixed Saturday 00:00 to Monday 00:00 block, independent of the block above - useful for a car charger that should only use weekend flexibility. Picked and locked the same way, but requires the entire weekend to be covered by the forecast (including hours already in the past) before it locks in, so a plan built after a late reload is never partial.",
           "greenest_hours_count": "The same blocks as above, but the hours are picked on the grid's CO2 intensity instead of price. Same rules: once a block's plan has been picked it is not reshuffled, and no plan is published at all until the forecast covers the block. Must not be greater than the block length.",
           "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length.",
-          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is the window length above.",
+          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is \"Best-window duration\" above.",
           "max_wait_days": "Only with the new forecast model. Counted from the first time the sensor says wait. After that it names the cheapest window left."
         }
       },
@@ -217,7 +217,7 @@
           "weekend_hours_count": "A separate plan for a fixed Saturday 00:00 to Monday 00:00 block, independent of the block above - useful for a car charger that should only use weekend flexibility. Picked and locked the same way, but requires the entire weekend to be covered by the forecast (including hours already in the past) before it locks in, so a plan built after a late reload is never partial.",
           "greenest_hours_count": "The same blocks as above, but the hours are picked on the grid's CO2 intensity instead of price. Same rules: once a block's plan has been picked it is not reshuffled, and no plan is published at all until the forecast covers the block. Must not be greater than the block length.",
           "expensive_hours_count": "The same blocks as above, read from the other end: the hours to keep a load out of, or to discharge a battery into. Same rules - once a block's plan is picked it is not reshuffled, and nothing is published until the forecast covers the block. Must not be greater than the block length.",
-          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is the window length above.",
+          "charge_energy_kwh": "Only with the new forecast model. The Charge or wait sensor then also shows what waiting is expected to save for this much energy. The charging time is \"Best-window duration\" above.",
           "max_wait_days": "Only with the new forecast model. Counted from the first time the sensor says wait. After that it names the cheapest window left."
         }
       }

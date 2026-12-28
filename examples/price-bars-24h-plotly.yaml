@@ -89,9 +89,9 @@ entities:
               ? ['#3B82F6', '#2C5299', '#3A4357', '#A65F25', '#F7A341']
               : ['#1D4ED8', '#7EA6F2', '#D9DDE3', '#F2A65A', '#D9580D'];
             const sorted = hours.map(h => h.value).sort((a, b) => a - b);
-            const cuts = [0.2, 0.4, 0.6, 0.8]
-              .map(q => sorted[Math.round(q * (sorted.length - 1))]);
-            const step = v => cuts.filter(c => v > c).length;
+            // Equal hours share one colour, the one in the middle of their ranks.
+            const step = v => Math.floor(5 * (sorted.filter(x => x < v).length +
+              sorted.filter(x => x === v).length / 2) / sorted.length);
             vars.colors = hours.map(h => scale[step(h.value)]);
             vars.forecast = hours.map(h => h.forecast);
             // The hours in a row with the lowest average; none across a gap.

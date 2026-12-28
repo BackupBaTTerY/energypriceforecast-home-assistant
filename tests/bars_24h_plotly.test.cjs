@@ -64,6 +64,23 @@ test('colours go from low to high and follow the dark theme', () => {
   }
 });
 
+test('many equal hours get the colour of their rank, not one too low', () => {
+  const count = colors => colors.reduce((n, c) => ({ ...n, [c]: (n[c] ?? 0) + 1 }), {});
+  for (const [chart, scale] of [
+    [co2, ['#0E9F7A', '#7FD1B5', '#D9DDE3', '#A68A73', '#5B4636']],
+    [price, ['#1D4ED8', '#7EA6F2', '#D9DDE3', '#F2A65A', '#D9580D']]]) {
+    const colors = values => chart.run({ raw_forecast: hours(values) }).vars.colors;
+    // Eight low hours, then the highest value for the rest of the day.
+    const plateau = colors([87, 88, 88.5, 89, 89.5, 90, 90.5, 91, ...Array(16).fill(110.2)]);
+    assert.equal(plateau[0], scale[0]);
+    assert.deepEqual([...new Set(plateau.slice(8))], [scale[3]]);
+    assert.deepEqual(count(colors(Array(24).fill(50))), { [scale[2]]: 24 });
+    // Without equal hours each colour gets a fifth.
+    assert.deepEqual(Object.values(count(colors(Array.from({ length: 24 }, (_, i) => i)))), [5, 5, 4, 5, 5]);
+    assert.equal(colors([7])[0], scale[2]);
+  }
+});
+
 test('nothing breaks without data', () => {
   for (const chart of [co2, price]) {
     for (const meta of [{}, { raw_today: null, raw_forecast: [slot(now, null), { start: 'x' }] }]) {

@@ -662,13 +662,13 @@ one, otherwise the exchange price).
 | State | Meaning | `start` and `end` |
 | --- | --- | --- |
 | Charge soon (`charge_soon`) | no later window is likely enough to be cheaper | the window to charge in, starting within 24 hours |
-| Wait (`wait`) | waiting was cheaper in at least 7 of 10 similar cases | the later window |
+| Wait (`wait`) | waiting was cheaper in at least 3 of 4 similar cases | the later window |
 
 - **`certainty_percent`** is the share of similar cases in the past year in
   which waiting really was cheaper. 100 means both windows have published
   prices. A wait that has begun goes on down to 50. Following the advice from
   the first day of a wait to the end was right somewhat less often than this
-  number says, above all below 80.
+  number says.
 - **`expected_saving`** is what waiting brought on average in those cases, per
   kWh. It is less than the difference between the two prices you see, because
   the lowest of many forecast prices is often too low. A single case can also

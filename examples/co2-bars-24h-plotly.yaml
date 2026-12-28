@@ -1,6 +1,6 @@
 type: custom:plotly-graph
 # CO2 intensity of the grid for the next 24 hours, one bar per hour, from now on.
-# Every value is a forecast; green is low and brown is high among the hours shown.
+# Every value is a forecast; green is low, orange (brown in light mode) is high.
 # Needs Plotly Graph Card 4.0 or newer from HACS. Replace sensor.CHANGE_ME once,
 # below, with your CO2 forecast series sensor (it ends in
 # _co2_forecast_series, on a German instance in _co2_prognosereihe).
@@ -80,7 +80,7 @@ entities:
               .map(h => ({ ...h, value: h.sum / h.ms }));
             // Five steps, each a fifth of the hours shown: low to high.
             const scale = hass?.themes?.darkMode
-              ? ['#34D399', '#1F7A5C', '#3A4357', '#6E5646', '#A07E62']
+              ? ['#34D399', '#1F7A5C', '#5B616B', '#94602F', '#E8893A']
               : ['#0E9F7A', '#7FD1B5', '#D9DDE3', '#A68A73', '#5B4636'];
             const sorted = hours.map(h => h.value).sort((a, b) => a - b);
             const cuts = [0.2, 0.4, 0.6, 0.8]

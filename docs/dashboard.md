@@ -4,6 +4,28 @@ A ready-to-paste dashboard, a price chart that marks the planned hours, and a
 prompt that lets an AI assistant build a card for your own setup. Back to
 the [README](../README.md).
 
+## The easy way *(2.1.0)*
+
+The integration fills in your own sensor names. You only copy and paste.
+
+1. Install **Plotly Graph Card** 4.0 or newer from HACS.
+2. Open **Developer Tools > Actions**, choose *Energy Price Forecast EU: Get
+   dashboard with my sensors* and click **Perform action**.
+3. Copy the response with the button below it.
+4. Open your dashboard, click the pencil, then **+** next to the view tabs.
+   Open the three-dot menu, choose **Edit in YAML**, replace everything with
+   what you copied and save.
+
+Under *Template* you can also get a single card: the next 24 hours of price or
+CO2 as bars, the nine-day chart, or *Charge or wait*. Paste a card under **Add
+card > Manual**.
+
+The dashboard follows your settings: with or without retail pricing, with or
+without a cheapest-hours plan, and as many days as your forecast has. If you
+change one of these or rename a sensor, get it again.
+
+The rest of this page is for building or changing cards by hand.
+
 > **Which chart card?** The charts here use the community card
 > [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
 > (in HACS as *Plotly Graph Card*). Until December 2026 they used
@@ -577,6 +599,9 @@ window, the cheapest-hours plan, the chart, and underneath the three measured
 quality figures, so the numbers and the evidence for them sit on one screen.
 It needs Plotly Graph Card for the chart; everything else is built in.
 
+**The quickest way** is the action from [the top of this page](#the-easy-way-210):
+it returns this view with your sensor names already in it.
+
 **It is a view, not a card**, so *Add card > Manual* rejects it with
 "Unknown type encountered: sections". Add it as a new view instead:
 
@@ -588,7 +613,7 @@ It needs Plotly Graph Card for the chart; everything else is built in.
 Or paste it under `views:` in the dashboard's **Raw configuration editor**.
 The same YAML is in [`examples/price-card.yaml`](../examples/price-card.yaml).
 
-Three things to adapt:
+If you adapt it by hand:
 
 - **The entity IDs.** They follow your Home Assistant language and your device
   name. The card uses the English ones of a German market entry
@@ -597,10 +622,9 @@ Three things to adapt:
   everywhere. On a German instance the endings change too - see the
   [German entity IDs](entities.md#entity-ids-on-a-german-instance).
 - **Without retail pricing**, replace `_current_retail_price` with
-  `_current_price` in the tiles and with `_price_forecast_series` in the
-  chart (only that sensor carries the price slots), and drop the `_retail`
-  suffix on the window entities. The card then shows the exchange price
-  throughout.
+  `_price_forecast_series` everywhere, and in the window entities change
+  `_average_retail_price` to `_average_price` and drop `_retail` at the end.
+  The view then shows the exchange price throughout.
 - **Without a cheapest-hours plan**, remove the "Cheapest hours" entry from the
   chart; the plan tile already says what to do and needs no change.
 

@@ -1,0 +1,7 @@
+{
+  "services": {
+    "get_dashboard": {
+      "service": "mdi:view-dashboard-outline"
+    }
+  }
+}

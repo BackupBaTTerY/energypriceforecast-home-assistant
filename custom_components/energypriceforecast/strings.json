@@ -338,6 +338,15 @@
         "later_net": "From [date]: (day-ahead price + [net] [unit]) plus [vat]% VAT",
         "later_gross": "From [date]: day-ahead price × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Whole dashboard (new view)",
+        "price_bars": "Price, next 24 hours",
+        "co2_bars": "CO2, next 24 hours",
+        "nine_days": "Price, nine days",
+        "charge_or_wait": "Charge or wait"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "This market is no longer configured."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Get dashboard with my sensors",
+      "description": "Returns a ready-made dashboard or card with the entity IDs of this installation filled in. Copy the response and paste it: the dashboard as a new view, a card under Add card > Manual.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Market",
+          "description": "Which market to use. Only needed if you have set up more than one."
+        },
+        "template": {
+          "name": "Template",
+          "description": "What you want to have."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "You have set up several markets. Choose one."
+    },
+    "dashboard_unknown_market": {
+      "message": "This market is not set up here."
+    },
+    "dashboard_new_model_only": {
+      "message": "Charge or wait needs the new forecast model. You can switch under Reconfigure."
+    },
+    "dashboard_sensor_missing": {
+      "message": "The sensor for this card is disabled. Enable it in the integration's entity list and try again."
     }
   }
 }

@@ -338,6 +338,15 @@
         "later_net": "Ab [date]: (Börsenpreis + [net] [unit]) plus [vat] % MwSt.",
         "later_gross": "Ab [date]: Börsenpreis × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Ganzes Dashboard (neue Ansicht)",
+        "price_bars": "Preis, nächste 24 Stunden",
+        "co2_bars": "CO2, nächste 24 Stunden",
+        "nine_days": "Preis, neun Tage",
+        "charge_or_wait": "Laden oder warten"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "Dieser Markt ist nicht mehr eingerichtet."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Dashboard mit meinen Sensoren holen",
+      "description": "Liefert ein fertiges Dashboard oder eine fertige Karte, in der deine Entitäts-IDs schon stehen. Antwort kopieren und einfügen: das Dashboard als neue Ansicht, eine Karte unter Karte hinzufügen > Manuell.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Markt",
+          "description": "Welcher Markt gemeint ist. Nur nötig, wenn du mehrere eingerichtet hast."
+        },
+        "template": {
+          "name": "Vorlage",
+          "description": "Was du haben möchtest."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "Du hast mehrere Märkte eingerichtet. Wähle einen aus."
+    },
+    "dashboard_unknown_market": {
+      "message": "Dieser Markt ist hier nicht eingerichtet."
+    },
+    "dashboard_new_model_only": {
+      "message": "Laden oder warten braucht das neue Prognosemodell. Umstellen kannst du unter Neu konfigurieren."
+    },
+    "dashboard_sensor_missing": {
+      "message": "Der Sensor für diese Karte ist deaktiviert. Aktiviere ihn in der Entitätenliste der Integration und versuche es noch einmal."
     }
   }
 }

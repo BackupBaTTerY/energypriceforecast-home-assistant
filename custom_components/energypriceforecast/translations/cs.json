@@ -338,6 +338,15 @@
         "later_net": "Od [date]: (burzovní cena + [net] [unit]) plus [vat] % DPH",
         "later_gross": "Od [date]: burzovní cena × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Celý dashboard (nové zobrazení)",
+        "price_bars": "Cena, příštích 24 hodin",
+        "co2_bars": "CO2, příštích 24 hodin",
+        "nine_days": "Cena, devět dní",
+        "charge_or_wait": "Nabíjet, nebo počkat"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "Tento trh už není nastaven."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Získat dashboard s mými senzory",
+      "description": "Vrátí hotový dashboard nebo kartu, kde jsou už vyplněná vaše ID entit. Odpověď zkopírujte a vložte: dashboard jako nové zobrazení, kartu přes Přidat kartu > Ručně.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Trh",
+          "description": "Který trh použít. Potřeba jen tehdy, když jich máte nastaveno více."
+        },
+        "template": {
+          "name": "Šablona",
+          "description": "Co chcete získat."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "Máte nastaveno více trhů. Vyberte jeden."
+    },
+    "dashboard_unknown_market": {
+      "message": "Tento trh zde není nastaven."
+    },
+    "dashboard_new_model_only": {
+      "message": "Nabíjet, nebo počkat vyžaduje nový prognózový model. Přepnout můžete přes Překonfigurovat."
+    },
+    "dashboard_sensor_missing": {
+      "message": "Senzor pro tuto kartu je zakázaný. Povolte ho v seznamu entit integrace a zkuste to znovu."
     }
   }
 }

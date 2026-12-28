@@ -1,0 +1,307 @@
+"""Hand out the dashboard templates with this installation's own entity IDs.
+
+The IDs depend on the language, on the device name and on every rename, so
+adapting a template by hand means looking up a dozen names. The entity
+registry knows them all. The action returns the finished YAML; the user only
+copies it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+import copy
+from math import ceil
+from pathlib import Path
+import re
+from typing import Any
+
+import voluptuous as vol
+import yaml
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv, entity_registry as er
+
+from .const import (
+    CONF_CHEAPEST_HOURS_COUNT,
+    CONF_FORECAST_MODEL,
+    CONF_HORIZON_HOURS,
+    CONF_RETAIL_SOURCE,
+    DEFAULT_FORECAST_MODEL,
+    DOMAIN,
+    FORECAST_MODEL_NEW,
+    RETAIL_SOURCE_OFF,
+)
+
+SERVICE_GET_DASHBOARD = "get_dashboard"
+ATTR_CONFIG_ENTRY_ID = "config_entry_id"
+ATTR_TEMPLATE = "template"
+
+TEMPLATE_DASHBOARD = "dashboard"
+TEMPLATE_CHARGE_OR_WAIT = "charge_or_wait"
+NINE_DAYS_FILE = "price-chart-nine-days-plotly"
+
+# The files are copies of examples/, which HACS does not install; a test keeps
+# the two the same. Next to each card: the sensor it is drawn from.
+CARDS: dict[str, tuple[str, str]] = {
+    "price_bars": ("price-bars-24h-plotly", "current_retail_price"),
+    "co2_bars": ("co2-bars-24h-plotly", "co2_forecast_series"),
+    "nine_days": (NINE_DAYS_FILE, "current_retail_price"),
+    TEMPLATE_CHARGE_OR_WAIT: ("charge-or-wait-card", "charge_or_wait"),
+}
+TEMPLATES = (TEMPLATE_DASHBOARD, *CARDS)
+
+# Ending of the entity ID in the templates -> unique-ID keys that can stand in
+# for it, best first. Without retail pricing the exchange price takes over: the
+# series sensor, since "Current price" has neither an average nor price slots.
+SOURCES: dict[str, tuple[str, ...]] = {
+    "current_price": ("current_price",),
+    "current_retail_price": ("retail_current_price", "price_series"),
+    "cheapest_window_average_retail_price": (
+        "retail_cheapest_window_average_price",
+        "cheapest_window_average_price",
+    ),
+    "cheapest_window_start_retail": (
+        "retail_cheapest_window_start",
+        "cheapest_window_start",
+    ),
+    "cheapest_window_end_retail": (
+        "retail_cheapest_window_end",
+        "cheapest_window_end",
+    ),
+    "next_cheapest_hour": ("cheapest_hours_next_start",),
+    "cheapest_hours_average_price": ("cheapest_hours_average_price",),
+    "cheapest_hours_saving": ("cheapest_hours_saving",),
+    "cheapest_hours_active": ("is_in_cheapest_hours",),
+    "published_prices_missing": ("prices_unpublished",),
+    "combined_score_now": ("combined_score_now",),
+    "forecast_quality": ("forecast_quality",),
+    "forecast_accuracy": ("forecast_accuracy",),
+    "cheaper_day_decision": ("cheaper_day_decision",),
+    "co2_forecast_series": ("co2_series",),
+    "charge_or_wait": ("charge_or_wait",),
+}
+PLAN_KEYS = frozenset(
+    {
+        "cheapest_hours_next_start",
+        "cheapest_hours_average_price",
+        "cheapest_hours_saving",
+        "is_in_cheapest_hours",
+    }
+)
+
+_ENTITY = re.compile(
+    r"\b(sensor|binary_sensor)\.energy_price_forecast_eu_de_([a-z0-9_]+)"
+)
+# Some tiles build the ID from a shared beginning: epf ~ '_current_retail_price'
+_JOINED = re.compile(r"\bepf ~\s+'_([a-z0-9_]+)'")
+_JOINED_START = re.compile(r"\{% set epf = '[^']*' %\}\s*")
+
+SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
+        vol.Optional(ATTR_TEMPLATE, default=TEMPLATE_DASHBOARD): vol.In(TEMPLATES),
+    }
+)
+
+Finder = Callable[[str], str | None]
+
+
+def read_template(name: str) -> dict[str, Any]:
+    """Load one template. Blocking: call it in the executor."""
+    path = Path(__file__).parent / "dashboards" / f"{name}.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _walk(node: Any, change: Callable[[str], str]) -> Any:
+    if isinstance(node, dict):
+        return {key: _walk(value, change) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_walk(value, change) for value in node]
+    return change(node) if isinstance(node, str) else node
+
+
+def fill_card(card: dict[str, Any], entity_id: str, language: str) -> dict[str, Any]:
+    """Put the sensor, and the language where a card has one, into a card."""
+
+    def change(text: str) -> str:
+        text = text.replace("sensor.CHANGE_ME", entity_id)
+        return text.replace(
+            "{% set language = 'en' %}", f"{{% set language = '{language}' %}}"
+        )
+
+    return _walk(card, change)
+
+
+def fill_dashboard(
+    view: dict[str, Any],
+    find: Finder,
+    *,
+    retail: bool,
+    days: int,
+    range_card: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Adapt the dashboard view to one market entry.
+
+    ``range_card`` is the nine-day chart: the new model has a range around the
+    forecast, and its first entries draw it.
+    """
+
+    def own(platform: str, ending: str) -> str:
+        # A sensor that is switched off keeps its usual name; the tiles say
+        # themselves that there is nothing to show.
+        return find(ending) or f"{platform}.energy_price_forecast_eu_de_{ending}"
+
+    def change(text: str) -> str:
+        text = _ENTITY.sub(lambda m: own(m[1], m[2]), text)
+        text = _JOINED.sub(lambda m: f"'{own('sensor', m[1])}'", text)
+        text = _JOINED_START.sub("", text)
+        if not retail:
+            text = text.replace(
+                "Retail price per slot.",
+                "Exchange price per slot, without grid fees and taxes.",
+            ).replace(
+                " The figures below measure the forecast gap on the exchange"
+                " price, so your tariff scales it.",
+                "",
+            )
+        return text
+
+    plan = find("next_cheapest_hour")
+    missing = find("published_prices_missing")
+    view = _walk(copy.deepcopy(view), change)
+    if missing is None:
+        view.pop("badges", None)
+    for section in view["sections"]:
+        for card in section["cards"]:
+            if card["type"] != "custom:plotly-graph":
+                continue
+            card["hours_to_show"] = f"{days}d"
+            card["time_offset"] = card["time_offset"].replace(
+                "getDate() + 5", f"getDate() + {days}"
+            )
+            entities = card["entities"]
+            if plan is None:
+                entities = [e for e in entities if e.get("name") != "Cheapest hours"]
+            if range_card is not None:
+                price = find("current_retail_price")
+                bands = [
+                    _walk(e, lambda t: t.replace("sensor.CHANGE_ME", price or t))
+                    for e in range_card["entities"]
+                    if str(e.get("name")).startswith("Range")
+                ]
+                # Behind the lines, in front of the coloured hours.
+                first_line = next(
+                    i for i, e in enumerate(entities) if e.get("name") == "Published"
+                )
+                entities = entities[:first_line] + bands + entities[first_line:]
+            card["entities"] = entities
+    return view
+
+
+def _finder(hass: HomeAssistant, entry: ConfigEntry) -> Finder:
+    """Look up entity IDs by their fixed key, whatever they are called."""
+    registry = er.async_get(hass)
+    enabled = {
+        item.unique_id: item.entity_id
+        for item in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if item.disabled_by is None
+    }
+    # Sensors of an option that was switched off again can remain registered.
+    retail = entry.data.get(CONF_RETAIL_SOURCE, RETAIL_SOURCE_OFF) != RETAIL_SOURCE_OFF
+    plan = int(entry.data.get(CONF_CHEAPEST_HOURS_COUNT) or 0) > 0
+
+    def find(ending: str) -> str | None:
+        for key in SOURCES[ending]:
+            if (key.startswith("retail_") and not retail) or (
+                key in PLAN_KEYS and not plan
+            ):
+                continue
+            if entity_id := enabled.get(f"{entry.entry_id}_{key}"):
+                return entity_id
+        return None
+
+    return find
+
+
+def _days(entry: ConfigEntry) -> int:
+    """Calendar days the chart spans: today and as far as the forecast goes."""
+    coordinator = getattr(entry, "runtime_data", None)
+    meta = (getattr(coordinator, "data", None) or {}).get("meta") or {}
+    hours = meta.get("used_horizon_hours") or entry.data.get(CONF_HORIZON_HOURS) or 48
+    return min(10, max(3, ceil(float(hours) / 24) + 1))
+
+
+def _entry(hass: HomeAssistant, entry_id: str | None) -> ConfigEntry:
+    entries = hass.config_entries.async_entries(DOMAIN)
+    if entry_id is None:
+        if len(entries) == 1:
+            return entries[0]
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="dashboard_choose_market"
+        )
+    for entry in entries:
+        if entry.entry_id == entry_id:
+            return entry
+    raise ServiceValidationError(
+        translation_domain=DOMAIN, translation_key="dashboard_unknown_market"
+    )
+
+
+async def _async_get_dashboard(call: ServiceCall) -> ServiceResponse:
+    hass = call.hass
+    entry = _entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+    find = _finder(hass, entry)
+    new_model = (
+        entry.data.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL)
+        == FORECAST_MODEL_NEW
+    )
+    template = call.data[ATTR_TEMPLATE]
+
+    if template == TEMPLATE_DASHBOARD:
+        view = await hass.async_add_executor_job(read_template, "price-card")
+        range_card = (
+            await hass.async_add_executor_job(read_template, NINE_DAYS_FILE)
+            if new_model
+            else None
+        )
+        return fill_dashboard(
+            view,
+            find,
+            retail=entry.data.get(CONF_RETAIL_SOURCE, RETAIL_SOURCE_OFF)
+            != RETAIL_SOURCE_OFF,
+            days=_days(entry),
+            range_card=range_card,
+        )
+
+    if template == TEMPLATE_CHARGE_OR_WAIT and not new_model:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="dashboard_new_model_only"
+        )
+    file, ending = CARDS[template]
+    entity_id = find(ending)
+    if entity_id is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="dashboard_sensor_missing"
+        )
+    card = await hass.async_add_executor_job(read_template, file)
+    return fill_card(card, entity_id, hass.config.language.split("-")[0])
+
+
+@callback
+def async_register_actions(hass: HomeAssistant) -> None:
+    """Register the action once for all markets."""
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_DASHBOARD,
+        _async_get_dashboard,
+        schema=SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )

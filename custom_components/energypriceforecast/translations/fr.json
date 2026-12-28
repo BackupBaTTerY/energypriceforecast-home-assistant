@@ -338,6 +338,15 @@
         "later_net": "À partir du [date] : (prix spot + [net] [unit]) plus [vat] % de TVA",
         "later_gross": "À partir du [date] : prix spot × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Tableau de bord complet (nouvelle vue)",
+        "price_bars": "Prix, prochaines 24 heures",
+        "co2_bars": "CO2, prochaines 24 heures",
+        "nine_days": "Prix, neuf jours",
+        "charge_or_wait": "Charger ou attendre"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "Ce marché n'est plus configuré."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Obtenir le tableau de bord avec mes capteurs",
+      "description": "Renvoie un tableau de bord ou une carte prêts à l'emploi, avec vos identifiants d'entités déjà remplis. Copiez la réponse et collez-la : le tableau de bord comme nouvelle vue, une carte sous Ajouter une carte > Manuel.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Marché",
+          "description": "Le marché à utiliser. Nécessaire uniquement si vous en avez configuré plusieurs."
+        },
+        "template": {
+          "name": "Modèle",
+          "description": "Ce que vous souhaitez obtenir."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "Vous avez configuré plusieurs marchés. Choisissez-en un."
+    },
+    "dashboard_unknown_market": {
+      "message": "Ce marché n'est pas configuré ici."
+    },
+    "dashboard_new_model_only": {
+      "message": "Charger ou attendre nécessite le nouveau modèle de prévision. Vous pouvez changer sous Reconfigurer."
+    },
+    "dashboard_sensor_missing": {
+      "message": "Le capteur de cette carte est désactivé. Activez-le dans la liste des entités de l'intégration et réessayez."
     }
   }
 }

@@ -1,0 +1,277 @@
+# Charge now or wait? Shows the advice, the window and the expected saving.
+#
+# For the "Charge or wait" sensor (2.1.0, new forecast model only). No extra
+# card is needed. Replace sensor.CHANGE_ME once with your own sensor; its name
+# ends in _charge_or_wait (German: _laden_oder_warten). Set your language in the
+# line below it: en, de, nl, fr, sv, da, nb, fi, es, pt, it, pl, cs, sk, hu,
+# ro, bg, el, sl or hr. The saving of a whole charge needs the energy in kWh
+# under Reconfigure, otherwise the card shows the saving per kWh.
+type: markdown
+content: |
+  {% set s = 'sensor.CHANGE_ME' %}
+  {% set language = 'en' %}
+  {% set texts = {
+    'en': {
+      'days': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      'short': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      'date': '%d/%m', 'when': '{day}, {time}', 'clock': '',
+      'wait': 'Wait', 'charge': 'Charge soon', 'now': 'Charge now',
+      'sentence': 'Waiting until {when} is expected to save about {saving}.',
+      'soon': 'Best to charge within the next 24 hours.',
+      'running': 'The cheapest window is running.',
+      'unsure': 'Later may be a little cheaper, but that is not certain enough.',
+      'window': 'Window', 'to': 'to', 'certainty': 'Certainty', 'energy': 'Energy',
+      'none': 'No advice available right now.'},
+    'de': {
+      'days': ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+      'short': ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+      'date': '%d.%m.', 'when': '{day}, {time} Uhr', 'clock': ' Uhr',
+      'wait': 'Warten', 'charge': 'Bald laden', 'now': 'Jetzt laden',
+      'sentence': 'Warten bis {when} spart voraussichtlich etwa {saving}.',
+      'soon': 'Am besten in den nächsten 24 Stunden laden.',
+      'running': 'Das günstigste Fenster läuft gerade.',
+      'unsure': 'Später wird es vielleicht etwas günstiger, aber nicht sicher genug.',
+      'window': 'Fenster', 'to': 'bis', 'certainty': 'Sicherheit', 'energy': 'Lademenge',
+      'none': 'Gerade gibt es keine Empfehlung.'},
+    'nl': {
+      'days': ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'],
+      'short': ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'],
+      'date': '%d-%m', 'when': '{day} {time} uur', 'clock': ' uur',
+      'wait': 'Wachten', 'charge': 'Binnenkort laden', 'now': 'Nu laden',
+      'sentence': 'Wachten tot {when} bespaart naar verwachting ongeveer {saving}.',
+      'soon': 'Laad het best binnen de komende 24 uur.',
+      'running': 'Het goedkoopste tijdvak loopt nu.',
+      'unsure': 'Later wordt het misschien iets goedkoper, maar dat is niet zeker genoeg.',
+      'window': 'Tijdvak', 'to': 'tot', 'certainty': 'Zekerheid', 'energy': 'Laadhoeveelheid',
+      'none': 'Er is nu geen advies.'},
+    'fr': {
+      'days': ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+      'short': ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
+      'date': '%d/%m', 'when': '{day}, {time}', 'clock': '',
+      'wait': 'Attendre', 'charge': 'Charger bientôt', 'now': 'Charger maintenant',
+      'sentence': 'Attendre jusqu’à {when} devrait faire économiser environ {saving}.',
+      'soon': 'Le mieux est de charger dans les prochaines 24 heures.',
+      'running': 'La fenêtre la moins chère est en cours.',
+      'unsure': 'Ce sera peut-être un peu moins cher plus tard, mais ce n’est pas assez sûr.',
+      'window': 'Fenêtre ', 'to': 'à', 'certainty': 'Certitude ', 'energy': 'Énergie ',
+      'none': 'Aucun conseil disponible pour le moment.'},
+    'sv': {
+      'days': ['måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag', 'söndag'],
+      'short': ['mån', 'tis', 'ons', 'tors', 'fre', 'lör', 'sön'],
+      'date': '%d/%m', 'when': '{day} kl. {time}', 'clock': '',
+      'wait': 'Vänta', 'charge': 'Ladda snart', 'now': 'Ladda nu',
+      'sentence': 'Att vänta till {when} väntas spara ungefär {saving}.',
+      'soon': 'Ladda helst inom de närmaste 24 timmarna.',
+      'running': 'Det billigaste fönstret pågår nu.',
+      'unsure': 'Senare kan det bli lite billigare, men det är inte tillräckligt säkert.',
+      'window': 'Fönster', 'to': 'till', 'certainty': 'Säkerhet', 'energy': 'Energi',
+      'none': 'Det finns inget råd just nu.'},
+    'da': {
+      'days': ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'],
+      'short': ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'],
+      'date': '%d.%m.', 'when': '{day} kl. {time}', 'clock': '',
+      'wait': 'Vent', 'charge': 'Lad snart', 'now': 'Lad nu',
+      'sentence': 'At vente til {when} ventes at spare cirka {saving}.',
+      'soon': 'Lad helst inden for de næste 24 timer.',
+      'running': 'Det billigste tidsvindue er i gang.',
+      'unsure': 'Senere bliver det måske lidt billigere, men det er ikke sikkert nok.',
+      'window': 'Tidsvindue', 'to': 'til', 'certainty': 'Sikkerhed', 'energy': 'Energi',
+      'none': 'Der er ingen anbefaling lige nu.'},
+    'nb': {
+      'days': ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'],
+      'short': ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn'],
+      'date': '%d.%m.', 'when': '{day} kl. {time}', 'clock': '',
+      'wait': 'Vent', 'charge': 'Lad snart', 'now': 'Lad nå',
+      'sentence': 'Å vente til {when} ventes å spare omtrent {saving}.',
+      'soon': 'Lad helst innen de neste 24 timene.',
+      'running': 'Det billigste tidsvinduet pågår nå.',
+      'unsure': 'Senere blir det kanskje litt billigere, men det er ikke sikkert nok.',
+      'window': 'Tidsvindu', 'to': 'til', 'certainty': 'Sikkerhet', 'energy': 'Energi',
+      'none': 'Det finnes ingen anbefaling akkurat nå.'},
+    'fi': {
+      'days': ['maanantaihin', 'tiistaihin', 'keskiviikkoon', 'torstaihin', 'perjantaihin', 'lauantaihin', 'sunnuntaihin'],
+      'short': ['ma', 'ti', 'ke', 'to', 'pe', 'la', 'su'],
+      'date': '%d.%m.', 'when': '{day} klo {time}', 'clock': '',
+      'wait': 'Odota', 'charge': 'Lataa pian', 'now': 'Lataa nyt',
+      'sentence': 'Odottaminen {when} asti säästää arviolta noin {saving}.',
+      'soon': 'Lataa mieluiten seuraavien 24 tunnin aikana.',
+      'running': 'Halvin jakso on käynnissä.',
+      'unsure': 'Myöhemmin voi olla hieman halvempaa, mutta se ei ole riittävän varmaa.',
+      'window': 'Jakso', 'to': '–', 'certainty': 'Varmuus', 'energy': 'Energia',
+      'none': 'Suositusta ei ole juuri nyt.'},
+    'es': {
+      'days': ['el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado', 'el domingo'],
+      'short': ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'],
+      'date': '%d/%m', 'when': '{day}, {time} h', 'clock': ' h',
+      'wait': 'Esperar', 'charge': 'Cargar pronto', 'now': 'Cargar ahora',
+      'sentence': 'Esperar hasta {when} ahorraría aproximadamente {saving}.',
+      'soon': 'Lo mejor es cargar en las próximas 24 horas.',
+      'running': 'La franja más barata está en curso.',
+      'unsure': 'Más tarde quizá sea algo más barato, pero no es lo bastante seguro.',
+      'window': 'Franja', 'to': 'a', 'certainty': 'Certeza', 'energy': 'Energía',
+      'none': 'Ahora mismo no hay ninguna recomendación.'},
+    'pt': {
+      'days': ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'],
+      'short': ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'],
+      'date': '%d/%m', 'when': '{day}, {time}', 'clock': '',
+      'wait': 'Esperar', 'charge': 'Carregar em breve', 'now': 'Carregar agora',
+      'sentence': 'Esperar até {when} deverá poupar cerca de {saving}.',
+      'soon': 'O melhor é carregar nas próximas 24 horas.',
+      'running': 'O período mais barato está a decorrer.',
+      'unsure': 'Mais tarde talvez fique um pouco mais barato, mas não é suficientemente certo.',
+      'window': 'Período', 'to': 'às', 'certainty': 'Certeza', 'energy': 'Energia',
+      'none': 'De momento não há nenhuma recomendação.'},
+    'it': {
+      'days': ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+      'short': ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'],
+      'date': '%d/%m', 'when': '{day}, ore {time}', 'clock': '',
+      'wait': 'Aspettare', 'charge': 'Caricare presto', 'now': 'Caricare ora',
+      'sentence': 'Aspettare fino a {when} dovrebbe far risparmiare circa {saving}.',
+      'soon': 'Meglio caricare nelle prossime 24 ore.',
+      'running': 'La fascia più economica è in corso.',
+      'unsure': 'Più tardi potrebbe costare un po’ meno, ma non è abbastanza sicuro.',
+      'window': 'Fascia', 'to': '-', 'certainty': 'Certezza', 'energy': 'Energia',
+      'none': 'Al momento non c’è alcun consiglio.'},
+    'pl': {
+      'days': ['poniedziałku', 'wtorku', 'środy', 'czwartku', 'piątku', 'soboty', 'niedzieli'],
+      'short': ['pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.', 'niedz.'],
+      'date': '%d.%m', 'when': '{day}, godz. {time}', 'clock': '',
+      'wait': 'Czekaj', 'charge': 'Ładuj wkrótce', 'now': 'Ładuj teraz',
+      'sentence': 'Czekanie do {when} powinno przynieść około {saving} oszczędności.',
+      'soon': 'Najlepiej ładować w ciągu najbliższych 24 godzin.',
+      'running': 'Trwa najtańszy przedział.',
+      'unsure': 'Później może być nieco taniej, ale nie jest to wystarczająco pewne.',
+      'window': 'Przedział', 'to': 'do', 'certainty': 'Pewność', 'energy': 'Energia',
+      'none': 'Obecnie nie ma zalecenia.'},
+    'cs': {
+      'days': ['pondělí', 'úterý', 'středy', 'čtvrtka', 'pátku', 'soboty', 'neděle'],
+      'short': ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'],
+      'date': '%d.%m.', 'when': '{day} {time}', 'clock': '',
+      'wait': 'Počkat', 'charge': 'Nabíjet brzy', 'now': 'Nabíjet teď',
+      'sentence': 'Čekání do {when} pravděpodobně ušetří asi {saving}.',
+      'soon': 'Nejlepší je nabíjet během příštích 24 hodin.',
+      'running': 'Právě běží nejlevnější okno.',
+      'unsure': 'Později to možná bude o něco levnější, ale není to dost jisté.',
+      'window': 'Okno', 'to': 'do', 'certainty': 'Jistota', 'energy': 'Energie',
+      'none': 'Právě není k dispozici žádné doporučení.'},
+    'sk': {
+      'days': ['pondelka', 'utorka', 'stredy', 'štvrtka', 'piatka', 'soboty', 'nedele'],
+      'short': ['po', 'ut', 'st', 'št', 'pi', 'so', 'ne'],
+      'date': '%d.%m.', 'when': '{day} {time}', 'clock': '',
+      'wait': 'Počkať', 'charge': 'Nabíjať čoskoro', 'now': 'Nabíjať teraz',
+      'sentence': 'Čakanie do {when} pravdepodobne ušetrí asi {saving}.',
+      'soon': 'Najlepšie je nabíjať počas nasledujúcich 24 hodín.',
+      'running': 'Práve prebieha najlacnejšie okno.',
+      'unsure': 'Neskôr to možno bude o niečo lacnejšie, ale nie je to dosť isté.',
+      'window': 'Okno', 'to': 'do', 'certainty': 'Istota', 'energy': 'Energia',
+      'none': 'Momentálne nie je k dispozícii žiadne odporúčanie.'},
+    'hu': {
+      'days': ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap'],
+      'short': ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'],
+      'date': '%m.%d.', 'when': '{day} {time}-ig', 'clock': '',
+      'wait': 'Várj', 'charge': 'Tölts hamarosan', 'now': 'Tölts most',
+      'sentence': 'Ha {when} vársz, az várhatóan körülbelül {saving} megtakarítást hoz.',
+      'soon': 'A következő 24 órában érdemes tölteni.',
+      'running': 'Most tart a legolcsóbb idősáv.',
+      'unsure': 'Később talán valamivel olcsóbb lesz, de ez nem elég biztos.',
+      'window': 'Idősáv', 'to': '–', 'certainty': 'Biztosság', 'energy': 'Energia',
+      'none': 'Jelenleg nincs javaslat.'},
+    'ro': {
+      'days': ['luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'],
+      'short': ['lun.', 'mar.', 'mie.', 'joi', 'vin.', 'sâm.', 'dum.'],
+      'date': '%d.%m', 'when': '{day}, ora {time}', 'clock': '',
+      'wait': 'Așteaptă', 'charge': 'Încarcă în curând', 'now': 'Încarcă acum',
+      'sentence': 'Așteptarea până {when} ar trebui să economisească aproximativ {saving}.',
+      'soon': 'Cel mai bine este să încarci în următoarele 24 de ore.',
+      'running': 'Cel mai ieftin interval este în desfășurare.',
+      'unsure': 'Mai târziu ar putea fi puțin mai ieftin, dar nu este suficient de sigur.',
+      'window': 'Interval', 'to': 'până la', 'certainty': 'Certitudine', 'energy': 'Energie',
+      'none': 'Momentan nu există nicio recomandare.'},
+    'bg': {
+      'days': ['понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота', 'неделя'],
+      'short': ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'],
+      'date': '%d.%m', 'when': '{day}, {time} ч.', 'clock': ' ч.',
+      'wait': 'Изчакай', 'charge': 'Зареди скоро', 'now': 'Зареди сега',
+      'sentence': 'Изчакването до {when} се очаква да спести около {saving}.',
+      'soon': 'Най-добре е да заредиш в следващите 24 часа.',
+      'running': 'Най-евтиният интервал тече в момента.',
+      'unsure': 'По-късно може да е малко по-евтино, но не е достатъчно сигурно.',
+      'window': 'Интервал', 'to': 'до', 'certainty': 'Сигурност', 'energy': 'Енергия',
+      'none': 'В момента няма препоръка.'},
+    'el': {
+      'days': ['τη Δευτέρα', 'την Τρίτη', 'την Τετάρτη', 'την Πέμπτη', 'την Παρασκευή', 'το Σάββατο', 'την Κυριακή'],
+      'short': ['Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ', 'Κυρ'],
+      'date': '%d/%m', 'when': '{day}, {time}', 'clock': '',
+      'wait': 'Αναμονή', 'charge': 'Φόρτιση σύντομα', 'now': 'Φόρτιση τώρα',
+      'sentence': 'Η αναμονή έως {when} αναμένεται να εξοικονομήσει περίπου {saving}.',
+      'soon': 'Καλύτερα να φορτίσεις μέσα στις επόμενες 24 ώρες.',
+      'running': 'Το φθηνότερο διάστημα είναι σε εξέλιξη.',
+      'unsure': 'Αργότερα ίσως είναι λίγο φθηνότερα, αλλά δεν είναι αρκετά βέβαιο.',
+      'window': 'Διάστημα', 'to': 'έως', 'certainty': 'Βεβαιότητα', 'energy': 'Ενέργεια',
+      'none': 'Αυτή τη στιγμή δεν υπάρχει σύσταση.'},
+    'sl': {
+      'days': ['ponedeljka', 'torka', 'srede', 'četrtka', 'petka', 'sobote', 'nedelje'],
+      'short': ['pon.', 'tor.', 'sre.', 'čet.', 'pet.', 'sob.', 'ned.'],
+      'date': '%d.%m.', 'when': '{day} ob {time}', 'clock': '',
+      'wait': 'Počakaj', 'charge': 'Polni kmalu', 'now': 'Polni zdaj',
+      'sentence': 'Čakanje do {when} bo predvidoma prihranilo približno {saving}.',
+      'soon': 'Najbolje je polniti v naslednjih 24 urah.',
+      'running': 'Najcenejše obdobje pravkar poteka.',
+      'unsure': 'Pozneje bo morda nekoliko ceneje, vendar to ni dovolj zanesljivo.',
+      'window': 'Obdobje', 'to': 'do', 'certainty': 'Zanesljivost', 'energy': 'Energija',
+      'none': 'Trenutno ni priporočila.'},
+    'hr': {
+      'days': ['ponedjeljka', 'utorka', 'srijede', 'četvrtka', 'petka', 'subote', 'nedjelje'],
+      'short': ['pon', 'uto', 'sri', 'čet', 'pet', 'sub', 'ned'],
+      'date': '%d.%m.', 'when': '{day} u {time}', 'clock': '',
+      'wait': 'Pričekaj', 'charge': 'Puni uskoro', 'now': 'Puni sada',
+      'sentence': 'Čekanje do {when} trebalo bi uštedjeti oko {saving}.',
+      'soon': 'Najbolje je puniti u sljedeća 24 sata.',
+      'running': 'Najjeftinije razdoblje upravo traje.',
+      'unsure': 'Kasnije će možda biti nešto jeftinije, ali to nije dovoljno sigurno.',
+      'window': 'Razdoblje', 'to': 'do', 'certainty': 'Sigurnost', 'energy': 'Energija',
+      'none': 'Trenutačno nema preporuke.'}
+  } %}
+  {% set t = texts[language] or texts['en'] %}
+  {% set start = state_attr(s, 'start') %}
+  {% set end = state_attr(s, 'end') %}
+  {% if states(s) not in ['wait', 'charge_soon'] or not start or not end %}
+  {{ t.none }}
+  {% else %}
+  {% set start = as_local(as_datetime(start)) %}
+  {% set end = as_local(as_datetime(end)) %}
+  {% set wait = is_state(s, 'wait') %}
+  {% set running = not wait and start <= now() < end %}
+  {% set total = state_attr(s, 'expected_saving_total') %}
+  {% set each = state_attr(s, 'expected_saving') %}
+  {% set euro = state_attr(s, 'currency') == 'EUR' %}
+  {% if total is number %}
+  {% set saving = '%.2f' | format(total) ~ (' €' if euro else ' ' ~ state_attr(s, 'currency')) %}
+  {% elif each is number %}
+  {% set saving = '%.1f' | format(each * 100) ~ ' ct/kWh' if euro else '%.3f' | format(each) ~ ' ' ~ state_attr(s, 'unit') %}
+  {% else %}
+  {% set saving = none %}
+  {% endif %}
+  {% if saving and t != texts['en'] %}{% set saving = saving | replace('.', ',') %}{% endif %}
+  ## <ha-icon icon="{{ 'mdi:timer-sand' if wait else 'mdi:ev-station' }}"></ha-icon> {{ t.wait if wait else t.now if running else t.charge }}
+
+  {% if wait %}
+  {% set when = '**' ~ t.when | replace('{day}', t.days[start.weekday()]) | replace('{time}', start.strftime('%H:%M')) ~ '**' %}
+  {{ t.sentence | replace('{when}', when) | replace('{saving}', '**' ~ (saving or '–') ~ '**') }}
+  {% elif running %}
+  {{ t.running }}
+  {% else %}
+  {{ t.soon }}{% if is_state_attr(s, 'reason', 'not_sure_enough') %} {{ t.unsure }}{% endif %}
+
+  {% endif %}
+
+  **{{ t.window }}:** {{ t.short[start.weekday()] }} {{ start.strftime(t.date ~ ', %H:%M') }} {{ t.to }} {{ end.strftime('%H:%M') }}{{ t.clock }}
+
+  {% if wait and state_attr(s, 'certainty_percent') is number %}
+  **{{ t.certainty }}:** {{ state_attr(s, 'certainty_percent') }} %
+
+  {% endif %}
+  {% if state_attr(s, 'energy_kwh') %}
+  **{{ t.energy }}:** {{ state_attr(s, 'energy_kwh') }} kWh
+  {% endif %}
+  {% endif %}

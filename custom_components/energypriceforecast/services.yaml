@@ -1,0 +1,19 @@
+get_dashboard:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: energypriceforecast
+    template:
+      required: false
+      default: dashboard
+      selector:
+        select:
+          translation_key: dashboard_template
+          options:
+            - dashboard
+            - price_bars
+            - co2_bars
+            - nine_days
+            - charge_or_wait

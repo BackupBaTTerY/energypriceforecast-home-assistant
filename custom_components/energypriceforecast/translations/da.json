@@ -338,6 +338,15 @@
         "later_net": "Fra [date]: (spotpris + [net] [unit]) plus [vat] % moms",
         "later_gross": "Fra [date]: spotpris × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Hele dashboardet (ny visning)",
+        "price_bars": "Pris, næste 24 timer",
+        "co2_bars": "CO2, næste 24 timer",
+        "nine_days": "Pris, ni dage",
+        "charge_or_wait": "Lad eller vent"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "Dette marked er ikke længere sat op."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Hent dashboard med mine sensorer",
+      "description": "Giver et færdigt dashboard eller kort, hvor dine entitets-ID'er allerede er udfyldt. Kopiér svaret og indsæt det: dashboardet som en ny visning, et kort under Tilføj kort > Manuelt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Marked",
+          "description": "Hvilket marked der skal bruges. Kun nødvendigt, hvis du har sat flere op."
+        },
+        "template": {
+          "name": "Skabelon",
+          "description": "Det, du gerne vil have."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "Du har sat flere markeder op. Vælg et."
+    },
+    "dashboard_unknown_market": {
+      "message": "Dette marked er ikke sat op her."
+    },
+    "dashboard_new_model_only": {
+      "message": "Lad eller vent kræver den nye prognosemodel. Du kan skifte under Omkonfigurer."
+    },
+    "dashboard_sensor_missing": {
+      "message": "Sensoren til dette kort er deaktiveret. Aktivér den i integrationens liste over entiteter, og prøv igen."
     }
   }
 }

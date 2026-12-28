@@ -338,6 +338,15 @@
         "later_net": "Vanaf [date]: (beursprijs + [net] [unit]) plus [vat]% btw",
         "later_gross": "Vanaf [date]: beursprijs × [factor] + [surcharge] [unit]"
       }
+    },
+    "dashboard_template": {
+      "options": {
+        "dashboard": "Heel dashboard (nieuwe weergave)",
+        "price_bars": "Prijs, komende 24 uur",
+        "co2_bars": "CO2, komende 24 uur",
+        "nine_days": "Prijs, negen dagen",
+        "charge_or_wait": "Laden of wachten"
+      }
     }
   },
   "entity": {
@@ -538,6 +547,36 @@
           "entry_removed": "Deze markt is niet meer ingesteld."
         }
       }
+    }
+  },
+  "services": {
+    "get_dashboard": {
+      "name": "Dashboard met mijn sensoren ophalen",
+      "description": "Geeft een kant-en-klaar dashboard of een kaart waarin jouw entiteit-ID's al zijn ingevuld. Kopieer het antwoord en plak het: het dashboard als nieuwe weergave, een kaart onder Kaart toevoegen > Handmatig.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Markt",
+          "description": "Welke markt je bedoelt. Alleen nodig als je er meer dan één hebt ingesteld."
+        },
+        "template": {
+          "name": "Sjabloon",
+          "description": "Wat je wilt hebben."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dashboard_choose_market": {
+      "message": "Je hebt meerdere markten ingesteld. Kies er één."
+    },
+    "dashboard_unknown_market": {
+      "message": "Deze markt is hier niet ingesteld."
+    },
+    "dashboard_new_model_only": {
+      "message": "Laden of wachten heeft het nieuwe prognosemodel nodig. Je kunt overstappen via Opnieuw configureren."
+    },
+    "dashboard_sensor_missing": {
+      "message": "De sensor voor deze kaart is uitgeschakeld. Schakel hem in via de entiteitenlijst van de integratie en probeer het opnieuw."
     }
   }
 }

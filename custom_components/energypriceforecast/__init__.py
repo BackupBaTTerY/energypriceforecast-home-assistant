@@ -8,8 +8,10 @@ from datetime import date, tzinfo
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .api import EnergyPriceForecastApi, api_urls, requested_currency
@@ -64,6 +66,7 @@ from .const import (
     TOU_SOURCE_MANUAL,
     TOU_SOURCE_OFF,
 )
+from .dashboard import async_register_actions
 from .coordinator import EnergyPriceForecastCoordinator
 from .dk_datahub import DatahubError, async_load_rates
 from .formula_check import async_clear_notice as async_clear_formula_notice
@@ -119,6 +122,15 @@ async def _async_tariff(
 
         return None, _load, zone
     return None, None, zone
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the actions, which exist even while no market is loaded."""
+    async_register_actions(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

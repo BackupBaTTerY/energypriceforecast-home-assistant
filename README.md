@@ -666,7 +666,9 @@ one, otherwise the exchange price).
 
 - **`certainty_percent`** is the share of similar cases in the past year in
   which waiting really was cheaper. 100 means both windows have published
-  prices. A wait that has begun goes on down to 50.
+  prices. A wait that has begun goes on down to 50. Following the advice from
+  the first day of a wait to the end was right somewhat less often than this
+  number says, above all below 80.
 - **`expected_saving`** is what waiting brought on average in those cases, per
   kWh. It is less than the difference between the two prices you see, because
   the lowest of many forecast prices is often too low. A single case can also

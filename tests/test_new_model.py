@@ -424,7 +424,11 @@ async def test_switching_and_back_keeps_entities_and_the_running_plan(
         assert entry.runtime_data.forecast_model == data["forecast_model"]
         assert entry.runtime_data.cheapest_hours == before
         now_there = {e.entity_id for e in er.async_get(hass).entities.values()}
-        assert now_there == entities
+        # Charge or wait comes with the new model and goes with it.
+        added = now_there - entities
+        assert entities <= now_there
+        assert len(added) == (data["forecast_model"] == "v2")
+        assert all(entity_id.endswith("charge_or_wait") for entity_id in added)
 
 
 async def test_the_comparison_never_mixes_the_two_models(

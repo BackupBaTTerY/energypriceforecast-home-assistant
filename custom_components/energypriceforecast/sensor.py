@@ -17,6 +17,7 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
@@ -635,6 +636,13 @@ async def async_setup_entry(
     # The hit rates behind it were measured for the new model only.
     if coordinator.forecast_model == FORECAST_MODEL_NEW:
         entities.append(EnergyPriceForecastChargeOrWaitSensor(coordinator, entry))
+    else:
+        # Switched back: do not leave a dead entity behind.
+        registry = er.async_get(hass)
+        if entity_id := registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_charge_or_wait"
+        ):
+            registry.async_remove(entity_id)
     if coordinator.retail_pricing:
         entities.append(EnergyPriceForecastRetailPriceSensor(coordinator, entry))
         entities.extend(

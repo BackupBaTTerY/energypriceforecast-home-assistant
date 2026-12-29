@@ -17,6 +17,11 @@ The integration fills in your own sensor names. You only copy and paste.
    Open the three-dot menu, switch to the YAML editor, replace everything with
    what you copied and save.
 
+Under *Sections* you choose what the dashboard contains: tick the parts you want
+before you perform the action. *Charge or wait* and *Price, next 24 hours* are
+extras and not ticked at the start. You can drag the sections into another order
+in Home Assistant afterwards.
+
 Under *Template* you can also get a single card: the next 24 hours of price or
 CO2 as bars, the nine-day chart, or *Charge or wait*. Paste a card under **Add
 card > Manual**.

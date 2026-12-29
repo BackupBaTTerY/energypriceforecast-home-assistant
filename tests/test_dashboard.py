@@ -16,9 +16,11 @@ from homeassistant.util import slugify
 
 from custom_components.energypriceforecast.dashboard import (
     CARDS,
-    CO2_ICON,
+    CARD_SECTIONS,
+    SECTIONS,
     SOURCES,
     TEMPLATES,
+    VIEW_SECTIONS,
     _ENTITY,
     _JOINED,
     read_template,
@@ -53,6 +55,10 @@ def _used(response) -> set[str]:
             json.dumps(response, ensure_ascii=False),
         )
     )
+
+
+def _heading(section) -> str:
+    return section["cards"][0]["heading"]
 
 
 def _chart(view) -> dict:
@@ -92,6 +98,19 @@ def test_the_action_and_its_texts_offer_the_same_templates() -> None:
         "get_dashboard"
     ]["fields"]
     assert tuple(fields["template"]["selector"]["select"]["options"]) == TEMPLATES
+    sections = fields["sections"]
+    assert tuple(sections["selector"]["select"]["options"]) == SECTIONS
+    # The boxes ticked at the start give the dashboard as it is without a choice.
+    assert sections["default"] == [name for name in SECTIONS if name in VIEW_SECTIONS]
+    for file in (COMPONENT / "translations").glob("*.json"):
+        texts = json.loads(file.read_text("utf-8"))["selector"]
+        assert tuple(texts["dashboard_section"]["options"]) == SECTIONS, file.name
+
+
+def test_every_section_of_the_template_can_be_chosen() -> None:
+    headings = [_heading(section) for section in read_template("price-card")["sections"]]
+    assert headings == list(VIEW_SECTIONS.values())
+    assert set(SECTIONS) == {*VIEW_SECTIONS, *CARD_SECTIONS}
 
 
 async def test_renamed_sensors_are_found(hass) -> None:
@@ -154,7 +173,7 @@ async def test_the_chart_ends_where_the_prices_end(hass) -> None:
 async def test_the_co2_section_has_the_users_sensors(hass) -> None:
     entry = await _setup_entry(hass)
     view = await _get(hass)
-    section = next(s for s in view["sections"] if s["cards"][0]["icon"] == CO2_ICON)
+    section = next(s for s in view["sections"] if _heading(s) == VIEW_SECTIONS["co2"])
     assert _used(section) == {
         _id(hass, entry, key)
         for key in (
@@ -293,3 +312,50 @@ async def test_clear_words_when_there_is_nothing_to_return(hass) -> None:
     with pytest.raises(ServiceValidationError) as error:
         await _get(hass, template="co2_bars", config_entry_id=entry.entry_id)
     assert error.value.translation_key == "dashboard_sensor_missing"
+
+
+async def test_the_dashboard_is_put_together_from_the_chosen_sections(hass) -> None:
+    entry = await _setup_entry(hass, {"forecast_model": "v2"})
+    whole = await _get(hass)
+    assert await _get(hass, sections=list(VIEW_SECTIONS)) == whole
+    by_heading = {_heading(section): section for section in whole["sections"]}
+
+    for name in SECTIONS:
+        view = await _get(hass, sections=[name])
+        assert {**view, "sections": []} == {**whole, "sections": []}
+        (section,) = view["sections"]
+        if name in VIEW_SECTIONS:
+            assert section == by_heading[VIEW_SECTIONS[name]]
+
+    # The order of the ticks does not matter.
+    view = await _get(hass, sections=["quality", "price_bars", "charge_or_wait", "now"])
+    assert [_heading(section) for section in view["sections"]] == [
+        "Now",
+        "Charge or wait",
+        "Price over the next 24 hours",
+        "How good is the forecast?",
+    ]
+    advice, bars = (view["sections"][i]["cards"][1] for i in (1, 2))
+    assert _id(hass, entry, "charge_or_wait") in advice["content"]
+    assert _used(bars) == {_id(hass, entry, "price_series")}
+    assert "title" not in bars
+    assert "sensor.CHANGE_ME" not in json.dumps(view["sections"])
+
+
+async def test_clear_words_when_a_chosen_section_is_not_possible(hass) -> None:
+    entry = await _setup_entry(hass)
+    for sections, reason in (
+        ([], "dashboard_no_section"),
+        (["now", "charge_or_wait"], "dashboard_new_model_only"),
+    ):
+        with pytest.raises(ServiceValidationError) as error:
+            await _get(hass, sections=sections)
+        assert error.value.translation_key == reason
+
+    er.async_get(hass).async_update_entity(
+        _id(hass, entry, "co2_series"), disabled_by=er.RegistryEntryDisabler.USER
+    )
+    with pytest.raises(ServiceValidationError) as error:
+        await _get(hass, sections=["now", "co2"])
+    assert error.value.translation_key == "dashboard_sensor_missing"
+    assert len((await _get(hass, sections=["now"]))["sections"]) == 1

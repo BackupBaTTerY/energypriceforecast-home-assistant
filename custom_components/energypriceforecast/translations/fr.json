@@ -347,6 +347,18 @@
         "nine_days": "Prix, neuf jours",
         "charge_or_wait": "Charger ou attendre"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Maintenant",
+        "today": "Aujourd'hui",
+        "plan": "Planification",
+        "charge_or_wait": "Charger ou attendre",
+        "price_chart": "Prix des prochains jours",
+        "price_bars": "Prix, prochaines 24 heures",
+        "co2": "CO2, prochaines 24 heures",
+        "quality": "Qualité de la prévision"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Modèle",
           "description": "Ce que vous souhaitez obtenir."
+        },
+        "sections": {
+          "name": "Sections",
+          "description": "Uniquement pour le tableau de bord complet : les parties que vous souhaitez. Charger ou attendre nécessite le nouveau modèle de prévision."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "Le capteur de cette carte est désactivé. Activez-le dans la liste des entités de l'intégration et réessayez."
+    },
+    "dashboard_no_section": {
+      "message": "Choisissez au moins une section."
     }
   }
 }

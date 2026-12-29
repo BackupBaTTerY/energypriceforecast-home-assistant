@@ -17,3 +17,26 @@ get_dashboard:
             - co2_bars
             - nine_days
             - charge_or_wait
+    sections:
+      required: false
+      default:
+        - now
+        - today
+        - plan
+        - price_chart
+        - co2
+        - quality
+      selector:
+        select:
+          translation_key: dashboard_section
+          multiple: true
+          mode: list
+          options:
+            - now
+            - today
+            - plan
+            - charge_or_wait
+            - price_chart
+            - price_bars
+            - co2
+            - quality

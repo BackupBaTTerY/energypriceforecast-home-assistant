@@ -347,6 +347,18 @@
         "nine_days": "Cena, devět dní",
         "charge_or_wait": "Nabíjet, nebo počkat"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Nyní",
+        "today": "Dnes",
+        "plan": "Plánování",
+        "charge_or_wait": "Nabíjet, nebo počkat",
+        "price_chart": "Cena v příštích dnech",
+        "price_bars": "Cena, příštích 24 hodin",
+        "co2": "CO2, příštích 24 hodin",
+        "quality": "Kvalita prognózy"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Šablona",
           "description": "Co chcete získat."
+        },
+        "sections": {
+          "name": "Části",
+          "description": "Jen pro celý dashboard: části, které chcete mít. Nabíjet, nebo počkat vyžaduje nový prognózový model."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "Senzor pro tuto kartu je zakázaný. Povolte ho v seznamu entit integrace a zkuste to znovu."
+    },
+    "dashboard_no_section": {
+      "message": "Vyberte alespoň jednu část."
     }
   }
 }

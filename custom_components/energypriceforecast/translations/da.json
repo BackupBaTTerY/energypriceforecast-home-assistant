@@ -347,6 +347,18 @@
         "nine_days": "Pris, ni dage",
         "charge_or_wait": "Lad eller vent"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Nu",
+        "today": "I dag",
+        "plan": "Planlægning",
+        "charge_or_wait": "Lad eller vent",
+        "price_chart": "Prisen de kommende dage",
+        "price_bars": "Pris, næste 24 timer",
+        "co2": "CO2, næste 24 timer",
+        "quality": "Prognosens kvalitet"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Skabelon",
           "description": "Det, du gerne vil have."
+        },
+        "sections": {
+          "name": "Afsnit",
+          "description": "Kun for hele dashboardet: de dele, du gerne vil have. Lad eller vent kræver den nye prognosemodel."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "Sensoren til dette kort er deaktiveret. Aktivér den i integrationens liste over entiteter, og prøv igen."
+    },
+    "dashboard_no_section": {
+      "message": "Vælg mindst ét afsnit."
     }
   }
 }

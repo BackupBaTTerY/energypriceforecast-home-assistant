@@ -41,12 +41,11 @@ from .const import (
 SERVICE_GET_DASHBOARD = "get_dashboard"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_TEMPLATE = "template"
+ATTR_SECTIONS = "sections"
 
 TEMPLATE_DASHBOARD = "dashboard"
 TEMPLATE_CHARGE_OR_WAIT = "charge_or_wait"
 NINE_DAYS_FILE = "price-chart-nine-days-plotly"
-# Heading icon of the CO2 section in the dashboard view.
-CO2_ICON = "mdi:molecule-co2"
 
 # The files are copies of examples/, which HACS does not install; a test keeps
 # the two the same. Next to each card: the sensor it is drawn from.
@@ -57,6 +56,33 @@ CARDS: dict[str, tuple[str, str]] = {
     TEMPLATE_CHARGE_OR_WAIT: ("charge-or-wait-card", "charge_or_wait"),
 }
 TEMPLATES = (TEMPLATE_DASHBOARD, *CARDS)
+
+SECTION_CO2 = "co2"
+# What the dashboard can be put together from, in the order of the view. The
+# text is the heading by which the section is found in the template.
+VIEW_SECTIONS = {
+    "now": "Now",
+    "today": "Today",
+    "plan": "Plan",
+    "price_chart": "Price over the coming days",
+    SECTION_CO2: "CO2 over the next 24 hours",
+    "quality": "How good is the forecast?",
+}
+# Single cards that become a section of their own: heading, icon, width.
+CARD_SECTIONS = {
+    TEMPLATE_CHARGE_OR_WAIT: ("Charge or wait", "mdi:ev-station", 1),
+    "price_bars": ("Price over the next 24 hours", "mdi:chart-bar", 3),
+}
+SECTIONS = (
+    "now",
+    "today",
+    "plan",
+    TEMPLATE_CHARGE_OR_WAIT,
+    "price_chart",
+    "price_bars",
+    SECTION_CO2,
+    "quality",
+)
 
 # Ending of the entity ID in the templates -> unique-ID keys that can stand in
 # for it, best first. Without retail pricing the exchange price takes over: the
@@ -112,6 +138,7 @@ SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
         vol.Optional(ATTR_TEMPLATE, default=TEMPLATE_DASHBOARD): vol.In(TEMPLATES),
+        vol.Optional(ATTR_SECTIONS): vol.All(cv.ensure_list, [vol.In(SECTIONS)]),
     }
 )
 
@@ -142,6 +169,44 @@ def fill_card(card: dict[str, Any], entity_id: str, language: str) -> dict[str, 
         )
 
     return _walk(card, change)
+
+
+def _heading(section: dict[str, Any]) -> str:
+    return section["cards"][0]["heading"]
+
+
+def card_section(name: str, card: dict[str, Any]) -> dict[str, Any]:
+    """Make a single card a section of the dashboard; the heading names it."""
+    heading, icon, width = CARD_SECTIONS[name]
+    return {
+        "type": "grid",
+        "column_span": width,
+        "cards": [
+            {
+                "type": "heading",
+                "heading": heading,
+                "heading_style": "title",
+                "icon": icon,
+            },
+            {
+                **{key: value for key, value in card.items() if key != "title"},
+                "grid_options": {"columns": "full"},
+            },
+        ],
+    }
+
+
+def choose_sections(
+    view: dict[str, Any], chosen: list[str], extra: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """Keep the chosen sections, always in the order of SECTIONS."""
+    ready = {_heading(section): section for section in view["sections"]}
+    view["sections"] = [
+        extra[name] if name in extra else ready[VIEW_SECTIONS[name]]
+        for name in SECTIONS
+        if name in chosen
+    ]
+    return view
 
 
 def _is_price_chart(card: dict[str, Any]) -> bool:
@@ -203,7 +268,7 @@ def fill_dashboard(
         view["sections"] = [
             section
             for section in view["sections"]
-            if section["cards"][0].get("icon") != CO2_ICON
+            if _heading(section) != VIEW_SECTIONS[SECTION_CO2]
         ]
     for section in view["sections"]:
         for card in section["cards"]:
@@ -269,31 +334,9 @@ def _entry(hass: HomeAssistant, entry_id: str | None) -> ConfigEntry:
     )
 
 
-async def _async_get_dashboard(call: ServiceCall) -> ServiceResponse:
-    hass = call.hass
-    entry = _entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
-    find = _finder(hass, entry)
-    new_model = (
-        entry.data.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL)
-        == FORECAST_MODEL_NEW
-    )
-    template = call.data[ATTR_TEMPLATE]
-
-    if template == TEMPLATE_DASHBOARD:
-        view = await hass.async_add_executor_job(read_template, "price-card")
-        range_card = (
-            await hass.async_add_executor_job(read_template, NINE_DAYS_FILE)
-            if new_model
-            else None
-        )
-        return fill_dashboard(
-            view,
-            find,
-            retail=entry.data.get(CONF_RETAIL_SOURCE, RETAIL_SOURCE_OFF)
-            != RETAIL_SOURCE_OFF,
-            range_card=range_card,
-        )
-
+async def _async_card(
+    hass: HomeAssistant, find: Finder, template: str, *, new_model: bool
+) -> dict[str, Any]:
     if template == TEMPLATE_CHARGE_OR_WAIT and not new_model:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="dashboard_new_model_only"
@@ -306,6 +349,51 @@ async def _async_get_dashboard(call: ServiceCall) -> ServiceResponse:
         )
     card = await hass.async_add_executor_job(read_template, file)
     return fill_card(card, entity_id, hass.config.language.split("-")[0])
+
+
+async def _async_get_dashboard(call: ServiceCall) -> ServiceResponse:
+    hass = call.hass
+    entry = _entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+    find = _finder(hass, entry)
+    new_model = (
+        entry.data.get(CONF_FORECAST_MODEL, DEFAULT_FORECAST_MODEL)
+        == FORECAST_MODEL_NEW
+    )
+    template = call.data[ATTR_TEMPLATE]
+    if template != TEMPLATE_DASHBOARD:
+        return await _async_card(hass, find, template, new_model=new_model)
+
+    chosen: list[str] | None = call.data.get(ATTR_SECTIONS)
+    if chosen is not None and not chosen:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="dashboard_no_section"
+        )
+    # Without a choice a missing CO2 sensor only leaves its section out.
+    if chosen and SECTION_CO2 in chosen and find("co2_forecast_series") is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="dashboard_sensor_missing"
+        )
+    extra = {
+        name: card_section(
+            name, await _async_card(hass, find, name, new_model=new_model)
+        )
+        for name in CARD_SECTIONS
+        if chosen and name in chosen
+    }
+    view = await hass.async_add_executor_job(read_template, "price-card")
+    range_card = (
+        await hass.async_add_executor_job(read_template, NINE_DAYS_FILE)
+        if new_model
+        else None
+    )
+    view = fill_dashboard(
+        view,
+        find,
+        retail=entry.data.get(CONF_RETAIL_SOURCE, RETAIL_SOURCE_OFF)
+        != RETAIL_SOURCE_OFF,
+        range_card=range_card,
+    )
+    return choose_sections(view, chosen, extra) if chosen else view
 
 
 @callback

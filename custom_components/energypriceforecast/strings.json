@@ -347,6 +347,18 @@
         "nine_days": "Price, nine days",
         "charge_or_wait": "Charge or wait"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Now",
+        "today": "Today",
+        "plan": "Plan",
+        "charge_or_wait": "Charge or wait",
+        "price_chart": "Price over the coming days",
+        "price_bars": "Price, next 24 hours",
+        "co2": "CO2, next 24 hours",
+        "quality": "Forecast quality"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Template",
           "description": "What you want to have."
+        },
+        "sections": {
+          "name": "Sections",
+          "description": "Only for the whole dashboard: the parts you want to have. Charge or wait needs the new forecast model."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "The sensor for this card is disabled. Enable it in the integration's entity list and try again."
+    },
+    "dashboard_no_section": {
+      "message": "Choose at least one section."
     }
   }
 }

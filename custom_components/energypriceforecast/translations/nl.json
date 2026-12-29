@@ -347,6 +347,18 @@
         "nine_days": "Prijs, negen dagen",
         "charge_or_wait": "Laden of wachten"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Nu",
+        "today": "Vandaag",
+        "plan": "Planning",
+        "charge_or_wait": "Laden of wachten",
+        "price_chart": "Prijs van de komende dagen",
+        "price_bars": "Prijs, komende 24 uur",
+        "co2": "CO2, komende 24 uur",
+        "quality": "Kwaliteit van de prognose"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Sjabloon",
           "description": "Wat je wilt hebben."
+        },
+        "sections": {
+          "name": "Onderdelen",
+          "description": "Alleen voor het hele dashboard: de delen die je wilt hebben. Laden of wachten heeft het nieuwe prognosemodel nodig."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "De sensor voor deze kaart is uitgeschakeld. Schakel hem in via de entiteitenlijst van de integratie en probeer het opnieuw."
+    },
+    "dashboard_no_section": {
+      "message": "Kies minstens één onderdeel."
     }
   }
 }

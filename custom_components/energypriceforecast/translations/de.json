@@ -347,6 +347,18 @@
         "nine_days": "Preis, neun Tage",
         "charge_or_wait": "Laden oder warten"
       }
+    },
+    "dashboard_section": {
+      "options": {
+        "now": "Jetzt",
+        "today": "Heute",
+        "plan": "Planung",
+        "charge_or_wait": "Laden oder warten",
+        "price_chart": "Preis der nächsten Tage",
+        "price_bars": "Preis, nächste 24 Stunden",
+        "co2": "CO2, nächste 24 Stunden",
+        "quality": "Güte der Prognose"
+      }
     }
   },
   "entity": {
@@ -561,6 +573,10 @@
         "template": {
           "name": "Vorlage",
           "description": "Was du haben möchtest."
+        },
+        "sections": {
+          "name": "Abschnitte",
+          "description": "Nur für das ganze Dashboard: die Teile, die du haben möchtest. Laden oder warten braucht das neue Prognosemodell."
         }
       }
     }
@@ -577,6 +593,9 @@
     },
     "dashboard_sensor_missing": {
       "message": "Der Sensor für diese Karte ist deaktiviert. Aktiviere ihn in der Entitätenliste der Integration und versuche es noch einmal."
+    },
+    "dashboard_no_section": {
+      "message": "Wähle mindestens einen Abschnitt aus."
     }
   }
 }

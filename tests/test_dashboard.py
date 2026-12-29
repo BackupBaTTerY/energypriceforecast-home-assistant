@@ -97,9 +97,14 @@ def test_the_action_and_its_texts_offer_the_same_templates() -> None:
     fields = yaml.safe_load((COMPONENT / "services.yaml").read_text("utf-8"))[
         "get_dashboard"
     ]["fields"]
-    assert tuple(fields["template"]["selector"]["select"]["options"]) == TEMPLATES
+    names = json.loads((COMPONENT / "strings.json").read_text("utf-8"))["selector"]
     sections = fields["sections"]
-    assert tuple(sections["selector"]["select"]["options"]) == SECTIONS
+    for field, offered in ((fields["template"], TEMPLATES), (sections, SECTIONS)):
+        select = field["selector"]["select"]
+        # The label is what shows until the translation is loaded.
+        options = {option["value"]: option["label"] for option in select["options"]}
+        assert tuple(options) == offered
+        assert options == names[select["translation_key"]]["options"]
     # The boxes ticked at the start give the dashboard as it is without a choice.
     assert sections["default"] == [name for name in SECTIONS if name in VIEW_SECTIONS]
     for file in (COMPONENT / "translations").glob("*.json"):

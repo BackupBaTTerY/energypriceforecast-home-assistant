@@ -12,11 +12,16 @@ get_dashboard:
         select:
           translation_key: dashboard_template
           options:
-            - dashboard
-            - price_bars
-            - co2_bars
-            - nine_days
-            - charge_or_wait
+            - value: dashboard
+              label: Whole dashboard (new view)
+            - value: price_bars
+              label: Price, next 24 hours
+            - value: co2_bars
+              label: CO2, next 24 hours
+            - value: nine_days
+              label: Price, nine days
+            - value: charge_or_wait
+              label: Charge or wait
     sections:
       required: false
       default:
@@ -32,11 +37,19 @@ get_dashboard:
           multiple: true
           mode: list
           options:
-            - now
-            - today
-            - plan
-            - charge_or_wait
-            - price_chart
-            - price_bars
-            - co2
-            - quality
+            - value: now
+              label: Now
+            - value: today
+              label: Today
+            - value: plan
+              label: Plan
+            - value: charge_or_wait
+              label: Charge or wait
+            - value: price_chart
+              label: Price over the coming days
+            - value: price_bars
+              label: Price, next 24 hours
+            - value: co2
+              label: CO2, next 24 hours
+            - value: quality
+              label: Forecast quality

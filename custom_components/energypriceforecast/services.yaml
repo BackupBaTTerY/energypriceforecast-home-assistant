@@ -22,6 +22,8 @@ get_dashboard:
               label: Price, nine days
             - value: charge_or_wait
               label: Charge or wait
+            - value: news
+              label: News
     sections:
       required: false
       default:
@@ -53,3 +55,5 @@ get_dashboard:
               label: CO2, next 24 hours
             - value: quality
               label: Forecast quality
+            - value: news
+              label: News

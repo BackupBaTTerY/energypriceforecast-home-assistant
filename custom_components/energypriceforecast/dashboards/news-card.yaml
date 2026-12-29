@@ -1,0 +1,22 @@
+# News from the forecast service: the newest note and the three before it.
+#
+# For the "News" sensor (1.24.0). It is switched off by default: enable it on
+# the device page of the integration. No extra card is needed. Replace
+# sensor.CHANGE_ME once with your own sensor; its name ends in _news (German:
+# _neuigkeiten). The notes come in the language of your Home Assistant.
+type: markdown
+content: |
+  {% set n = 'sensor.CHANGE_ME' %}
+  {% macro day(d) %}{{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}{% endmacro %}
+  {% if state_attr(n, 'news_id') %}
+  **{{ state_attr(n, 'title') }}** ({{ day(state_attr(n, 'date')) }})
+
+  {{ state_attr(n, 'summary') or '' }}
+  {% for item in (state_attr(n, 'items') or [])[1:4] %}
+  - {{ day(item.date) }}: {{ item.title }}
+  {%- endfor %}
+
+  [energypriceforecast.eu]({{ state_attr(n, 'url') or 'https://energypriceforecast.eu/' }})
+  {% else %}
+  No news yet. The **News** sensor is off by default: enable it on the device page of the integration.
+  {% endif %}

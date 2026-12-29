@@ -345,7 +345,8 @@
         "price_bars": "Pris, næste 24 timer",
         "co2_bars": "CO2, næste 24 timer",
         "nine_days": "Pris, ni dage",
-        "charge_or_wait": "Lad eller vent"
+        "charge_or_wait": "Lad eller vent",
+        "news": "Nyheder"
       }
     },
     "dashboard_section": {
@@ -357,7 +358,8 @@
         "price_chart": "Prisen de kommende dage",
         "price_bars": "Pris, næste 24 timer",
         "co2": "CO2, næste 24 timer",
-        "quality": "Prognosens kvalitet"
+        "quality": "Prognosens kvalitet",
+        "news": "Nyheder"
       }
     }
   },

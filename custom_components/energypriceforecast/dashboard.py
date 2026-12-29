@@ -45,6 +45,7 @@ ATTR_SECTIONS = "sections"
 
 TEMPLATE_DASHBOARD = "dashboard"
 TEMPLATE_CHARGE_OR_WAIT = "charge_or_wait"
+TEMPLATE_NEWS = "news"
 NINE_DAYS_FILE = "price-chart-nine-days-plotly"
 
 # The files are copies of examples/, which HACS does not install; a test keeps
@@ -54,6 +55,7 @@ CARDS: dict[str, tuple[str, str]] = {
     "co2_bars": ("co2-bars-24h-plotly", "co2_forecast_series"),
     "nine_days": (NINE_DAYS_FILE, "current_retail_price"),
     TEMPLATE_CHARGE_OR_WAIT: ("charge-or-wait-card", "charge_or_wait"),
+    TEMPLATE_NEWS: ("news-card", "news"),
 }
 TEMPLATES = (TEMPLATE_DASHBOARD, *CARDS)
 
@@ -78,6 +80,7 @@ VIEW_SECTIONS = {
 CARD_SECTIONS = {
     TEMPLATE_CHARGE_OR_WAIT: ("Charge or wait", "mdi:ev-station", 1),
     "price_bars": ("Price over the next 24 hours", "mdi:chart-bar", 3),
+    TEMPLATE_NEWS: ("News", "mdi:newspaper-variant-outline", 3),
 }
 SECTIONS = (
     "now",
@@ -88,6 +91,7 @@ SECTIONS = (
     "price_bars",
     SECTION_CO2,
     SECTION_QUALITY,
+    TEMPLATE_NEWS,
 )
 
 # Ending of the entity ID in the templates -> unique-ID keys that can stand in
@@ -123,6 +127,7 @@ SOURCES: dict[str, tuple[str, ...]] = {
     "greenest_window_start": ("greenest_window_start",),
     "greenest_window_end": ("greenest_window_end",),
     "charge_or_wait": ("charge_or_wait",),
+    "news": ("news",),
 }
 PLAN_KEYS = frozenset(
     {
@@ -347,6 +352,10 @@ async def _async_card(
         )
     file, ending = CARDS[template]
     entity_id = find(ending)
+    if entity_id is None and template == TEMPLATE_NEWS:
+        # The notes are the same everywhere; one market with the sensor will do.
+        others = hass.config_entries.async_entries(DOMAIN)
+        entity_id = next(filter(None, (_finder(hass, e)(ending) for e in others)), None)
     if entity_id is None:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="dashboard_sensor_missing"

@@ -18,13 +18,14 @@ The integration fills in your own sensor names. You only copy and paste.
    what you copied and save.
 
 Under *Sections* you choose what the dashboard contains: tick the parts you want
-before you perform the action. *Charge or wait* and *Price, next 24 hours* are
-extras and not ticked at the start. You can drag the sections into another order
-in Home Assistant afterwards.
+before you perform the action. *Charge or wait*, *Price, next 24 hours* and
+*News* are extras and not ticked at the start. *News* needs the News sensor,
+which is off by default: enable it on the device page first. You can drag the
+sections into another order in Home Assistant afterwards.
 
 Under *Template* you can also get a single card: the next 24 hours of price or
-CO2 as bars, the nine-day chart, or *Charge or wait*. Paste a card under **Add
-card > Manual**.
+CO2 as bars, the nine-day chart, *Charge or wait* or *News*. Paste a card under
+**Add card > Manual**.
 
 The dashboard follows your settings: with or without retail pricing, with or
 without a cheapest-hours plan, and as many days as your forecast has. If you
@@ -422,6 +423,14 @@ Copy
 replace `sensor.CHANGE_ME` with your *Charge or wait* sensor (German:
 `sensor..._laden_oder_warten`). Set your language in the line below it, for
 example `language = 'de'`; 20 are included. Without an energy in kWh under **Reconfigure** the card shows the saving per kWh.
+
+### News *(2.1.0)*
+
+A card for the [News](../README.md#news-1240) sensor: the newest note about the
+forecast and the three before it, in the language of your Home Assistant. Enable
+the sensor on the device page first, then copy
+[examples/news-card.yaml](../examples/news-card.yaml) and replace
+`sensor.CHANGE_ME` with it (German: `sensor..._neuigkeiten`).
 
 ### Showing the planned cheap hours in the chart
 

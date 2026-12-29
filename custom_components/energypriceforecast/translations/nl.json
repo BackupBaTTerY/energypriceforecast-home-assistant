@@ -345,7 +345,8 @@
         "price_bars": "Prijs, komende 24 uur",
         "co2_bars": "CO2, komende 24 uur",
         "nine_days": "Prijs, negen dagen",
-        "charge_or_wait": "Laden of wachten"
+        "charge_or_wait": "Laden of wachten",
+        "news": "Nieuws"
       }
     },
     "dashboard_section": {
@@ -357,7 +358,8 @@
         "price_chart": "Prijs van de komende dagen",
         "price_bars": "Prijs, komende 24 uur",
         "co2": "CO2, komende 24 uur",
-        "quality": "Kwaliteit van de prognose"
+        "quality": "Kwaliteit van de prognose",
+        "news": "Nieuws"
       }
     }
   },

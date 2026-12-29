@@ -345,7 +345,8 @@
         "price_bars": "Cena, příštích 24 hodin",
         "co2_bars": "CO2, příštích 24 hodin",
         "nine_days": "Cena, devět dní",
-        "charge_or_wait": "Nabíjet, nebo počkat"
+        "charge_or_wait": "Nabíjet, nebo počkat",
+        "news": "Novinky"
       }
     },
     "dashboard_section": {
@@ -357,7 +358,8 @@
         "price_chart": "Cena v příštích dnech",
         "price_bars": "Cena, příštích 24 hodin",
         "co2": "CO2, příštích 24 hodin",
-        "quality": "Kvalita prognózy"
+        "quality": "Kvalita prognózy",
+        "news": "Novinky"
       }
     }
   },

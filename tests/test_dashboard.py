@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import json
 from pathlib import Path
 import re
+from unittest.mock import AsyncMock, patch
 
 import pytest
 import yaml
@@ -26,6 +27,7 @@ from custom_components.energypriceforecast.dashboard import (
     read_template,
 )
 
+from .test_news import FETCH, _enable_news, _feed
 from .test_sensor import _setup_entry
 
 DOMAIN = "energypriceforecast"
@@ -320,7 +322,11 @@ async def test_clear_words_when_there_is_nothing_to_return(hass) -> None:
 
 
 async def test_the_dashboard_is_put_together_from_the_chosen_sections(hass) -> None:
-    entry = await _setup_entry(hass, {"forecast_model": "v2"})
+    with patch(FETCH, new=AsyncMock(return_value=(_feed(1), None))):
+        entry = await _setup_entry(
+            hass, {"forecast_model": "v2"}, before_setup=_enable_news(hass)
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
     whole = await _get(hass)
     assert await _get(hass, sections=list(VIEW_SECTIONS)) == whole
     by_heading = {_heading(section): section for section in whole["sections"]}
@@ -372,3 +378,28 @@ async def test_the_note_on_the_quality_figures_goes_with_them(hass) -> None:
     assert note in json.dumps(await _get(hass))
     assert note in json.dumps(await _get(hass, sections=["price_chart", "quality"]))
     assert note not in json.dumps(await _get(hass, sections=["price_chart"]))
+
+
+async def test_the_news_card_shows_the_notes(hass) -> None:
+    fetch = AsyncMock(return_value=(_feed(1, 2, 3, 4, 5), None))
+    with patch(FETCH, new=fetch):
+        await _setup_entry(hass, before_setup=_enable_news(hass))
+        await hass.async_block_till_done(wait_background_tasks=True)
+    card = await _get(hass, template="news")
+    text = Template(card["content"], hass).async_render()
+    assert "**Note 5** (05.12.2026)" in text
+    assert "Summary 5" in text
+    # A list needs an empty line before it and one line for each note.
+    assert "\n\n- 04.12.2026: Note 4\n- 03.12.2026: Note 3\n- 02.12.2026: Note 2" in text
+    assert "Note 1" not in text
+    assert "(https://energypriceforecast.eu/?lang=en&tab=updates)" in text
+
+
+async def test_the_news_card_without_its_sensor(hass) -> None:
+    await _setup_entry(hass)
+    with pytest.raises(ServiceValidationError) as error:
+        await _get(hass, sections=["now", "news"])
+    assert error.value.translation_key == "dashboard_sensor_missing"
+    text = Template(read_template("news-card")["content"], hass).async_render()
+    assert text.startswith("No news yet.")
+    assert "None" not in text

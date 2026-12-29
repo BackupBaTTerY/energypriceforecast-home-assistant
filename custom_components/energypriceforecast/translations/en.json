@@ -345,7 +345,8 @@
         "price_bars": "Price, next 24 hours",
         "co2_bars": "CO2, next 24 hours",
         "nine_days": "Price, nine days",
-        "charge_or_wait": "Charge or wait"
+        "charge_or_wait": "Charge or wait",
+        "news": "News"
       }
     },
     "dashboard_section": {
@@ -357,7 +358,8 @@
         "price_chart": "Price over the coming days",
         "price_bars": "Price, next 24 hours",
         "co2": "CO2, next 24 hours",
-        "quality": "Forecast quality"
+        "quality": "Forecast quality",
+        "news": "News"
       }
     }
   },

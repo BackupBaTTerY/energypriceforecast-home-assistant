@@ -51,7 +51,7 @@ either - just point it at the right entity.
 
 Install **Plotly Graph Card 4.0 or newer** through HACS first. The card is the
 chart of the [dashboard view below](#a-dashboard-view-that-answers-what-to-do-now-1130) on
-its own: today from midnight through the next four days, with
+its own: today from midnight to the end of the forecast, with
 
 - a **green line** for the published day-ahead prices,
 - an **orange line** for the current forecast after them,
@@ -83,13 +83,22 @@ carries the exchange price slots. Add the card via
 
 ```yaml
 type: custom:plotly-graph
-# Today from midnight through the next four days: the window ends at
-# midnight five days on, so the offset is the time left until then.
-hours_to_show: 5d
+# From midnight to where the prices end, however far the forecast goes:
+# the length of the window in hours, and the seconds left until its end.
+hours_to_show: >-
+  $ex { const a = hass.states['sensor.energy_price_forecast_eu_de_current_retail_price']?.attributes ?? {};
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+  ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+  .map(e => Date.parse(e.end)).filter(Number.isFinite));
+  return (end - day) / 3600000; }
 time_offset: >-
-  $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
-  end.setDate(end.getDate() + 5); return Math.round((end - Date.now()) /
-  1000) + 's'; }
+  $ex { const a = hass.states['sensor.energy_price_forecast_eu_de_current_retail_price']?.attributes ?? {};
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+  ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+  .map(e => Date.parse(e.end)).filter(Number.isFinite));
+  return Math.round((end - Date.now()) / 1000) + 's'; }
 # A chart to read, not to explore: neither the mouse wheel nor dragging
 # zooms or moves it, since there is no button to put the view back.
 config:
@@ -352,8 +361,8 @@ empty blue line is normal. They stay visible throughout the target day, then
 are pruned at market midnight. There is no multi-day historical archive here.
 Retail snapshots contain the all-in value calculated when captured, not a
 later recalculation. An API retail estimate is still an estimate, not your
-supplier's billed rate. For the full 120-hour horizon show six days instead of
-five: set `hours_to_show: 6d` and change the `+ 5` in `time_offset` to `+ 6`.
+supplier's billed rate. The chart ends where the prices end, so it grows by
+itself with a longer horizon.
 The chart never creates data beyond what your API access supplies.
 
 Slots include their real end time, gaps remain gaps, and zero and negative
@@ -596,8 +605,8 @@ plotted value of 1 makes each band span the full height of the chart:
 
 The chart above shows the prices; this one shows the decision. It is a whole
 dashboard view - current price against today's average, today's range, the best
-window, the cheapest-hours plan, the chart, and underneath the three measured
-quality figures, so the numbers and the evidence for them sit on one screen.
+window, the cheapest-hours plan, the chart, the CO2 intensity of the next 24
+hours with the greenest window, and underneath the three measured quality figures, so the numbers and the evidence for them sit on one screen.
 It needs Plotly Graph Card for the chart; everything else is built in.
 
 **The quickest way** is the action from [the top of this page](#the-easy-way-210):
@@ -628,6 +637,8 @@ If you adapt it by hand:
   The view then shows the exchange price throughout.
 - **Without a cheapest-hours plan**, remove the "Cheapest hours" entry from the
   chart; the plan tile already says what to do and needs no change.
+- **If CO2 does not interest you**, delete the section with the heading "CO2
+  over the next 24 hours". The rest does not depend on it.
 
 The tiles read the unit from the entity, so a market in DKK, NOK, SEK, CZK or
 PLN shows its own currency instead of cents. The chart's left axis has no unit
@@ -641,6 +652,7 @@ numbers describe.
 ```yaml
 # A whole dashboard VIEW, not a card: add it as a new view (YAML editor of the
 # view) or under views: in the raw configuration editor - not via Add card.
+# How, and which entity IDs to adapt: docs/dashboard.md
 title: Price
 path: price
 icon: mdi:lightning-bolt-outline
@@ -679,9 +691,12 @@ sections:
           hour.</ha-alert>{% elif warn %}{% set pu = state_attr(warn,
           'published_until') %}<ha-icon icon="mdi:check-decagram"
           style="color: var(--success-color)"></ha-icon> {% if pu is string
-          %}Official prices until **{{ as_timestamp(pu) |
-          timestamp_custom('%H:%M') }}**{% else %}Published prices in use{%
-          endif %}{% endif %}
+          %}{% set end = as_local(as_datetime(pu)) %}{% set last = end -
+          timedelta(hours=2) %}{% set day = 'today' if last.date() <=
+          now().date() else 'tomorrow' %}Official prices until {% if end.hour in
+          (23, 0, 1) %}the end of **{{ day }}**{% else %}**{{
+          end.strftime('%H:%M') }}** {{ day }}{% endif %}{% else %}Published
+          prices in use{% endif %}{% endif %}
 
           {% if states(p) | is_number %}
 
@@ -872,13 +887,22 @@ sections:
         heading_style: title
         icon: mdi:chart-line
       - type: custom:plotly-graph
-        # Today from midnight through the next four days: the window ends at
-        # midnight five days on, so the offset is the time left until then.
-        hours_to_show: 5d
+        # From midnight to where the prices end, however far the forecast goes:
+        # the length of the window in hours, and the seconds left until its end.
+        hours_to_show: >-
+          $ex { const a = hass.states['sensor.energy_price_forecast_eu_de_current_retail_price']?.attributes ?? {};
+          const day = new Date(); day.setHours(0, 0, 0, 0);
+          const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+          ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+          .map(e => Date.parse(e.end)).filter(Number.isFinite));
+          return (end - day) / 3600000; }
         time_offset: >-
-          $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
-          end.setDate(end.getDate() + 5); return Math.round((end - Date.now()) /
-          1000) + 's'; }
+          $ex { const a = hass.states['sensor.energy_price_forecast_eu_de_current_retail_price']?.attributes ?? {};
+          const day = new Date(); day.setHours(0, 0, 0, 0);
+          const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+          ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+          .map(e => Date.parse(e.end)).filter(Number.isFinite));
+          return Math.round((end - Date.now()) / 1000) + 's'; }
         # A chart to read, not to explore: neither the mouse wheel nor dragging
         # zooms or moves it, since there is no button to put the view back.
         config:
@@ -1132,6 +1156,196 @@ sections:
     column_span: 3
     cards:
       - type: heading
+        heading: CO2 over the next 24 hours
+        heading_style: title
+        icon: mdi:molecule-co2
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: markdown
+            content: >-
+              {% set c = 'sensor.energy_price_forecast_eu_de_current_co2_intensity'
+              %} {% set f = 'sensor.energy_price_forecast_eu_de_co2_forecast_series'
+              %}
+
+              <ha-icon icon="mdi:molecule-co2"></ha-icon> **CO2 now**
+
+              ## {% if states(c) | is_number %}{{ states(c) | round | int }} g/kWh{%
+              else %}–{% endif %}
+
+              {% set ns = namespace(s=0, n=0) %}{% for e in (state_attr(f,
+              'raw_today') or []) + (state_attr(f, 'raw_tomorrow') or []) +
+              (state_attr(f, 'raw_forecast') or []) %}{% set st =
+              as_datetime(e.start) %}{% if st is not none and e.value is number and
+              now() - timedelta(hours=1) < st < now() + timedelta(hours=23) %}{%
+              set ns.s = ns.s + e.value %}{% set ns.n = ns.n + 1 %}{% endif %}{%
+              endfor %}{% if ns.n and ns.s > 0 and states(c) | is_number %}{% set d
+              = ((states(c) | float) / (ns.s / ns.n) * 100 - 100) | round | int
+              %}{% if d < 0 %}{{ -d }}% below the average of the next 24 hours{%
+              elif d > 0 %}{{ d }}% above the average of the next 24 hours{% else
+              %}as usual over the next 24 hours{% endif %}{% endif %}
+          - type: markdown
+            content: >-
+              {% set epf = 'sensor.energy_price_forecast_eu_de' %} {% set a = epf ~
+              '_greenest_window_average_co2' %} {% set days = ['Monday', 'Tuesday',
+              'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %} {% macro
+              day_word(t) %}{% set dd = (t.date() - now().date()).days %}{{ 'today'
+              if dd == 0 else ('tomorrow' if dd == 1 else ('the day after tomorrow'
+              if dd == 2 else days[t.weekday()])) }}{% endmacro %} {% set s =
+              states(epf ~ '_greenest_window_start') %} {% set e = states(epf ~
+              '_greenest_window_end') %}
+
+              {% if as_datetime(s) is not none and as_datetime(e) is not none %}
+
+              {% set sd = as_local(as_datetime(s)) %}{% set ed =
+              as_local(as_datetime(e)) %}{% set h = (ed - sd).total_seconds() / 3600
+              %}
+
+              <ha-icon icon="mdi:leaf"></ha-icon> **Greenest {{ '%g' | format(h)
+              }}-hour window**
+
+              ## {{ sd.strftime('%H:%M') }} – {{ ed.strftime('%H:%M') }}
+
+              {% if sd <= now() < ed %}running now{% else %}{{ day_word(sd) }}{%
+              endif %}{% if states(a) | is_number %} · avg {{ states(a) | round |
+              int }} g/kWh{% endif %}
+
+              {% else %}
+
+              <ha-icon icon="mdi:leaf"></ha-icon> **Greenest window**
+
+              Calculated as soon as a new forecast arrives.
+
+              {% endif %}
+        grid_options:
+          columns: full
+      - type: custom:plotly-graph
+        # The same card as examples/co2-bars-24h-plotly.yaml, without its title.
+        hours_to_show: 24h
+        # The window starts with the running hour, not with the past.
+        time_offset: >-
+          $ex Math.round((Math.floor(Date.now() / 3600000) * 3600000 + 86400000 -
+          Date.now()) / 1000) + 's'
+        # Seconds. Moves the window on even while the value stays the same for hours.
+        refresh_interval: 300
+        config:
+          displayModeBar: false
+          scrollZoom: false
+        extended_touch_support:
+          pinch_to_zoom: false
+          double_tap_drag_to_zoom: false
+        layout:
+          height: 260
+          dragmode: false
+          # Tapping anywhere above or below a bar shows its value.
+          hovermode: x
+          margin:
+            r: 20
+          xaxis:
+            fixedrange: true
+            showgrid: false
+            # Three-hourly, on the clock of the dashboard.
+            dtick: 10800000
+            tickformat: '%H:%M'
+            anchor: y2
+          # The bars always start at zero: twice as high is twice as much.
+          yaxis:
+            domain: [0.08, 1]
+            rangemode: tozero
+            fixedrange: true
+            zeroline: true
+            zerolinewidth: 1
+            zerolinecolor: $ex css_vars['secondary-text-color'] || '#727272'
+          # A thin strip below the bars for the line that marks the best hours.
+          yaxis2:
+            overlaying: free
+            domain: [0, 0.05]
+            range: [0, 1]
+            visible: false
+            fixedrange: true
+        entities:
+          - entity: sensor.energy_price_forecast_eu_de_co2_forecast_series
+            type: bar
+            name: CO2 intensity
+            yaxis: 'y'
+            showlegend: false
+            unit_of_measurement: g CO2/kWh
+            filters:
+              - fn: |-
+                  ({ meta, vars, hass }) => {
+                    // How many hours in a row your appliance needs.
+                    const RUN = 3;
+                    const HOUR = 3600000;
+                    const from = Math.floor(Date.now() / HOUR) * HOUR;
+                    // Quarter-hours are averaged to full hours.
+                    const byHour = new Map();
+                    for (const list of [meta.raw_today, meta.raw_tomorrow, meta.raw_forecast]) {
+                      for (const e of list ?? []) {
+                        const start = Date.parse(e.start), end = Date.parse(e.end);
+                        if (!(end > start) || typeof e.value !== 'number' || !Number.isFinite(e.value)) continue;
+                        const at = Math.floor(start / HOUR) * HOUR;
+                        if (at < from || at >= from + 24 * HOUR) continue;
+                        const h = byHour.get(at) ?? { at, sum: 0, ms: 0, forecast: false };
+                        h.sum += e.value * (end - start);
+                        h.ms += end - start;
+                        h.forecast = h.forecast || list === meta.raw_forecast;
+                        byHour.set(at, h);
+                      }
+                    }
+                    const hours = [...byHour.values()].sort((a, b) => a.at - b.at)
+                      .map(h => ({ ...h, value: h.sum / h.ms }));
+                    // Five steps, each a fifth of the hours shown: low to high.
+                    const scale = hass?.themes?.darkMode
+                      ? ['#34D399', '#1F7A5C', '#5B616B', '#94602F', '#E8893A']
+                      : ['#0E9F7A', '#7FD1B5', '#D9DDE3', '#A68A73', '#5B4636'];
+                    const sorted = hours.map(h => h.value).sort((a, b) => a - b);
+                    // Hours less than 1 % apart count as equal and share one colour.
+                    const step = v => { const near = Math.abs(v) / 100;
+                      return Math.floor(5 * (sorted.filter(x => x < v - near).length +
+                        sorted.filter(x => x <= v + near).length) / 2 / sorted.length); };
+                    vars.colors = hours.map(h => scale[step(h.value)]);
+                    // The hours in a row with the lowest average; none across a gap.
+                    let best = null;
+                    for (let i = 0; i + RUN <= hours.length; i++) {
+                      if (hours[i + RUN - 1].at - hours[i].at !== (RUN - 1) * HOUR) continue;
+                      const sum = hours.slice(i, i + RUN).reduce((s, h) => s + h.value, 0);
+                      if (!best || sum < best.sum - 1e-9) best = { sum, at: hours[i].at };
+                    }
+                    const clock = t => new Date(t).toLocaleTimeString(hass?.locale?.language, {
+                      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+                      timeZone: hass?.locale?.time_zone === 'server' ? hass?.config?.time_zone : undefined });
+                    vars.line = best ? [new Date(best.at), new Date(best.at + RUN * HOUR)] : [];
+                    vars.label = best
+                      ? `Cleanest ${RUN} hours: ${clock(best.at)}–${clock(best.at + RUN * HOUR)}`
+                      : 'Cleanest hours';
+                    return { xs: hours.map(h => new Date(h.at)), ys: hours.map(h => h.value),
+                             states: [], statistics: [] };
+                  }
+            # Each bar fills its own hour, less a small gap.
+            offset: 150000
+            width: 3300000
+            marker:
+              color: $ex vars.colors
+              cornerradius: 3
+            hovertemplate: '<b>%{x|%a %H:%M}</b><br>%{y:.0f} g CO2/kWh<extra></extra>'
+          # The line under the best hours; its times are in the legend.
+          - entity: ''
+            name: $ex vars.label
+            yaxis: y2
+            unit_of_measurement: ''
+            hoverinfo: skip
+            x: $ex vars.line
+            'y': $ex vars.line.map(() => 0.5)
+            line:
+              width: 4
+              color: $ex css_vars['primary-text-color'] || '#212121'
+        grid_options:
+          columns: full
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
         heading: How good is the forecast?
         heading_style: title
         icon: mdi:target
@@ -1230,7 +1444,7 @@ Before writing YAML, ask me:
 4. Did I configure a cheapest-hours count or a weekend plan? If so, offer to mark the planned hours in the chart, using the "hours" attribute of the corresponding sensor (a list of {"start", "end", "average_value"}). Seeing the plan against the price curve is usually the point of the chart.
 5. Do I want a bar chart per hour or a line/area chart?
 6. Do I want to use this to actually switch a device (heat pump, water heater, car charger), rather than only look at it? If so, say that a chart alone will not do that, and offer to write a matching automation triggered on the binary sensor that is on during the planned hours.
-7. Do I have a load that can wait for days, such as an electric car or a home battery? If so, ask me for the state of the "Allowed horizon" diagnostic sensor (unit h). If it is below 120, tell me that Private Pro extends the forecast to 120 hours (14 days free), that the section "What does a longer horizon add compared with 48 hours?" on https://energypriceforecast.eu/en/forecast-quality/?market=<MY ZONE> shows what the extra days were worth in my zone, and that a 120-hour chart needs a six-day window (hours_to_show: 6d). Quote those figures if you can open the page; do not promise a saving beyond them.
+7. Do I have a load that can wait for days, such as an electric car or a home battery? If so, ask me for the state of the "Allowed horizon" diagnostic sensor (unit h). If it is below 120, tell me that Private Pro extends the forecast to 120 hours (14 days free), that the section "What does a longer horizon add compared with 48 hours?" on https://energypriceforecast.eu/en/forecast-quality/?market=<MY ZONE> shows what the extra days were worth in my zone, and that the chart then grows by itself. Quote those figures if you can open the page; do not promise a saving beyond them.
 
 Rules for your result:
 - The same two price sensors also expose raw_forecast_reference: {start, end, value, captured_at, final_value, final_captured_at} slots. value is the first forecast received for each future slot; final_value is the last forecast before the official price arrived and is the value to draw, because the published quality figures measure that same moment. These survive restarts and official publication and are removed after the target market day ends. captured_at and final_captured_at are HA observation times, not model creation times. Offer an optional dashed reference line to compare that saved prediction against official prices; no predictions can be recovered from before the integration began saving them.

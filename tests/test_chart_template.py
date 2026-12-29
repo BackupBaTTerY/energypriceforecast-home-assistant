@@ -28,8 +28,8 @@ def test_card_is_valid_and_matches_the_docs():
 
     assert card in cards
     assert card["type"] == "sections"
-    # Price, plan, chart and the measured figures - the whole answer on one view.
-    assert len(card["sections"]) == 5
+    # Price, plan, chart, CO2 and the measured figures - the whole answer on one view.
+    assert len(card["sections"]) == 6
 
 
 def test_the_card_draws_the_comparable_forecast_and_no_fixed_currency():
@@ -134,3 +134,24 @@ def test_the_score_chart_is_plotly_and_draws_the_outlook():
     assert "score_series" in outlook["filters"][0]["fn"]
     assert chart["layout"]["yaxis"]["range"] == [0, 100]
     assert "apexcharts" not in text
+
+
+def test_the_dashboard_shows_the_co2_card_as_it_is_published():
+    view = yaml.safe_load((ROOT / "examples/price-card.yaml").read_text(encoding="utf-8"))
+    single = (ROOT / "examples/co2-bars-24h-plotly.yaml").read_text(encoding="utf-8")
+    expected = yaml.safe_load(
+        single.replace(
+            "sensor.CHANGE_ME", "sensor.energy_price_forecast_eu_de_co2_forecast_series"
+        )
+    )
+    del expected["title"]
+    cards = [card for section in view["sections"] for card in section["cards"]]
+    assert {**expected, "grid_options": {"columns": "full"}} in cards
+
+
+def test_the_price_charts_end_where_the_prices_end():
+    for name in ("price-chart-plotly", "price-chart-nine-days-plotly"):
+        chart = yaml.safe_load((ROOT / f"examples/{name}.yaml").read_text(encoding="utf-8"))
+        for field in ("hours_to_show", "time_offset"):
+            assert chart[field].startswith("$ex {")
+            assert "raw_forecast" in chart[field]

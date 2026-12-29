@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import copy
-from math import ceil
 from pathlib import Path
 import re
 from typing import Any
@@ -32,7 +31,6 @@ from homeassistant.helpers import config_validation as cv, entity_registry as er
 from .const import (
     CONF_CHEAPEST_HOURS_COUNT,
     CONF_FORECAST_MODEL,
-    CONF_HORIZON_HOURS,
     CONF_RETAIL_SOURCE,
     DEFAULT_FORECAST_MODEL,
     DOMAIN,
@@ -47,6 +45,8 @@ ATTR_TEMPLATE = "template"
 TEMPLATE_DASHBOARD = "dashboard"
 TEMPLATE_CHARGE_OR_WAIT = "charge_or_wait"
 NINE_DAYS_FILE = "price-chart-nine-days-plotly"
+# Heading icon of the CO2 section in the dashboard view.
+CO2_ICON = "mdi:molecule-co2"
 
 # The files are copies of examples/, which HACS does not install; a test keeps
 # the two the same. Next to each card: the sensor it is drawn from.
@@ -86,6 +86,10 @@ SOURCES: dict[str, tuple[str, ...]] = {
     "forecast_accuracy": ("forecast_accuracy",),
     "cheaper_day_decision": ("cheaper_day_decision",),
     "co2_forecast_series": ("co2_series",),
+    "current_co2_intensity": ("current_co2",),
+    "greenest_window_average_co2": ("greenest_window_average_co2",),
+    "greenest_window_start": ("greenest_window_start",),
+    "greenest_window_end": ("greenest_window_end",),
     "charge_or_wait": ("charge_or_wait",),
 }
 PLAN_KEYS = frozenset(
@@ -140,12 +144,17 @@ def fill_card(card: dict[str, Any], entity_id: str, language: str) -> dict[str, 
     return _walk(card, change)
 
 
+def _is_price_chart(card: dict[str, Any]) -> bool:
+    return card["type"] == "custom:plotly-graph" and any(
+        entity.get("name") == "Published" for entity in card["entities"]
+    )
+
+
 def fill_dashboard(
     view: dict[str, Any],
     find: Finder,
     *,
     retail: bool,
-    days: int,
     range_card: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Adapt the dashboard view to one market entry.
@@ -190,14 +199,16 @@ def fill_dashboard(
     view = _walk(copy.deepcopy(view), change)
     if missing is None:
         view.pop("badges", None)
+    if find("co2_forecast_series") is None:
+        view["sections"] = [
+            section
+            for section in view["sections"]
+            if section["cards"][0].get("icon") != CO2_ICON
+        ]
     for section in view["sections"]:
         for card in section["cards"]:
-            if card["type"] != "custom:plotly-graph":
+            if not _is_price_chart(card):
                 continue
-            card["hours_to_show"] = f"{days}d"
-            card["time_offset"] = card["time_offset"].replace(
-                "getDate() + 5", f"getDate() + {days}"
-            )
             entities = card["entities"]
             if plan is None:
                 entities = [e for e in entities if e.get("name") != "Cheapest hours"]
@@ -242,14 +253,6 @@ def _finder(hass: HomeAssistant, entry: ConfigEntry) -> Finder:
     return find
 
 
-def _days(entry: ConfigEntry) -> int:
-    """Calendar days the chart spans: today and as far as the forecast goes."""
-    coordinator = getattr(entry, "runtime_data", None)
-    meta = (getattr(coordinator, "data", None) or {}).get("meta") or {}
-    hours = meta.get("used_horizon_hours") or entry.data.get(CONF_HORIZON_HOURS) or 48
-    return min(10, max(3, ceil(float(hours) / 24) + 1))
-
-
 def _entry(hass: HomeAssistant, entry_id: str | None) -> ConfigEntry:
     entries = hass.config_entries.async_entries(DOMAIN)
     if entry_id is None:
@@ -288,7 +291,6 @@ async def _async_get_dashboard(call: ServiceCall) -> ServiceResponse:
             find,
             retail=entry.data.get(CONF_RETAIL_SOURCE, RETAIL_SOURCE_OFF)
             != RETAIL_SOURCE_OFF,
-            days=_days(entry),
             range_card=range_card,
         )
 

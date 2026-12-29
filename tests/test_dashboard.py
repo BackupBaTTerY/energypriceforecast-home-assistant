@@ -1,6 +1,7 @@
 """The action that hands out dashboards with the user's own entity IDs."""
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 import json
 from pathlib import Path
 import re
@@ -10,10 +11,12 @@ import yaml
 
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.template import Template
 from homeassistant.util import slugify
 
 from custom_components.energypriceforecast.dashboard import (
     CARDS,
+    CO2_ICON,
     SOURCES,
     TEMPLATES,
     _ENTITY,
@@ -138,12 +141,103 @@ async def test_without_retail_pricing_the_series_sensor_takes_over(hass) -> None
     assert {e["entity"] for e in chart["entities"]} == {series, ""}
 
 
-async def test_the_chart_is_as_long_as_the_forecast(hass) -> None:
-    await _setup_entry(hass)
+async def test_the_chart_ends_where_the_prices_end(hass) -> None:
+    """A fixed number of days left more than half of it empty at 48 hours."""
+    entry = await _setup_entry(hass)
     chart = _chart(await _get(hass))
-    assert chart["hours_to_show"] == "3d"
-    assert "getDate() + 3)" in chart["time_offset"]
+    source = f"hass.states['{_id(hass, entry, 'price_series')}']"
+    for field in ("hours_to_show", "time_offset"):
+        assert chart[field].startswith("$ex {") and source in chart[field]
     assert not [n for n in _names(chart) if str(n).startswith("Range")]
+
+
+async def test_the_co2_section_has_the_users_sensors(hass) -> None:
+    entry = await _setup_entry(hass)
+    view = await _get(hass)
+    section = next(s for s in view["sections"] if s["cards"][0]["icon"] == CO2_ICON)
+    assert _used(section) == {
+        _id(hass, entry, key)
+        for key in (
+            "co2_series",
+            "current_co2",
+            "greenest_window_average_co2",
+            "greenest_window_start",
+            "greenest_window_end",
+        )
+    }
+    er.async_get(hass).async_update_entity(
+        _id(hass, entry, "co2_series"), disabled_by=er.RegistryEntryDisabler.USER
+    )
+    assert len((await _get(hass))["sections"]) == len(view["sections"]) - 1
+
+
+def _tile(text: str) -> str:
+    return next(
+        card["content"]
+        for section in read_template("price-card")["sections"]
+        for outer in section["cards"]
+        for card in (outer, *outer.get("cards", ()))
+        if text in card.get("content", "")
+    )
+
+
+@pytest.mark.parametrize(
+    ("until", "text"),
+    [
+        ("2026-12-30T00:00:00+01:00", "until the end of **today**"),
+        ("2026-12-31T00:00:00+01:00", "until the end of **tomorrow**"),
+        ("2026-12-30T23:00:00+01:00", "until the end of **tomorrow**"),
+        ("2026-12-31T01:00:00+01:00", "until the end of **tomorrow**"),
+        ("2026-12-30T18:00:00+01:00", "until **18:00** tomorrow"),
+    ],
+)
+async def test_the_official_prices_name_the_day(hass, freezer, until, text) -> None:
+    """They always end at midnight, so the bare time never changed."""
+    await hass.config.async_set_time_zone("Europe/Brussels")
+    freezer.move_to("2026-12-29T09:30:00+00:00")
+    content = _tile("Official prices until")
+    start = content.index("{% set end = ")
+    line = content[start : content.index("{% else %}Published")]
+    result = Template(line, hass).async_render({"pu": until})
+    assert result == f"Official prices {text}"
+
+
+async def test_the_co2_tiles(hass, freezer) -> None:
+    await hass.config.async_set_time_zone("Europe/Brussels")
+    freezer.move_to("2026-12-29T09:30:00+00:00")
+    base = "sensor.energy_price_forecast_eu_de"
+    now = Template(_tile("**CO2 now**"), hass)
+    window = Template(_tile("**Greenest window**"), hass)
+    assert "\u2013" in now.async_render()
+    assert "Calculated as soon as" in window.async_render()
+
+    first = datetime(2026, 12, 29, 9, tzinfo=UTC)
+    hass.states.async_set(f"{base}_current_co2_intensity", "80")
+    hass.states.async_set(
+        f"{base}_co2_forecast_series",
+        "80",
+        {
+            "raw_forecast": [
+                {
+                    "start": (first + timedelta(hours=i)).isoformat(),
+                    # What lies outside the next 24 hours must not count.
+                    "value": 100 if 0 <= i < 24 else 900,
+                }
+                for i in range(-3, 40)
+            ]
+        },
+    )
+    text = now.async_render()
+    assert "80 g/kWh" in text
+    assert "20% below the average of the next 24 hours" in text
+
+    hass.states.async_set(f"{base}_greenest_window_average_co2", "71.6")
+    hass.states.async_set(f"{base}_greenest_window_start", "2026-12-30T01:00:00+00:00")
+    hass.states.async_set(f"{base}_greenest_window_end", "2026-12-30T04:00:00+00:00")
+    text = window.async_render()
+    assert "Greenest 3-hour window" in text
+    assert "02:00 \u2013 05:00" in text
+    assert "tomorrow \u00b7 avg 72 g/kWh" in text
 
 
 async def test_the_new_model_shows_its_range_and_nine_days(hass) -> None:
@@ -155,7 +249,6 @@ async def test_the_new_model_shows_its_range_and_nine_days(hass) -> None:
     view = await _get(hass)
     assert "the range that 8 of 10 prices are meant to fall into" in json.dumps(view)
     chart = _chart(view)
-    assert chart["hours_to_show"] == "10d"
     names = _names(chart)
     first = names.index("Range, lower end")
     assert names[first + 1] == "Range (8 of 10 prices)"

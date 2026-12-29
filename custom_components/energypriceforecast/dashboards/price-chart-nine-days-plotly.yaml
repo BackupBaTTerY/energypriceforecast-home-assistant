@@ -1,12 +1,22 @@
 type: custom:plotly-graph
-# For the new forecast model: today from midnight through all nine days
-# ahead, with the range around the forecast as a band. The window ends at
-# midnight ten days on, so the offset is the time left until then.
-hours_to_show: 10d
+# For the new forecast model: up to nine days ahead, with the range around
+# the forecast as a band.
+# From midnight to where the prices end, however far the forecast goes:
+# the length of the window in hours, and the seconds left until its end.
+hours_to_show: >-
+  $ex { const a = hass.states['sensor.CHANGE_ME']?.attributes ?? {};
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+  ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+  .map(e => Date.parse(e.end)).filter(Number.isFinite));
+  return (end - day) / 3600000; }
 time_offset: >-
-  $ex { const end = new Date(); end.setHours(0, 0, 0, 0);
-  end.setDate(end.getDate() + 10); return Math.round((end - Date.now()) /
-  1000) + 's'; }
+  $ex { const a = hass.states['sensor.CHANGE_ME']?.attributes ?? {};
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const end = Math.max(day.getTime() + 86400000, ...[...(a.raw_today ?? []),
+  ...(a.raw_tomorrow ?? []), ...(a.raw_forecast ?? [])]
+  .map(e => Date.parse(e.end)).filter(Number.isFinite));
+  return Math.round((end - Date.now()) / 1000) + 's'; }
 config:
   displayModeBar: false
   scrollZoom: false

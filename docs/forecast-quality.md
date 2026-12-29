@@ -72,7 +72,7 @@ automation:
 The dashboard card below carries it in two places. A badge at the top of the
 view shows the flag itself, so the state is visible whichever card you are
 looking at. And in the price tile there is one line that is always there: a
-green check with "Official prices until 22:00" while the prices are
+green check with "Official prices until the end of tomorrow" while the prices are
 published, and a warning in its place, directly above the number, when they
 are not.
 

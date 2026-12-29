@@ -139,17 +139,34 @@ test('every series replaces the fetched history entirely', () => {
   });
 });
 
-test('the window runs from midnight today to midnight five days on', () => {
-  const block = plotlyYaml.match(/time_offset: >-\r?\n((?:  .*\r?\n)+)/)[1]
-    .split(/\r?\n/).map(line => line.trim()).filter(Boolean).join(' ');
-  assert.ok(block.startsWith('$ex '));
-  // as plotly-graph-card turns `$ex` into a function
-  const offset = (0, eval)(`(({ hass, vars }) => ${block.slice(3)})`)({});
-  // the card's own duration syntax: whole seconds
-  assert.match(offset, /^\d+s$/);
-  const end = new Date(); end.setHours(0, 0, 0, 0); end.setDate(end.getDate() + 5);
-  const shownUntil = Date.now() + parseInt(offset, 10) * 1000;
-  assert.ok(Math.abs(shownUntil - end.getTime()) <= 2000);
+test('the window runs from midnight today to the end of the last price', () => {
+  const read = field => {
+    const block = plotlyYaml.match(new RegExp(`^${field}: >-\\r?\\n((?:  .*\\r?\\n)+)`, 'm'))[1]
+      .split(/\r?\n/).map(line => line.trim()).filter(Boolean).join(' ');
+    assert.ok(block.startsWith('$ex '));
+    // as plotly-graph-card turns `$ex` into a function
+    return (0, eval)(`(({ hass, vars }) => ${block.slice(3)})`);
+  };
+  const [hours, offset] = [read('hours_to_show'), read('time_offset')];
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const at = h => new Date(day.getTime() + h * 3600000).toISOString();
+  const shown = attributes => {
+    const hass = { states: attributes
+      ? { 'sensor.energy_price_forecast_eu_de_current_retail_price': { attributes } } : {} };
+    // the card's own duration syntax: whole seconds
+    assert.match(offset({ hass }), /^-?\d+s$/);
+    const end = Date.now() + parseInt(offset({ hass }), 10) * 1000;
+    assert.ok(Math.abs(end - hours({ hass }) * 3600000 - day.getTime()) <= 2000);
+    return hours({ hass });
+  };
+  const slot = (from, to) => ({ start: at(from), end: at(to), value: 0.1 });
+  assert.equal(shown({ raw_today: [slot(0, 24)], raw_forecast: [slot(24, 57)] }), 57);
+  assert.equal(shown({ raw_today: [slot(0, 24)], raw_tomorrow: [slot(24, 48)],
+    raw_forecast: [slot(48, 217)] }), 217);
+  // never shorter than today, whatever is missing or broken
+  assert.equal(shown({ raw_today: [slot(0, 12)], raw_forecast: [{ end: 'x' }] }), 24);
+  assert.equal(shown({ raw_forecast: null }), 24);
+  assert.equal(shown(null), 24);
 });
 
 test('the tooltip rounds like the axis: one decimal in cents, three otherwise', () => {

@@ -364,3 +364,11 @@ async def test_clear_words_when_a_chosen_section_is_not_possible(hass) -> None:
         await _get(hass, sections=["now", "co2"])
     assert error.value.translation_key == "dashboard_sensor_missing"
     assert len((await _get(hass, sections=["now"]))["sections"]) == 1
+
+
+async def test_the_note_on_the_quality_figures_goes_with_them(hass) -> None:
+    await _setup_entry(hass, FULL)
+    note = "The figures below measure"
+    assert note in json.dumps(await _get(hass))
+    assert note in json.dumps(await _get(hass, sections=["price_chart", "quality"]))
+    assert note not in json.dumps(await _get(hass, sections=["price_chart"]))

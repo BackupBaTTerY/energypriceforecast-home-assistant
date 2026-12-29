@@ -58,6 +58,12 @@ CARDS: dict[str, tuple[str, str]] = {
 TEMPLATES = (TEMPLATE_DASHBOARD, *CARDS)
 
 SECTION_CO2 = "co2"
+SECTION_QUALITY = "quality"
+# The chart's note on the figures of the last section; it goes with them.
+QUALITY_NOTE = (
+    " The figures below measure the forecast gap on the exchange price, so your"
+    " tariff scales it."
+)
 # What the dashboard can be put together from, in the order of the view. The
 # text is the heading by which the section is found in the template.
 VIEW_SECTIONS = {
@@ -66,7 +72,7 @@ VIEW_SECTIONS = {
     "plan": "Plan",
     "price_chart": "Price over the coming days",
     SECTION_CO2: "CO2 over the next 24 hours",
-    "quality": "How good is the forecast?",
+    SECTION_QUALITY: "How good is the forecast?",
 }
 # Single cards that become a section of their own: heading, icon, width.
 CARD_SECTIONS = {
@@ -81,7 +87,7 @@ SECTIONS = (
     "price_chart",
     "price_bars",
     SECTION_CO2,
-    "quality",
+    SECTION_QUALITY,
 )
 
 # Ending of the entity ID in the templates -> unique-ID keys that can stand in
@@ -206,6 +212,8 @@ def choose_sections(
         for name in SECTIONS
         if name in chosen
     ]
+    if SECTION_QUALITY not in chosen:
+        view = _walk(view, lambda text: text.replace(QUALITY_NOTE, ""))
     return view
 
 
@@ -241,11 +249,7 @@ def fill_dashboard(
             text = text.replace(
                 "Retail price per slot.",
                 "Exchange price per slot, without grid fees and taxes.",
-            ).replace(
-                " The figures below measure the forecast gap on the exchange"
-                " price, so your tariff scales it.",
-                "",
-            )
+            ).replace(QUALITY_NOTE, "")
         # The caption names only what the chart shows.
         if plan is None:
             text = text.replace(

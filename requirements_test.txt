@@ -3,4 +3,4 @@
 pytest-homeassistant-custom-component==0.13.375
 # The plugin patches a function that habluetooth 10 no longer has (22.12.2026).
 # Drop this line with the next plugin update.
-habluetooth==9.0.0
+habluetooth==10.0.1

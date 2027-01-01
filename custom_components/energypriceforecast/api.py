@@ -7,7 +7,17 @@ from typing import Any
 
 from aiohttp import ClientError, ClientResponseError, ClientSession
 
-from .const import LOCAL_CURRENCY_BY_MARKET, PRICE_RESOLUTION_HOURLY, VERSION
+from .const import (
+    DEFAULT_API_URL,
+    DEFAULT_FORECAST_MODEL,
+    FORECAST_MODEL_NEW,
+    LOCAL_CURRENCY_BY_MARKET,
+    NEW_MODEL_API_URL,
+    NEW_MODEL_PRICES_API_URL,
+    PRICE_RESOLUTION_HOURLY,
+    PRICES_API_URL,
+    VERSION,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,6 +40,14 @@ class EnergyPriceForecastInvalidResponse(EnergyPriceForecastApiError):
 
 class EnergyPriceForecastRetailUnavailable(EnergyPriceForecastApiError):
     """Retail pricing could not be verified for this market/postal code."""
+
+
+class EnergyPriceForecastModelUnavailable(EnergyPriceForecastApiError):
+    """The chosen forecast model does not answer for this market.
+
+    Never answered by quietly asking the other model: whoever chose the new
+    one would then compare, or plan with, numbers they did not choose.
+    """
 
 
 # The public API never returns HTTP 401/403 for a rejected key: it responds
@@ -68,6 +86,13 @@ def requested_currency(market: str, local_currency: bool) -> str | None:
     return LOCAL_CURRENCY_BY_MARKET.get(str(market).upper())
 
 
+def api_urls(model: str) -> tuple[str, str]:
+    """The summary and the prices endpoint of one forecast model."""
+    if model == FORECAST_MODEL_NEW:
+        return NEW_MODEL_API_URL, NEW_MODEL_PRICES_API_URL
+    return DEFAULT_API_URL, PRICES_API_URL
+
+
 class EnergyPriceForecastApi:
     """Small asynchronous API client using Home Assistant's shared session."""
 
@@ -82,6 +107,7 @@ class EnergyPriceForecastApi:
         prices_url: str | None = None,
         currency: str | None = None,
         price_resolution: str | None = None,
+        model: str = DEFAULT_FORECAST_MODEL,
     ) -> None:
         self._session = session
         self._base_url = base_url
@@ -92,6 +118,7 @@ class EnergyPriceForecastApi:
         self._api_key = (api_key or "").strip()
         self._currency = (currency or "").strip().upper() or None
         self._price_resolution = (price_resolution or "").strip().lower() or None
+        self._model = model
 
     def _with_currency(self, params: dict[str, str]) -> dict[str, str]:
         """Ask for the configured currency, or leave the API's default alone.
@@ -138,9 +165,10 @@ class EnergyPriceForecastApi:
                     raise EnergyPriceForecastAuthError(
                         "The API key was rejected or is not authorized."
                     )
+                await self._raise_if_model_unavailable(response)
                 response.raise_for_status()
                 payload = await response.json(content_type=None)
-        except EnergyPriceForecastAuthError:
+        except (EnergyPriceForecastAuthError, EnergyPriceForecastModelUnavailable):
             raise
         except (ClientError, ClientResponseError, TimeoutError) as err:
             raise EnergyPriceForecastConnectionError(str(err)) from err
@@ -152,6 +180,28 @@ class EnergyPriceForecastApi:
         if not isinstance(payload, dict):
             raise EnergyPriceForecastInvalidResponse("The response is not an object.")
         return payload
+
+    async def _raise_if_model_unavailable(self, response: Any) -> None:
+        """Tell "this model is not offered here" from a broken connection.
+
+        404 is the API's answer while the new model is switched off, 400 with
+        "Unsupported country" while it is not released for this market. Any
+        other 400 is about another parameter and stays what it was.
+        """
+        if self._model != FORECAST_MODEL_NEW or response.status not in (400, 404):
+            return
+        if response.status == 400:
+            try:
+                body = await response.json(content_type=None)
+            except (ClientError, ValueError):
+                return
+            detail = body.get("detail") if isinstance(body, dict) else None
+            if "unsupported country" not in str(detail).lower():
+                return
+        raise EnergyPriceForecastModelUnavailable(
+            f"The new forecast model is not available for {self._market} right "
+            "now. Choose the current model under Reconfigure, or wait."
+        )
 
     async def async_get_summary(
         self,

@@ -62,6 +62,7 @@ def test_every_entity_is_listed_in_the_readme() -> None:
 # of leaving a stale pointer behind.
 SETTING_SECTIONS = {
     "market": "## Supported markets",
+    "forecast_model": "### Current or new forecast model",
     "horizon_hours": "## Horizon",
     "window_hours": "### Always created",
     "api_key": "## Horizon",

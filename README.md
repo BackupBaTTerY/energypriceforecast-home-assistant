@@ -4,7 +4,7 @@
 
 Home Assistant integration for electricity-price and consumption-based CO2
 forecasts from [Energy Price Forecast EU](https://energypriceforecast.eu/),
-for 37 price zones across Europe. Installable straight from the HACS default
+for 41 price zones across Europe. Installable straight from the HACS default
 store.
 
 The integration combines published day-ahead prices with forecast values for
@@ -48,8 +48,8 @@ pay, grid charges, your own Nord Pool or ENTSO-e prices.
 | Run devices at the right time | [Which plan should I use?](#which-plan-should-i-use) · [Switching a device](#switching-a-device-with-the-plan) · [Blueprints](#ready-made-automations-blueprints) · [Home batteries](#home-batteries-emhass-and-predbat) |
 | See the price you actually pay | [Retail price](#retail-price-estimate-or-your-own-formula-160) · [Grid charges](#time-of-day-grid-charges-170) · [Hourly or quarter-hourly](#hourly-or-quarter-hourly-tariff-1120) · [Your currency](#prices-in-your-own-currency-140) |
 | Get official prices sooner | [Your own price source](#your-own-price-source-1210) · [When official prices are missing](#when-the-official-prices-are-missing-1150) |
-| Look further ahead | [48 or 120 hours](#horizon-48-hours-free-120-hours-with-private-pro) |
-| Chart it | [Build a price chart](#build-a-price-chart) |
+| Look further ahead | [48 or 120 hours](#horizon-48-hours-free-120-hours-with-private-pro) · [Up to nine days, new model](#current-or-new-forecast-model-200) |
+| Chart it | [Build a price chart](#build-a-price-chart) · [Dashboard examples with pictures](https://energypriceforecast.eu/en/home-assistant-electricity-price-dashboard/) |
 | Let an AI help | [Using it with an AI assistant](#using-it-with-an-ai-assistant) |
 | Get help | [Support](#support) · [Privacy](#privacy) |
 
@@ -63,7 +63,8 @@ needs a look further ahead than tomorrow. This integration:
 - **fills the hours nobody has published yet** with a forecast, kept apart
   from the published prices, so an automation can plan before the auction:
   48 hours ahead for free, up to 120 hours - five days - with
-  [Private Pro](#horizon-48-hours-free-120-hours-with-private-pro);
+  [Private Pro](#horizon-48-hours-free-120-hours-with-private-pro), and up to
+  nine days with the [new model](#current-or-new-forecast-model-200) (beta);
 - **turns it into decisions**: cheapest window, cheapest-hours plan, "is now
   a good time", the same for CO2 - ready-made entities, no templates;
 - **tells you how good the forecast is in your market**, measured every day
@@ -162,7 +163,7 @@ integration shows the figures for yours as entities.
   or Swedish krona instead of euro, at the ECB's daily reference rate
 - Optional **own price source** *(1.21.0)* - day-ahead prices from your Nord
   Pool or ENTSO-e sensor replace the forecast hours they cover: usually
-  earlier than ours, and in 19 zones the only way to real prices
+  earlier than ours, and in 23 zones the only way to real prices
 - Configurable poll interval (15-120 minutes)
 - Access and horizon diagnostics, with API key and postal code redacted
 - Multiple market entries, for example DK1 and DK2
@@ -172,7 +173,16 @@ integration shows the figures for yours as entities.
 
 AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5,
 PL, PT, RO, SE1-SE4, SI, SK and the seven Italian price zones: ITN, IT_CNOR,
-IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD.
+IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD. With the
+[new forecast model](#current-or-new-forecast-model-200) also EE, LV, LT and
+IE.
+
+**Estonia, Latvia, Lithuania and Ireland join in 2.0.0**, in euro and only
+with the new model: choose it in the same dialog, otherwise the dialog says so.
+They show only our forecast; an [own price source](#your-own-price-source-1210)
+from Nord Pool (Baltic states) or ENTSO-e brings the real prices. CO2 is there
+from the start. All four are new, so expect larger errors than in long-running
+markets and look at the forecast accuracy before you plan around them.
 
 **Great Britain is new and still finding its feet.** Three things to know
 before you plan a load by it:
@@ -414,6 +424,7 @@ So the entities come alive once `now + your horizon` reaches Monday midnight:
 | 72 hours | Friday 00:00 |
 | 96 hours | Thursday 00:00 |
 | 120 hours | Wednesday 00:00 |
+| 168 hours or more *(new model)* | always |
 
 On the 48-hour horizon that makes them a weekend-only readout rather than
 something to plan with. **Used horizon** among the diagnostic entities says
@@ -611,6 +622,35 @@ key there, or leave the field empty to carry on with public access and its
 48-hour horizon. A network problem is not mistaken for a bad key: that
 simply retries.
 
+### Current or new forecast model *(2.0.0)*
+
+There are two forecasts to choose from, in the setup dialog and later under
+**Reconfigure**. The current model stays the default: an update moves nobody.
+
+| | Current model | New model (beta) |
+| --- | --- | --- |
+| Looks ahead, with an API key | up to 5 days | up to 9 days |
+| Looks ahead, without a key | 48 hours | 48 hours |
+| Range around each forecast price | no | yes |
+| Error per day ahead | no | yes, in **Forecast accuracy**, once a market has enough days |
+
+- **For all nine days** choose *All 9 days* as the horizon. *Used horizon* then
+  shows some hours less than 240, because the forecast ends with the ninth day.
+  A plan block can be up to 168 hours long, so "the cheapest hours of the
+  week" works.
+- **The range** is meant to hold about 8 of 10 later prices. In some zones in
+  south-eastern Europe it has held fewer so far. With your own retail formula
+  the range is converted too. Published prices have none.
+- **The last days are a trend**, not an hourly timetable. In some zones the
+  price series says from when on it is only a rough level (`limited_from`).
+- **Switching keeps your entities**, and a plan that is already fixed keeps its
+  hours until its block ends. You can switch back the same way.
+- **The new model is never replaced by the current one behind your back.** If
+  it is not available for your market, the integration says so.
+
+A chart with all nine days and the range as a band is under
+[Dashboard and charts](docs/dashboard.md#nine-days-with-the-range-new-model-200).
+
 ### Who gains from five days
 
 Only a load that can wait for days. An electric car that does not need a full
@@ -803,9 +843,9 @@ the windows and the plans match your bill.
 
 **Published prices missing** is a binary sensor with the `problem` device
 class. It is on when the price for the slot running **right now** is a
-forecast rather than a published day-ahead price - which only happens when
-an exchange did not publish - so an automation can stop trusting the
-current price for that hour.
+forecast rather than a published day-ahead price: the price did not reach us,
+or it is a zone where we only pass on the forecast. An automation can then
+stop trusting the current price for that hour.
 
 Since *1.23.0* a notice under **Settings > Repairs** goes with it while no
 [own price source](#your-own-price-source-1210) is set, because Nord Pool
@@ -827,9 +867,9 @@ Assistant and are never sent anywhere.
   20 November 2026 the German day was missing altogether. Nord Pool and
   ENTSO-e usually have tomorrow's prices shortly after the auction at
   midday, and the plans and the current price use them straight away.
-- **In 19 zones it is the only way to real prices.** For NO1, NO3-NO5, SE1,
-  SE2, FI, RO, SK, GR, BG, HR, GB and the six Italian zones other than ITN we
-  may not pass on exchange prices, only our forecast. With your own source you
+- **In 23 zones it is the only way to real prices.** For NO1, NO3-NO5, SE1,
+  SE2, FI, EE, LV, LT, IE, RO, SK, GR, BG, HR, GB and the six Italian zones
+  other than ITN we may not pass on exchange prices, only our forecast. With your own source you
   see the real prices for today and tomorrow there too.
 
 **Setting it up**, in three steps:
@@ -991,9 +1031,8 @@ The price series sensor - and, with retail pricing, the current retail
 price sensor - carry the price slots in `raw_today`, `raw_tomorrow` and
 `raw_forecast`, made for chart cards. The examples use the community card
 [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
-(HACS: *Plotly Graph Card*); apexcharts-card, which they used before, was
-archived by its author in December 2026 and keeps working where it is
-installed - its versions are still in the guide. Ready to use:
+(HACS: *Plotly Graph Card*); the earlier versions for
+apexcharts-card are still in the guide. Ready to use:
 
 - [A dashboard that answers what to do now](https://github.com/BackupBaTTerY/energypriceforecast-home-assistant/blob/main/docs/dashboard.md#a-dashboard-view-that-answers-what-to-do-now-1130) - the view in the
   screenshot at the top, as one paste
@@ -1018,8 +1057,9 @@ it writes before you save it, and never paste your API key.
 ```
 Facts about the Home Assistant integration "Energy Price Forecast EU" (version 1.24.1)
 
-What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 37 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD.
-Horizon: 48 hours free, up to 120 hours with a Private Pro API key.
+What it is: a custom integration, domain energypriceforecast, installed from the HACS default store. It shows published day-ahead electricity prices, a forecast for the hours after them, and the CO2 intensity of the grid, for 41 European price zones: AT, BE, BG, CH, CZ, DE, DK1, DK2, ES, FI, FR, GB, GR, HR, HU, NL, NO1-NO5, PL, PT, RO, SE1-SE4, SI, SK, ITN, IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI, IT_SARD, and only with the new forecast model EE, LV, LT, IE.
+Horizon: 48 hours free, up to 120 hours with a Private Pro API key, or all
+9 days with the new forecast model (beta, chosen under Reconfigure).
 Units: market currency per kWh, usually EUR/kWh (DK: DKK, NO: NOK, CH: CHF, RO: RON, GB: GBP; optionally CZK, PLN or SEK). CO2 in gCO2/kWh.
 
 Entity IDs follow the Home Assistant language and differ per installation. Never guess one. Ask me to copy mine from Settings > Devices & services > Energy Price Forecast EU, or from Developer tools > States filtered by "energypriceforecast".
@@ -1134,6 +1174,7 @@ API key and postal code are removed from it.
   for something that is broken; the form asks for the version, market and
   time zone, and takes the diagnostics file
 - [Setup documentation](https://energypriceforecast.eu/en/home-assistant-electricity-price-co2-forecast/)
+- [Dashboard examples with pictures](https://energypriceforecast.eu/en/home-assistant-electricity-price-dashboard/)
 - [Home Assistant community topic](https://community.home-assistant.io/t/free-electricity-price-and-co2-forecast-api-for-home-assistant-automations/1014796) -
   to read along and see what others built
 - Email: [contact@energypriceforecast.eu](mailto:contact@energypriceforecast.eu)

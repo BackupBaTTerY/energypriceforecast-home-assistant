@@ -1,7 +1,6 @@
 # The dashboard card's chart (examples/price-card.yaml) for apexcharts-card.
-# Its author archived apexcharts-card in December 2026: it keeps working
-# where it is installed, but gets no more fixes. For new setups use
-# price-chart-plotly.yaml, which draws the same series.
+# Made for apexcharts-card 2.1.0 or newer, not tested with version 3. For new
+# setups use price-chart-plotly.yaml, which draws the same series.
 type: custom:apexcharts-card
 header:
   show: false

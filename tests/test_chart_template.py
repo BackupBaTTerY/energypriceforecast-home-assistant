@@ -76,7 +76,7 @@ def test_the_card_bands_the_evenings_marked_as_possible_spikes():
 
 
 def test_the_card_charts_with_the_plotly_file_and_keeps_the_apexcharts_one():
-    """apexcharts-card is archived (December 2026); plotly-graph-card replaces it."""
+    """The charts moved from apexcharts-card to plotly-graph-card in December 2026."""
     plotly = yaml.safe_load((ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8"))
     apex = yaml.safe_load((ROOT / "examples/price-chart-apexcharts.yaml").read_text(encoding="utf-8"))
     card = yaml.safe_load((ROOT / "examples/price-card.yaml").read_text(encoding="utf-8"))
@@ -108,10 +108,10 @@ def test_the_docs_paste_the_plotly_chart_and_keep_the_apexcharts_one():
     cards = [yaml.safe_load(block) for block in re.findall(r"```yaml\n(.*?)```", readme, re.S)]
     plotly = yaml.safe_load((ROOT / "examples/price-chart-plotly.yaml").read_text(encoding="utf-8"))
     assert plotly in cards
-    # The archived card's version of the dashboard chart stays one link away.
+    # The apexcharts-card version of the dashboard chart stays one link away.
     assert "(../examples/price-chart-apexcharts.yaml)" in readme
     assert "(../examples/price-chart-comparison-plotly.yaml)" in readme
-    # The recommended card comes first; the archived one is the fallback.
+    # The recommended card comes first; apexcharts-card is the fallback.
     assert readme.index("custom:plotly-graph") < readme.index("custom:apexcharts-card")
 
 

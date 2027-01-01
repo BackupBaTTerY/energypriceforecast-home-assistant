@@ -9,7 +9,7 @@ NAME: Final = "Energy Price Forecast EU"
 # from. Must equal manifest.json's version - test_version.py enforces that,
 # because this drifted to 0.1.0 for ten releases and every request from
 # every user was mislabelled the whole time.
-VERSION: Final = "1.25.0"
+VERSION: Final = "2.0.0"
 DEFAULT_API_URL: Final = (
     "https://api.energypriceforecast.eu/api/v1/home-assistant/summary"
 )
@@ -18,13 +18,38 @@ PRICES_API_URL: Final = (
 )
 DEFAULT_HORIZON_HOURS: Final = 48
 
+# The second forecast model, up to nine days instead of five. The same two
+# endpoints under /api/v2/, with the same field names plus a few new ones.
+# A choice, never a silent switch: an entry without the key is on the current
+# model, and the new one is not replaced by the old when it is unavailable.
+NEW_MODEL_API_URL: Final = (
+    "https://api.energypriceforecast.eu/api/v2/home-assistant/summary"
+)
+NEW_MODEL_PRICES_API_URL: Final = (
+    "https://api.energypriceforecast.eu/api/v2/home-assistant/prices"
+)
+CONF_FORECAST_MODEL: Final = "forecast_model"
+# Stored as the API version, because "current" and "new" stop being true
+# one day while a stored value has to keep meaning the same thing.
+FORECAST_MODEL_CURRENT: Final = "v1"
+FORECAST_MODEL_NEW: Final = "v2"
+FORECAST_MODELS: Final[tuple[str, ...]] = (
+    FORECAST_MODEL_CURRENT,
+    FORECAST_MODEL_NEW,
+)
+DEFAULT_FORECAST_MODEL: Final = FORECAST_MODEL_CURRENT
+
 # The horizons the config flow offers, and the ceiling everything else clamps
-# to. The API accepts hours=168 as a request parameter, but the forecast
-# itself never produces more than 120 hours of data. Offering more would
+# to. The API accepts hours=168 as a request parameter, but the current model
+# never produces more than 120 hours of data. Offering more for it would
 # promise coverage that never arrives, and the "Allowed horizon" diagnostic
 # sensor would then contradict the value the user just picked.
 HORIZON_HOURS_OPTIONS: Final[tuple[int, ...]] = (24, 48, 72, 120)
 MAX_HORIZON_HOURS: Final = 120
+# Only with the new model; the form refuses them for the current one. 240 is
+# what the API calls "everything": the forecast ends with the ninth day, so
+# the used horizon is some hours less, depending on the time of day.
+NEW_MODEL_HORIZON_HOURS_OPTIONS: Final[tuple[int, ...]] = (168, 240)
 
 DEFAULT_WINDOW_HOURS: Final = 4
 DEFAULT_UPDATE_INTERVAL_MINUTES: Final = 30
@@ -147,9 +172,9 @@ DEFAULT_TOU_WINTER_TO: Final = 3
 
 # A tariff window is stated in the market's own clock, not in the clock of
 # whoever configured Home Assistant, and not every market is on Central
-# European Time: Portugal is an hour behind it, Finland, Greece, Bulgaria and
-# Romania an hour ahead. Each entry is the zone the API itself reports for
-# that market, so a window of "22 to 6" means the same hours here as on the
+# European Time: Portugal and Ireland are an hour behind it, Finland, Greece,
+# Bulgaria, Romania and the Baltic states an hour ahead. Each entry is the
+# zone the API itself reports for that market, so a window of "22 to 6" means the same hours here as on the
 # grid operator's price sheet. test_markets.py keeps the list complete.
 MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "AT": "Europe/Vienna",
@@ -160,6 +185,7 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "DE": "Europe/Berlin",
     "DK1": "Europe/Copenhagen",
     "DK2": "Europe/Copenhagen",
+    "EE": "Europe/Tallinn",
     "ES": "Europe/Madrid",
     "FI": "Europe/Helsinki",
     "FR": "Europe/Paris",
@@ -167,6 +193,7 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "GR": "Europe/Athens",
     "HR": "Europe/Zagreb",
     "HU": "Europe/Budapest",
+    "IE": "Europe/Dublin",
     "ITN": "Europe/Rome",
     "IT_CNOR": "Europe/Rome",
     "IT_CSUD": "Europe/Rome",
@@ -174,6 +201,8 @@ MARKET_TIME_ZONES: Final[dict[str, str]] = {
     "IT_CALA": "Europe/Rome",
     "IT_SICI": "Europe/Rome",
     "IT_SARD": "Europe/Rome",
+    "LT": "Europe/Vilnius",
+    "LV": "Europe/Riga",
     "NL": "Europe/Amsterdam",
     "NO1": "Europe/Oslo",
     "NO2": "Europe/Oslo",
@@ -223,8 +252,9 @@ CONF_CHEAPEST_HOURS_WINDOW_HOURS: Final = "cheapest_hours_window_hours"
 DEFAULT_CHEAPEST_HOURS_WINDOW_HOURS: Final = 24
 MIN_CHEAPEST_HOURS_WINDOW_HOURS: Final = 2
 # A block can never be longer than the forecast that has to cover it, or no
-# plan could ever be published for it.
-MAX_CHEAPEST_HOURS_WINDOW_HOURS: Final = MAX_HORIZON_HOURS
+# plan could ever be published for it. A whole week needs the new model; the
+# form checks that for every block longer than MAX_HORIZON_HOURS.
+MAX_CHEAPEST_HOURS_WINDOW_HOURS: Final = 168
 CONF_CHEAPEST_HOURS_START_HOUR: Final = "cheapest_hours_start_hour"
 DEFAULT_CHEAPEST_HOURS_START_HOUR: Final = 0
 
@@ -284,8 +314,13 @@ FORECAST_ONLY_MARKETS: Final[frozenset[str]] = frozenset(
     {
         "NO1", "NO3", "NO4", "NO5", "SE1", "SE2", "FI", "RO", "SK", "GR", "BG", "HR",
         "IT_CNOR", "IT_CSUD", "IT_SUD", "IT_CALA", "IT_SICI", "IT_SARD", "GB",
+        "EE", "LV", "LT", "IE",
     }
 )
+
+# Zones only the new forecast model covers. The dialog refuses them together
+# with the current model instead of switching the model behind the user's back.
+NEW_MODEL_ONLY_MARKETS: Final[frozenset[str]] = frozenset({"EE", "LV", "LT", "IE"})
 
 # Markets where the API can compute an assumption-based retail (all-in)
 # price - the "estimate" retail source. Germany additionally requires a
@@ -347,6 +382,7 @@ MARKETS: Final[dict[str, str]] = {
     "DE": "Germany",
     "DK1": "Denmark DK1",
     "DK2": "Denmark DK2",
+    "EE": "Estonia (new model only)",
     "ES": "Spain",
     "FI": "Finland",
     "FR": "France",
@@ -354,6 +390,7 @@ MARKETS: Final[dict[str, str]] = {
     "GR": "Greece",
     "HR": "Croatia",
     "HU": "Hungary",
+    "IE": "Ireland (new model only)",
     "ITN": "Italy North (ITN)",
     "IT_CNOR": "Italy Centre-North (IT_CNOR)",
     "IT_CSUD": "Italy Centre-South (IT_CSUD)",
@@ -361,6 +398,8 @@ MARKETS: Final[dict[str, str]] = {
     "IT_CALA": "Italy Calabria (IT_CALA)",
     "IT_SICI": "Italy Sicily (IT_SICI)",
     "IT_SARD": "Italy Sardinia (IT_SARD)",
+    "LT": "Lithuania (new model only)",
+    "LV": "Latvia (new model only)",
     "NL": "Netherlands",
     "NO1": "Norway NO1",
     "NO2": "Norway NO2",

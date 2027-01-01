@@ -1,0 +1,158 @@
+type: custom:plotly-graph
+# Price for the next 24 hours, one bar per hour, from now on.
+# Hours below zero hang down from the zero line. Blue is low and orange is high
+# among the hours shown; hatched hours are a forecast, not a published price.
+# Needs Plotly Graph Card 4.0 or newer from HACS. Replace sensor.CHANGE_ME once,
+# below, with your price sensor: the one ending in
+# _price_forecast_series (exchange price, German: _preisreihe) or in
+# _current_retail_price (all-in price, German: _aktueller_endkundenpreis).
+title: Price, next 24 hours
+hours_to_show: 24h
+# The window starts with the running hour, not with the past.
+time_offset: >-
+  $ex Math.round((Math.floor(Date.now() / 3600000) * 3600000 + 86400000 -
+  Date.now()) / 1000) + 's'
+# Seconds. Moves the window on even while the value stays the same for hours.
+refresh_interval: 300
+config:
+  displayModeBar: false
+  scrollZoom: false
+extended_touch_support:
+  pinch_to_zoom: false
+  double_tap_drag_to_zoom: false
+layout:
+  height: 260
+  dragmode: false
+  # Tapping anywhere above or below a bar shows its value.
+  hovermode: x
+  margin:
+    r: 20
+  xaxis:
+    fixedrange: true
+    showgrid: false
+    # Three-hourly, on the clock of the dashboard.
+    dtick: 10800000
+    tickformat: '%H:%M'
+    anchor: y2
+  # The bars always start at zero: twice as high is twice as much.
+  yaxis:
+    domain: [0.08, 1]
+    rangemode: tozero
+    fixedrange: true
+    zeroline: true
+    zerolinewidth: 1
+    zerolinecolor: $ex css_vars['secondary-text-color'] || '#727272'
+  # A thin strip below the bars for the line that marks the best hours.
+  yaxis2:
+    overlaying: free
+    domain: [0, 0.05]
+    range: [0, 1]
+    visible: false
+    fixedrange: true
+entities:
+  - entity: sensor.CHANGE_ME
+    type: bar
+    name: Price
+    yaxis: 'y'
+    showlegend: false
+    # Euro markets read better in cents; everyone else keeps the market's unit.
+    unit_of_measurement: >-
+      $ex (meta.unit_of_measurement ?? '').startsWith('EUR') ? 'ct/kWh' :
+      (meta.unit_of_measurement ?? '')
+    filters:
+      - fn: |-
+          ({ meta, vars, hass }) => {
+            // How many hours in a row your appliance needs.
+            const RUN = 3;
+            const HOUR = 3600000;
+            const from = Math.floor(Date.now() / HOUR) * HOUR;
+            const f = (meta.unit_of_measurement ?? '').startsWith('EUR') ? 100 : 1;
+            // Quarter-hours are averaged to full hours.
+            const byHour = new Map();
+            for (const list of [meta.raw_today, meta.raw_tomorrow, meta.raw_forecast]) {
+              for (const e of list ?? []) {
+                const start = Date.parse(e.start), end = Date.parse(e.end);
+                if (!(end > start) || typeof e.value !== 'number' || !Number.isFinite(e.value)) continue;
+                const at = Math.floor(start / HOUR) * HOUR;
+                if (at < from || at >= from + 24 * HOUR) continue;
+                const h = byHour.get(at) ?? { at, sum: 0, ms: 0, forecast: false };
+                h.sum += e.value * f * (end - start);
+                h.ms += end - start;
+                h.forecast = h.forecast || list === meta.raw_forecast;
+                byHour.set(at, h);
+              }
+            }
+            const hours = [...byHour.values()].sort((a, b) => a.at - b.at)
+              .map(h => ({ ...h, value: h.sum / h.ms }));
+            // Five steps, each a fifth of the hours shown: low to high.
+            const scale = hass?.themes?.darkMode
+              ? ['#3B82F6', '#2C5299', '#3A4357', '#A65F25', '#F7A341']
+              : ['#1D4ED8', '#7EA6F2', '#D9DDE3', '#F2A65A', '#D9580D'];
+            const sorted = hours.map(h => h.value).sort((a, b) => a - b);
+            // Hours less than 1 % apart count as equal and share one colour.
+            const step = v => { const near = Math.abs(v) / 100;
+              return Math.floor(5 * (sorted.filter(x => x < v - near).length +
+                sorted.filter(x => x <= v + near).length) / 2 / sorted.length); };
+            vars.colors = hours.map(h => scale[step(h.value)]);
+            vars.forecast = hours.map(h => h.forecast);
+            // The hours in a row with the lowest average; none across a gap.
+            let best = null;
+            for (let i = 0; i + RUN <= hours.length; i++) {
+              if (hours[i + RUN - 1].at - hours[i].at !== (RUN - 1) * HOUR) continue;
+              const sum = hours.slice(i, i + RUN).reduce((s, h) => s + h.value, 0);
+              if (!best || sum < best.sum - 1e-9) best = { sum, at: hours[i].at };
+            }
+            const clock = t => new Date(t).toLocaleTimeString(hass?.locale?.language, {
+              hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+              timeZone: hass?.locale?.time_zone === 'server' ? hass?.config?.time_zone : undefined });
+            vars.line = best ? [new Date(best.at), new Date(best.at + RUN * HOUR)] : [];
+            vars.label = best
+              ? `Cheapest ${RUN} hours: ${clock(best.at)}–${clock(best.at + RUN * HOUR)}`
+              : 'Cheapest hours';
+            return { xs: hours.map(h => new Date(h.at)), ys: hours.map(h => h.value),
+                     states: [], statistics: [] };
+          }
+    # Each bar fills its own hour, less a small gap.
+    offset: 150000
+    width: 3300000
+    marker:
+      color: $ex vars.colors
+      cornerradius: 3
+      pattern:
+        shape: "$ex vars.forecast.map(f => f ? '/' : '')"
+        size: 5
+        solidity: 0.35
+    customdata: "$ex vars.forecast.map(f => f ? 'forecast' : 'published')"
+    # One decimal in cents, three in a currency per kWh.
+    hovertemplate: >-
+      $ex '<b>%{x|%a %H:%M}</b><br>%{y:.' +
+      ((meta.unit_of_measurement ?? '').startsWith('EUR') ? 1 : 3) + 'f} ' +
+      get('.unit_of_measurement') + '<br>%{customdata}<extra></extra>'
+  # The line under the best hours; its times are in the legend.
+  - entity: ''
+    name: $ex vars.label
+    yaxis: y2
+    unit_of_measurement: ''
+    hoverinfo: skip
+    x: $ex vars.line
+    'y': $ex vars.line.map(() => 0.5)
+    line:
+      width: 4
+      color: $ex css_vars['primary-text-color'] || '#212121'
+  # Explains the hatching in the legend while there is any.
+  - entity: ''
+    type: bar
+    name: Hatched = forecast, no published price yet
+    yaxis: 'y'
+    unit_of_measurement: >-
+      $ex get('entities.0.unit_of_measurement')
+    showlegend: $ex vars.forecast.includes(true)
+    hoverinfo: skip
+    x: $ex [new Date()]
+    'y': $ex [null]
+    marker:
+      color: '#9e9e9e'
+      pattern:
+        shape: /
+        size: 5
+        solidity: 0.35

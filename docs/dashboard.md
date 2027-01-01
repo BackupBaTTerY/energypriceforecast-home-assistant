@@ -7,10 +7,9 @@ the [README](../README.md).
 > **Which chart card?** The charts here use the community card
 > [plotly-graph-card](https://github.com/dbuezas/lovelace-plotly-graph-card)
 > (in HACS as *Plotly Graph Card*). Until December 2026 they used
-> [apexcharts-card](https://github.com/RomRider/apexcharts-card), which its
-> author has since archived: it keeps working where it is installed, but gets
-> no more fixes. If your dashboard already runs on it, nothing breaks - the
-> apexcharts version stays [further down](#still-on-apexcharts-card).
+> [apexcharts-card](https://github.com/RomRider/apexcharts-card). If your
+> dashboard already runs on it, you can keep it - the apexcharts version stays
+> [further down](#still-on-apexcharts-card).
 
 Two sensors carry `raw_today` / `raw_tomorrow` attributes - a list of price
 time slots, made for charting: the always-on price series sensor (day-ahead/spot
@@ -344,6 +343,37 @@ A smaller version with only the three price lines, for three days and with
 The comparison idea was inspired by
 [Frank Hamm's practical dashboard](https://derschreiben.de/strompreisprognosen-mit-energy-price-forecast-und-home-assistant/).
 
+### Nine days with the range (new model) *(2.0.0)*
+
+With the [new forecast model](../README.md#current-or-new-forecast-model-200)
+and *All 9 days* as the horizon, this chart shows the whole forecast with the
+range around it as a light band. Grey marks the last days in zones where they
+are only a rough level. On the current model the chart works too, but without
+the band and with five days at most.
+
+Copy
+[examples/price-chart-nine-days-plotly.yaml](../examples/price-chart-nine-days-plotly.yaml)
+and replace `sensor.CHANGE_ME` with your price series or retail price sensor.
+
+### The next 24 hours as bars: CO2 or price *(2.0.0)*
+
+For a quick look before you start the dishwasher: one bar per hour, from the
+running hour on, nothing from the past. The bars start at zero, and prices
+below zero hang down. A line below the bars marks the best three hours in a
+row, with the times above the chart; change `const RUN = 3` for a longer
+programme. The CO2 card also helps on a fixed or day and night tariff.
+
+- [examples/co2-bars-24h-plotly.yaml](../examples/co2-bars-24h-plotly.yaml):
+  replace `sensor.CHANGE_ME` with your *CO2 forecast series* sensor
+  (German: `sensor..._co2_prognosereihe`). CO2 is always a forecast.
+- [examples/price-bars-24h-plotly.yaml](../examples/price-bars-24h-plotly.yaml):
+  replace it with your price series or retail price sensor. Hatched bars are
+  a forecast, with no published price yet.
+
+The colours compare only the 24 hours shown. On a day with little change they
+still differ, so look at the height of the bars too. Both cards work with the
+current and the new forecast model.
+
 ### Showing the planned cheap hours in the chart
 
 The card above already does this: its first entry, *Cheapest hours*, marks
@@ -369,11 +399,12 @@ they simply stay empty.
 ### Still on apexcharts-card?
 
 <details>
-<summary>The earlier charts for apexcharts-card (archived December 2026)</summary>
+<summary>The earlier charts for apexcharts-card (version 2)</summary>
 
-These are the charts as they were before the switch. They keep working with
-an installed apexcharts-card 2.1.0 or newer, but the card itself gets no more
-fixes, so new setups should use the plotly card above.
+These are the charts as they were before the switch, made for apexcharts-card
+2.1.0 or newer. Version 3 of that card changed its default look, and the charts
+here have not been tested with it. New charts are only added for the plotly
+card above.
 
 The dashboard's chart for apexcharts-card - the same five series - is in
 [examples/price-chart-apexcharts.yaml](../examples/price-chart-apexcharts.yaml).
@@ -554,10 +585,9 @@ Three things to adapt:
   everywhere. On a German instance the endings change too - see the
   [German entity IDs](entities.md#entity-ids-on-a-german-instance).
 - **Without retail pricing**, replace `_current_retail_price` with
-  `_current_price` in the tiles and with `_price_forecast_series` in the
-  chart (only that sensor carries the price slots), and drop the `_retail`
-  suffix on the window entities. The card then shows the exchange price
-  throughout.
+  `_price_forecast_series` everywhere, and in the window entities change
+  `_average_retail_price` to `_average_price` and drop `_retail` at the end.
+  The view then shows the exchange price throughout.
 - **Without a cheapest-hours plan**, remove the "Cheapest hours" entry from the
   chart; the plan tile already says what to do and needs no change.
 
@@ -607,8 +637,8 @@ sections:
           and state_attr(e, 'device_class') == 'problem' %}{% set ns.warn = e
           %}{% endif %}{% endfor %}{% set warn = ns.warn %}{% if warn and
           is_state(warn, 'on') %}<ha-alert alert-type="warning">Estimated
-          price: the official prices for this hour were never
-          published.</ha-alert>{% elif warn %}{% set pu = state_attr(warn,
+          price: no published price is available here for this
+          hour.</ha-alert>{% elif warn %}{% set pu = state_attr(warn,
           'published_until') %}<ha-icon icon="mdi:check-decagram"
           style="color: var(--success-color)"></ha-icon> {% if pu is string
           %}Official prices until **{{ as_timestamp(pu) |
@@ -1145,7 +1175,7 @@ CO2 alongside the price.
 <summary>Show the copyable prompt</summary>
 
 ```
-Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the plotly-graph-card custom card (in HACS as "Plotly Graph Card", version 4.0 or newer). apexcharts-card was archived by its author in December 2026; use it only if I say my dashboard already runs on it.
+Help me build a Home Assistant Lovelace card that charts electricity prices from the Energy Price Forecast EU integration using the plotly-graph-card custom card (in HACS as "Plotly Graph Card", version 4.0 or newer). Use apexcharts-card only if I say my dashboard already runs on it.
 
 The integration creates a sensor whose entity_id ends in "_price_series" (day-ahead/spot price, the exact name depends on my chosen market, for example sensor.energy_price_forecast_eu_de_price_forecast_series) and, if I enabled retail pricing, a second sensor ending in "_retail_current_price" (all-in price, either the integration's estimate or my own formula) with the same attribute shape. Each sensor's state is its current price; its attributes raw_today, raw_tomorrow and raw_forecast are each a list of objects shaped like {"start": ISO8601 timestamp, "end": ISO8601 timestamp, "value": number}. raw_today retains the published slots it has seen since local midnight so a chart keeps its history left of the Now marker; raw_tomorrow contains tomorrow's published prices once available. Both contain known prices, never estimates. raw_forecast holds only the entries beyond the published day-ahead window - the actual ML/weather-based forecast. The value's unit matches the market's currency (for example EUR/kWh).
 
